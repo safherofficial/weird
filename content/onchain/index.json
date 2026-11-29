@@ -1,7 +1,20 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T16:54:36.077Z",
+  "updatedAt": "2026-11-29T16:57:16.929Z",
   "reports": [
+    {
+      "issueDate": "2026-11-29",
+      "path": "content/onchain/2026-11-29.json",
+      "title": "$Solve: +798.00%. PLEASE KEEP THE VICTORY LAP INSIDE THE DATA.",
+      "standfirst": "Left to Solve ($Solve) led the eligible discovery sample by reported 24-hour pair volume: $608,847 against $36,494 in displayed liquidity, with a quoted price move of +798.00%. The Department filed the figures correctly. The market appears to have misplaced the memo.",
+      "classification": "OBSERVED SOLANA DEX ACTIVITY / DEPARTMENT COMMENTARY",
+      "featuredSymbol": "Solve",
+      "featuredTokenAddress": "22xfCgu2A8mp8q7YjppsiChfHuvSJZPtSDEJbnWxpump",
+      "pairUrl": "https://dexscreener.com/solana/hdkluthml5xpxuywhbnt65me9bbhrt1drdkexgiwwmfu",
+      "liquidityUsd": 36493.76,
+      "volume24hUsd": 608847.42,
+      "issuedAt": "2026-11-29T16:57:16.929Z"
+    },
     {
       "issueDate": "2026-11-28",
       "path": "content/onchain/2026-11-28.json",
