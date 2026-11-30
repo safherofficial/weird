@@ -24,6 +24,21 @@ The cats are recurring editorial characters, not generic mascots. Keep their nam
 
 The visual signature is an extremely round, compact body, oversized head, short paws, expressive eyes and distinct accessories. Characters should be instantly identifiable by silhouette as well as clothing and expression. Their satire is aimed at the shared culture and the newsroom itself, never at a reader's personal circumstances.
 
+## Editorial formats and reporting standards
+
+The Paper is the bylined editorial layer of WEIRD. Keep four formats visible on every story and preserve the distinction in article metadata, page labels, social previews and share text.
+
+| Format | Meaning | Publication rule |
+| --- | --- | --- |
+| OPINION | An argument about incentives, behaviour or culture. | Clearly labelled; general analysis is not an allegation about a named person or project. |
+| EXPLAINER | A method or concept readers can apply when checking claims. | Separate observations from inferences; do not imply that a live wallet, token or market event was inspected. |
+| SATIRE | A deliberately fictional scene or newsroom reconstruction. | Label fiction plainly; never present invented events or quotations as breaking news. |
+| FIELD NOTE | A character-led composite of familiar trenches behaviour. | Keep scenarios fictional and avoid identifying real people or projects. |
+
+**The evidence boundary:** factual public-market observations belong in the Onchain Intelligence Desk. A report must preserve its source URLs, capture time, collection method, metric definitions, selection thresholds and explicit limitations. Commentary may interpret the observations, but it may not invent identities, ownership, motives, coordinated activity or future price direction. The date-seeded Trenches Desk is fictional satire and must remain labelled as such.
+
+No story may turn an engagement metric, repost count, screenshot, wallet label, ticker mention or celebrity appearance into proof of product quality, endorsement, beneficial ownership or financial intent. When evidence is unavailable, state that it is unavailable.
+
 ## The thirteen operational divisions
 
 Each division is an editorial identity wrapped around an existing experience. The division name is the public-facing identity; the experience label tells visitors what the interaction actually does. Divisions 11–13 are the Airdrop Entitlement Office, Bridge Incident Office and Governance Accountability Office. Do not imply that the site has a live service, analyst team, feed, or data source where none exists.
