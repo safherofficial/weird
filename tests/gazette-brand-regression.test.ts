@@ -36,6 +36,7 @@ test("WEIRD homepage is the Trenches Gazette and keeps the existing editorial ro
 
   for (const route of [
     "/daily-office",
+    "/stories",
     "/daily-office/onchain",
     "/archives",
     "/club",
