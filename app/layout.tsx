@@ -3,6 +3,7 @@ import { DM_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import "./gazette.css";
+import "./stories/stories.css";
 import "./theme-system.css";
 import "./accessibility-refinements.css";
 import "./passport/achievements.css";
