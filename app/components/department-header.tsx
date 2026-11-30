@@ -155,6 +155,7 @@ export default function DepartmentHeader({
             {passportItem.label} <span aria-hidden="true">↗</span>
           </Link>
           <span className="main-nav__divider" aria-hidden="true" />
+          <Link className="main-nav__utility-link" href="/stories" onClick={closeMenu}>THE PAPER</Link>
           <Link className="main-nav__utility-link" href={departmentsHref} onClick={closeMenu}>ALL DESKS</Link>
           <Link className="main-nav__utility-link" href={manifestoHref} onClick={closeMenu}>MANIFESTO</Link>
         </nav>
@@ -207,6 +208,7 @@ export default function DepartmentHeader({
             </div>
 
             <div className="mobile-nav__utility">
+              <Link href="/stories" onClick={closeMenu}>THE PAPER <span aria-hidden="true">↗</span></Link>
               <Link href={departmentsHref} onClick={closeMenu}>ALL DESKS <span aria-hidden="true">↗</span></Link>
               <Link href={manifestoHref} onClick={closeMenu}>MANIFESTO <span aria-hidden="true">↗</span></Link>
             </div>
