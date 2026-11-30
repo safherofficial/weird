@@ -2627,11 +2627,12 @@ test("U27.6 production experience keeps collection counts, filter semantics and 
   assert.ok(archivesClient.includes('aria-live="polite"'));
   assert.ok(museumClient.includes('aria-live="polite"'));
 
-  assert.ok(homePage.includes('id="featured-desks"'), "homepage must expose its featured entry section");
-  assert.ok(homePage.includes('<h2 id="hq-featured-title">START <span>HERE.</span></h2>'), "featured section must retain its current heading");
-  assert.ok(homePage.includes("departmentGroups.slice(0, 1)"), "the first routing group must remain the featured entry group");
-  assert.ok(homePage.includes('id="departments"'), "the remaining division directory must remain reachable");
-  assert.ok(homePage.includes("departmentGroups.slice(1)"), "the directory must contain the groups after the featured entry group");
+  assert.ok(homePage.includes('id="featured-desks"'), "homepage must expose its featured editorial section");
+  assert.ok(homePage.includes("THE TRENCHES"), "the Gazette front page must lead with the trenches");
+  assert.ok(homePage.includes("VOICE."), "the Gazette front page must establish its editorial promise");
+  assert.ok(homePage.includes("departmentGroups.map((group)"), "the editorial directory must map every current division group");
+  assert.ok(homePage.includes('id="departments"'), "the full editorial directory must remain reachable");
+  assert.ok(homePage.includes('id={"department-group-" + group.number}'), "every editorial group must retain its navigation anchor");
   assert.equal(departments.length, 13);
   assert.equal(departmentGroups.length, 3);
 
@@ -2705,12 +2706,12 @@ test("U26 navigation labels and links match the exact destination pages and dire
   assert.ok(home.includes('id={"department-group-" + group.number}'));
   assert.ok(header.includes('href={"/#" + group.anchorId}'));
   assert.equal(header.split("navigationGroups.map(").length - 1, 2, "Desktop and mobile menus must render the same current route map");
-  assert.ok(header.includes('label: "THE DEPARTMENT PASSPORT"'));
+  assert.ok(header.includes('label: "THE READER PASS"'));
   assert.ok(header.includes("{passportItem.label}"), "Desktop Passport navigation text must match the destination identity");
   assert.ok(header.includes('aria-label="Passport"'));
   assert.ok(header.includes('href: "/passport"'));
-  assert.ok(header.includes('ctaLabel = "START DYOR AUDIT 2.0"'));
-  assert.ok(header.includes('ctaHref = "/audit"'));
+  assert.ok(header.includes('ctaLabel = "READ THE DISPATCH"'));
+  assert.ok(header.includes('ctaHref = "/daily-office"'));
   assert.ok(header.includes('href={departmentsHref}'));
   assert.ok(header.includes('href={manifestoHref}'));
   assert.ok(home.includes('id="departments"'));
@@ -2924,26 +2925,19 @@ test("U28.2 faction identity, weekly challenges and individual badge sharing rem
 });
 
 
-test("U28.3 homepage gives the 99% Club a prominent and truthful public identity", () => {
+test("U28.3 Gazette homepage gives readers a clear route into the 99% Club and all editorial desks", () => {
   const home = readFileSync("app/page.tsx", "utf8");
-  const styles = readFileSync("app/globals.css", "utf8");
-  const tickerPosition = home.indexOf('<section className="hq-ticker"');
-  const clubPosition = home.indexOf('<section className="hq-club hq-club--compact shell"');
-  const directoryPosition = home.indexOf('<section className="hq-directory shell" id="departments"');
+  const styles = readFileSync("app/gazette.css", "utf8");
 
-  assert.ok(tickerPosition >= 0 && clubPosition > tickerPosition && directoryPosition > clubPosition,
-    "The Club front door must sit after the hero ticker and before the ten secondary offices");
-  assert.ok(home.includes('href="/club">APPLY FOR MEMBERSHIP'));
-  assert.ok(home.includes('href="/club#club-factions-title">MEET THE SIX FACTIONS'));
-  assert.ok(home.includes("MEET THE SIX FACTIONS"));
-  assert.doesNotMatch(home, /Object\.values\(factions\)\.map/);
-  assert.ok(home.includes("NOT A MEASURED STATISTIC"));
-  assert.ok(home.includes("A CLUB TOKEN IS CONFIRMED, BUT ITS DETAILS ARE NOT ANNOUNCED"));
-  assert.ok(home.includes("NO VERIFIED ROSTER OR FINANCIAL BENEFIT"));
-  assert.doesNotMatch(home, /NO TOKEN/i);
-  assert.doesNotMatch(home, /hq-status|hq-dispatch|hq-closing/);
-  assert.ok(styles.includes(".hq-club--compact"));
-  assert.ok(styles.includes("@media (max-width: 640px)"));
+  assert.ok(home.includes("THE READERS' CLUB"), "the reader community must remain visible on the front page");
+  assert.ok(home.includes('href="/club">JOIN THE 99% CLUB'), "the front page must link to the existing Club");
+  assert.ok(home.includes('id="departments"'), "the editorial directory must remain visible");
+  assert.ok(home.includes("departmentGroups.map((group)"), "all editorial groups must be rendered from the canonical route map");
+  assert.ok(home.includes('id={"department-group-" + group.number}'), "group anchor destinations must remain available");
+  assert.ok(home.includes("THE TRENCHES DESERVE A VOICE."));
+  assert.doesNotMatch(home, /ClubTokenNotice|TOKEN CONFIRMED|A CLUB TOKEN IS CONFIRMED/i);
+  assert.ok(styles.includes(".gazette-reader-cta"));
+  assert.ok(styles.includes(".gazette-desk-grid"));
 });
 
 
@@ -2976,19 +2970,19 @@ test("U28.4 provides one canonical confirmed-token notice without invented launc
   assert.match(memberFile, /confirmed but unannounced 99% Club token/i);
   assert.match(memberImage, /TOKEN DETAILS NOT ANNOUNCED/);
   assert.doesNotMatch(clubClient + memberFile + memberImage, /NO TOKEN|no benefits, token|benefits, token or financial product/i);
-  assert.ok(home.includes("TOKEN CONFIRMED. DETAILS NOT ANNOUNCED."));
-  assert.ok(home.includes('<ClubTokenNotice placement="home" />'));
+  assert.doesNotMatch(home, /TOKEN CONFIRMED|ClubTokenNotice/);
   assert.ok(clubPage.includes('<ClubTokenNotice placement="club" />'));
   const layout = readFileSync("app/layout.tsx", "utf8");
   const header = readFileSync("app/components/department-header.tsx", "utf8");
   const footer = readFileSync("app/components/department-footer.tsx", "utf8");
-  assert.ok(layout.includes("The 99% Club token is confirmed"));
-  assert.ok(header.includes("TOKEN CONFIRMED. DETAILS NOT ANNOUNCED."));
-  assert.ok(footer.includes("TOKEN CONFIRMED. DETAILS NOT ANNOUNCED."));
+  assert.ok(layout.includes("WEIRD — THE TRENCHES GAZETTE"));
+  assert.doesNotMatch(layout, /token is confirmed/i);
+  assert.doesNotMatch(header + footer, /TOKEN CONFIRMED\. DETAILS NOT ANNOUNCED\./);
   const socialImage = readFileSync("app/opengraph-image.tsx", "utf8");
   const terms = readFileSync("app/terms/page.tsx", "utf8");
   const privacy = readFileSync("app/privacy/page.tsx", "utf8");
-  assert.ok(socialImage.includes("TOKEN CONFIRMED / DETAILS NOT ANNOUNCED"));
+  assert.ok(socialImage.includes("THE TRENCHES"));
+  assert.ok(socialImage.includes("WEIRD"));
   assert.ok(terms.includes("a meme token associated with THE 99% CLUB is confirmed"));
   assert.ok(privacy.includes("A meme token associated with THE 99% CLUB is confirmed"));
   assert.ok(styles.includes(".club-token-notice__details"));
@@ -3251,25 +3245,20 @@ test("R3 Case Atlas leaves deep evidence unmounted until its disclosure is opene
 });
 
 
-test("U29 homepage presents the 99% Club as cross-chain while retaining Solana as the Department's starting point", () => {
+test("U29 Gazette homepage links to the cross-chain Club while retaining Solana as its editorial home", () => {
   const home = readFileSync("app/page.tsx", "utf8");
-  const layout = readFileSync("app/layout.tsx", "utf8");
+  const brandVoice = readFileSync("docs/BRAND_VOICE.md", "utf8");
   const division = departments.find((item) => item.section === "club");
 
-  assert.ok(home.includes("THE 99% CLUB / MEMBERSHIP / ALL CHAINS"));
-  assert.ok(home.includes("Born in the Solana trenches. Open to every chain and every cycle."));
-  assert.ok(home.includes("Find your fictional crypto archetype"));
-  assert.ok(home.includes("MEMBERSHIP / ALL CHAINS"));
-  assert.doesNotMatch(home, /fictional Solana trenches archetype/i);
+  assert.ok(home.includes("THE READERS' CLUB"));
+  assert.ok(home.includes('href="/club">JOIN THE 99% CLUB'));
+  assert.ok(brandVoice.includes("THE 99% CLUB is the cross-chain reader community"));
+  assert.ok(brandVoice.includes("Solana is the Gazette's editorial home, not a boundary for Club membership"));
 
   assert.ok(division, "The 99% Club must retain its operational division");
   assert.equal(division.title, "CROSS-CHAIN TRENCHES");
   assert.match(division.category, /CROSS-CHAIN/);
   assert.match(division.description, /every chain and cycle/i);
-
-  assert.match(layout, /99% Club/i);
-  assert.match(layout, /across all chains/i);
-  assert.match(layout, /Solana is the Department's starting point/i);
 });
 
 
