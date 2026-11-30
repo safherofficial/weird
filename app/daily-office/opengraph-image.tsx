@@ -14,7 +14,7 @@ export default function DailyOfficeOpenGraphImage() {
     (
       <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: "48px 54px", backgroundColor: "#090b09", color: "#f0f0e9", border: "2px solid #34412f", fontFamily: "Arial, sans-serif" }}>
         <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 20, borderBottom: "1px solid #30382f" }}>
-          <span style={{ color: "#b6ff65", fontSize: 22, fontWeight: 800, letterSpacing: 1 }}>THE DYOR DEPARTMENT</span>
+          <span style={{ color: "#b6ff65", fontSize: 22, fontWeight: 800, letterSpacing: 1 }}>WEIRD / THE TRENCHES GAZETTE</span>
           <span style={{ color: "#899486", fontSize: 13, letterSpacing: 2 }}>TRENCHES DESK / {issueDate}</span>
         </div>
         <div style={{ display: "flex", marginTop: 34, color: "#899486", fontSize: 14, letterSpacing: 2 }}>{dispatch.reference} / DAILY CT & SOLANA TRENCHES BRIEFING</div>
