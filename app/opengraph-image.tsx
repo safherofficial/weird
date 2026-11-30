@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "THE DYOR DEPARTMENT — The official aftercare desk for Crypto Twitter, pump.fun launches and the Solana trenches.";
+export const alt = "WEIRD — The Trenches Gazette. The independent voice of the Solana trenches.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,24 +29,24 @@ export default function OpenGraphImage() {
             borderBottom: "1px solid #30382f",
           }}
         >
-          <span style={{ color: "#b6ff65", fontSize: 23, fontWeight: 800, letterSpacing: 1 }}>THE DYOR DEPARTMENT</span>
-          <span style={{ color: "#899486", fontSize: 13, letterSpacing: 2 }}>PUMP.FUN AFTERCARE / SOLANA TRENCHES / CRYPTO TWITTER</span>
+          <span style={{ color: "#b6ff65", fontSize: 23, fontWeight: 800, letterSpacing: 1 }}>WEIRD</span>
+          <span style={{ color: "#899486", fontSize: 13, letterSpacing: 2 }}>THE TRENCHES GAZETTE / INDEPENDENT CRYPTO CULTURE</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 52 }}>
-          <span style={{ color: "#b6ff65", fontSize: 15, letterSpacing: 3 }}>THE OFFICIAL HEADQUARTERS OF FINANCIAL DELUSION</span>
+          <span style={{ color: "#b6ff65", fontSize: 15, letterSpacing: 3 }}>THE TRENCHES FINALLY HAVE A PRESS</span>
           <span style={{ display: "flex", flexDirection: "column", marginTop: 18, fontSize: 58, lineHeight: 1.01, fontWeight: 900, letterSpacing: -2.5 }}>
-            <span>YOU CAME FOR</span>
-            <span style={{ color: "#b6ff65" }}>THE 100X.</span>
-            <span>YOU STAYED</span>
-            <span>BECAUSE YOU CAN'T</span>
-            <span style={{ color: "#b6ff65" }}>SELL AT A LOSS.</span>
+            <span>THE TRENCHES</span>
+            <span style={{ color: "#b6ff65" }}>HAVE A VOICE.</span>
+            <span> </span>
+            <span> </span>
+            <span style={{ color: "#b6ff65" }}> </span>
           </span>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: 18, borderTop: "1px solid #30382f" }}>
-          <span style={{ color: "#929d8d", fontSize: 16 }}>PUMP.FUN AFTERCARE. SOLANA TRENCHES. CRYPTO TWITTER.</span>
-          <span style={{ color: "#b6ff65", fontSize: 13, fontWeight: 700 }}>TOKEN CONFIRMED / DETAILS NOT ANNOUNCED</span>
+          <span style={{ color: "#929d8d", fontSize: 16 }}>THE MARKET IS A JOKE. WE JUST REPORT IT.</span>
+          <span style={{ color: "#b6ff65", fontSize: 13, fontWeight: 700 }}>SATIRE / NOT ALPHA / NO PAID CALLS</span>
         </div>
       </div>
     ),
