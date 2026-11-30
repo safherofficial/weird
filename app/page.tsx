@@ -206,7 +206,7 @@ export default function Home() {
 
         <div className="gazette-desk-grid">
           {departmentGroups.map((group) => (
-            <div className="gazette-desk-group" key={group.number}>
+            <div className="gazette-desk-group" id={"department-group-" + group.number} key={group.number}>
               <div className="gazette-desk-group__head">
                 <span>{group.code}</span>
                 <strong>{group.title}</strong>
