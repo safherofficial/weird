@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-test("R1 SEO titles inherit the department brand exactly once and sitemap excludes deliberate noindex routes", () => {
+test("R1 SEO titles inherit the WEIRD Gazette brand exactly once and sitemap excludes deliberate noindex routes", () => {
   const layout = readFileSync("app/layout.tsx", "utf8");
   const audit = readFileSync("app/audit/case/[code]/page.tsx", "utf8");
   const roadmap = readFileSync("app/roadmap-generator/case/[code]/page.tsx", "utf8");
@@ -11,9 +11,9 @@ test("R1 SEO titles inherit the department brand exactly once and sitemap exclud
   const ledger = readFileSync("app/daily-office/ledger/page.tsx", "utf8");
   const sitemap = readFileSync("app/sitemap.ts", "utf8");
 
-  assert.ok(layout.includes('template: "%s | THE DYOR DEPARTMENT"'));
+  assert.ok(layout.includes('template: "%s | WEIRD — THE TRENCHES GAZETTE"'));
   assert.ok(audit.includes("const title = result.profile.title;"));
-  assert.ok(audit.includes('const socialTitle = title + " | THE DYOR DEPARTMENT";'));
+  assert.ok(audit.includes('const socialTitle = title + " | WEIRD — THE TRENCHES GAZETTE";'));
   assert.ok(audit.includes("title: socialTitle"));
   assert.ok(roadmap.includes("    title,\n    description,"));
   assert.ok(whitepaper.includes("    title,\n    description,"));
