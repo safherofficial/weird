@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./gazette.css";
 import "./theme-system.css";
 import "./accessibility-refinements.css";
 import "./passport/achievements.css";
@@ -32,17 +33,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   title: {
-    default: "THE DYOR DEPARTMENT — You came for the 100x. You stayed because you can't sell at a loss.",
-    template: "%s | THE DYOR DEPARTMENT",
+    default: "WEIRD — The Trenches Gazette. The market is a joke. We just report it.",
+    template: "%s | WEIRD — THE TRENCHES GAZETTE",
   },
   description:
-    "The fictional aftercare department for Crypto Twitter, Solana memecoin trenches and pump.fun culture. The 99% Club token is confirmed; its official details have not been announced. No alpha, no financial advice.",
+    "WEIRD is the independent satirical newspaper of the Solana trenches: irreverent crypto reporting, fictional newsroom cats, evidence-led on-chain briefs and a voice for the people who pay the bill. Satire, not alpha. No financial advice.",
   icons: {
     icon: "/icon.svg",
   },
   openGraph: {
-    title: "THE DYOR DEPARTMENT",
-    description: "You came for the 100x. You stayed because you can't sell at a loss. Solana is the Department's starting point; the 99% Club is open to crypto culture across all chains. Its token is confirmed; official details have not been announced.",
+    title: "WEIRD — THE TRENCHES GAZETTE",
+    description: "The independent voice of the Solana trenches. A satirical crypto newspaper run by questionable cats. The market is a joke. We just report it.",
     type: "website",
   },
   twitter: {
