@@ -43,7 +43,7 @@ export default function OnchainReportView({ report, compact = false }: OnchainRe
       </div>
 
       <header className="onchain-report__header">
-        <p className="eyebrow">THE DYOR DEPARTMENT / REAL DATA, NO REAL-TIME HYPE</p>
+        <p className="eyebrow">WEIRD / REAL DATA, NO REAL-TIME HYPE</p>
         <h2>{report.title}</h2>
         <p>{report.standfirst}</p>
       </header>
@@ -78,7 +78,7 @@ export default function OnchainReportView({ report, compact = false }: OnchainRe
         <section className="onchain-quiet" aria-label="No qualifying featured token">
           <span>NO FEATURE WAS FORCED TODAY</span>
           <strong>{report.counts.qualifyingCandidates} candidates passed the initial threshold; {report.counts.freshQualifyingCandidates} were new to the recent archive.</strong>
-          <p>The Department records a quiet day instead of manufacturing a market story to fill a slot.</p>
+          <p>WEIRD records a quiet day instead of manufacturing a market story to fill a slot.</p>
         </section>
       )}
 
@@ -131,7 +131,7 @@ export default function OnchainReportView({ report, compact = false }: OnchainRe
 
       {!compact && (
         <details className="onchain-methodology">
-          <summary>OPEN THE COLLECTION METHOD / WHAT THE DEPARTMENT ACTUALLY CHECKED</summary>
+          <summary>OPEN THE COLLECTION METHOD / WHAT WEIRD ACTUALLY CHECKED</summary>
           <ol>
             {report.methodology.map((item) => <li key={item}>{item}</li>)}
           </ol>
