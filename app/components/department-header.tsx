@@ -178,7 +178,7 @@ export default function DepartmentHeader({
           </button>
         </div>
 
-        <nav id={menuId} className="mobile-nav" aria-label="Editorial directory" hidden={!menuOpen}>
+        <nav id={menuId} className="mobile-nav" aria-label="Department directory" hidden={!menuOpen}>
           <div className="mobile-nav__heading">
             <div>
               <span className="mobile-nav__eyebrow">EDITORIAL ROUTING / WG-01</span>
