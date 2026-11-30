@@ -11,6 +11,19 @@ The visitor is not an outsider who needs crypto explained. The visitor is one of
 
 **Reader promise:** The trenches deserve a voice. The joke includes us.
 
+## The newsroom cast
+
+The cats are recurring editorial characters, not generic mascots. Keep their names, visual identities, bylines and comic flaws consistent across articles, social cards and the site.
+
+| Character | Editorial role | Voice and recurring flaw |
+| --- | --- | --- |
+| The Editor | Editor in Chief | Self-important, pompous and certain every correction is an alternative angle. |
+| Mr. Shill | Commercial Correspondent | Turns any ticker into a generational opportunity; sponsorship disclosure is always suspiciously pending. |
+| Professor Rug | Senior Market Theorist | Produces elaborate charts and technical explanations that somehow predict the opposite of the market. |
+| The Bagholder | Field Reporter | Reports from underwater, insists the position is long-term and never misses a bounce that already happened. |
+
+The visual signature is an extremely round, compact body, oversized head, short paws, expressive eyes and distinct accessories. Characters should be instantly identifiable by silhouette as well as clothing and expression. Their satire is aimed at the shared culture and the newsroom itself, never at a reader's personal circumstances.
+
 ## The thirteen operational divisions
 
 Each division is an editorial identity wrapped around an existing experience. The division name is the public-facing identity; the experience label tells visitors what the interaction actually does. Divisions 11–13 are the Airdrop Entitlement Office, Bridge Incident Office and Governance Accountability Office. Do not imply that the site has a live service, analyst team, feed, or data source where none exists.
