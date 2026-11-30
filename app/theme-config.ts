@@ -5,7 +5,7 @@ export const DEPARTMENT_THEMES = [
     id: "terminal",
     label: "Terminal Green",
     shortLabel: "GREEN",
-    description: "The original Department palette.",
+    description: "The original WEIRD Gazette palette.",
     swatch: "#b6ff65",
     chrome: "#090b09",
     background: "#090b09",
