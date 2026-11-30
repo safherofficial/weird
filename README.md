@@ -1,10 +1,10 @@
-# THE DYOR DEPARTMENT
+# WEIRD — THE TRENCHES GAZETTE
 
-**You came for the 100x. You stayed because you can't sell at a loss.**
+**The market is a joke. We just report it.**
 
-The official aftercare desk for Crypto Twitter, Solana memecoin trenches and pump.fun launches: a deliberately useless institution for FOMO, KOL calls, CTO emergencies and bagholder behaviour. Solana is the Department's editorial starting point; THE 99% CLUB is cross-chain, welcoming the same investor habits across every network and cycle.
+WEIRD is the independent satirical newspaper of the Solana trenches: a newsroom of original, round, deeply questionable cats reporting on KOL theatre, launchpad hype, recycled narratives and the people left holding the bags. The existing thirteen WEIRD divisions remain live as the Gazette's editorial desks. THE 99% CLUB remains open to crypto culture across every chain and cycle.
 
-The visitor is not an outsider being mocked. The Department is in the screenshot too. See [the Brand Voice & Editorial Contract](docs/BRAND_VOICE.md) for the editorial rules.
+The reader is not an outsider being mocked. WEIRD is in the screenshot too. The joke includes us. See [the Brand Voice & Editorial Contract](docs/BRAND_VOICE.md) for the editorial rules.
 
 ## Product boundaries
 
