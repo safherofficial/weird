@@ -120,14 +120,14 @@ export default function Home() {
         </div>
 
         <div className="gazette-story-grid">
-          <Link className="gazette-story" href="/daily-office">
+          <Link className="gazette-story" href="/stories">
             <div className="gazette-story__meta">
-              <span>THE DAILY DISPATCH</span>
-              <span className="gazette-story__number">01 / FICTIONAL CT BRIEFING</span>
+              <span>THE PAPER / EDITORIAL</span>
+              <span className="gazette-story__number">01 / OPINION &amp; EXPLAINERS</span>
             </div>
-            <h3>KOL CALLS, CHAT THEORIES &amp; THE DAILY AFTERMATH.</h3>
-            <p>A date-seeded newsroom dispatch about the rituals, recycled narratives and self-inflicted plot twists of crypto culture.</p>
-            <div className="gazette-story__bottom"><span>OPEN THE TRENCHES DESK</span><strong>↗</strong></div>
+            <h3>THE TRENCHES HAVE A VOICE. THE STORIES HAVE BYLINES.</h3>
+            <p>Opinion, explainers, field notes and labelled satire — signed by the four questionable cats in the newsroom.</p>
+            <div className="gazette-story__bottom"><span>READ THE PAPER</span><strong>↗</strong></div>
           </Link>
 
           <Link className="gazette-story" href="/daily-office/onchain">
@@ -140,14 +140,14 @@ export default function Home() {
             <div className="gazette-story__bottom"><span>READ THE DATA DESK</span><strong>↗</strong></div>
           </Link>
 
-          <Link className="gazette-story" href="/archives">
+          <Link className="gazette-story" href="/daily-office">
             <div className="gazette-story__meta">
-              <span>THE EVIDENCE ROOM</span>
-              <span className="gazette-story__number">03 / FICTIONAL ARCHIVE</span>
+              <span>THE DAILY SATIRE DESK</span>
+              <span className="gazette-story__number">03 / FICTIONAL DISPATCH</span>
             </div>
-            <h3>THE RECEIPTS ARE FILED. THE LESSONS ARE NOT.</h3>
-            <p>Search the Gazette's fictional case records, wallet folklore and exhibits from the museum of trenches behaviour.</p>
-            <div className="gazette-story__bottom"><span>ENTER THE ARCHIVES</span><strong>↗</strong></div>
+            <h3>THE DAILY AFTERMATH, WITHOUT PRETENDING IT IS BREAKING NEWS.</h3>
+            <p>A date-seeded fictional CT briefing. The newsroom labels the theatre; it does not invent market reporting.</p>
+            <div className="gazette-story__bottom"><span>READ THE SATIRICAL DISPATCH</span><strong>↗</strong></div>
           </Link>
         </div>
       </section>
