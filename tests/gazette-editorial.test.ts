@@ -44,7 +44,7 @@ nodeTest("The Paper exposes indexable article pages, character bylines, social p
   assert.ok(hub.includes("getGazetteArticles"));
   assert.ok(hub.includes("article.format"));
   assert.ok(hub.includes("GazetteCat"));
-  assert.ok(hub.includes("PUBLIC-DATA"));
+  assert.match(hub, /public-data reporting/i);
   assert.ok(articlePage.includes("generateStaticParams"));
   assert.ok(articlePage.includes("generateMetadata"));
   assert.ok(articlePage.includes("DepartmentPublicShare"));
