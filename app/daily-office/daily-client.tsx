@@ -65,7 +65,7 @@ function makeDispatchSvg(dispatch: DailyOfficeDispatch) {
     '<rect width="1200" height="675" fill="#090b09"/>' +
     '<rect x="28" y="28" width="1144" height="619" fill="none" stroke="#384137" stroke-width="2"/>' +
     '<path d="M28 110H1172M28 615H1172" stroke="#384137"/>' +
-    '<text x="64" y="76" fill="#b6ff65" font-family="monospace" font-size="25" font-weight="bold">THE DYOR DEPARTMENT</text>' +
+    '<text x="64" y="76" fill="#b6ff65" font-family="monospace" font-size="25" font-weight="bold">WEIRD / THE TRENCHES GAZETTE</text>' +
     '<text x="1136" y="76" text-anchor="end" fill="#8d968a" font-family="monospace" font-size="14">TRENCHES DESK / ' + dispatch.issueDate + "</text>" +
     '<text x="64" y="151" fill="#8d968a" font-family="monospace" font-size="15">' + dispatch.reference + " / DAILY CT & SOLANA TRENCHES BRIEFING</text>" +
     titleSvg +
@@ -93,7 +93,7 @@ export default function DailyOfficeClient({
   const [notice, setNotice] = useState("");
   const dispatchLabel = pagePath === "/daily-office" ? "TODAY'S" : "ARCHIVED";
   const xText = buildDepartmentShareText({
-    opening: "THE DYOR DEPARTMENT / TRENCHES DESK.",
+    opening: "WEIRD / THE TRENCHES GAZETTE / DAILY SATIRE.",
     finding: dispatch.headline + " " + dispatch.bulletin,
     evidence: "CONVICTION INDEX: " + dispatch.convictionIndex.score + "/100 — " + dispatch.convictionIndex.classification + ".",
     punchline: dispatch.quote,
@@ -103,7 +103,7 @@ export default function DailyOfficeClient({
   async function copyDispatch() {
     const pageUrl = new URL(pagePath, window.location.origin).toString();
     const text = [
-      "THE DYOR DEPARTMENT — THE TRENCHES DESK / DAILY CT BRIEFING",
+      "WEIRD — THE TRENCHES DESK / DAILY SATIRE",
       dispatch.reference,
       dispatch.issueDate + " / UTC",
       dispatch.headline,
@@ -280,7 +280,7 @@ export default function DailyOfficeClient({
           style={{ display: "flex", flexWrap: "wrap", gridColumn: "1 / -1", gap: 8, minWidth: 0 }}
         >
           <DepartmentPublicShare
-            title="THE DYOR DEPARTMENT / Trenches Desk"
+            title="WEIRD / The Trenches Desk"
             shareText={xText}
             casePath={pagePath}
             resourceLabel="DAILY DISPATCH"
