@@ -3252,7 +3252,7 @@ test("U29 Gazette homepage links to the cross-chain Club while retaining Solana 
 
   assert.ok(home.includes("THE READERS' CLUB"));
   assert.ok(home.includes('href="/club">JOIN THE 99% CLUB'));
-  assert.ok(brandVoice.includes("THE 99% CLUB is the cross-chain reader community"));
+  assert.ok(brandVoice.includes("THE 99% CLUB remains the cross-chain reader community"));
   assert.ok(brandVoice.includes("Solana is the Gazette's editorial home, not a boundary for Club membership"));
 
   assert.ok(division, "The 99% Club must retain its operational division");
