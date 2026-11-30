@@ -10,6 +10,7 @@ test("R1 SEO titles inherit the WEIRD Gazette brand exactly once and sitemap exc
   const atlas = readFileSync("app/daily-office/atlas/page.tsx", "utf8");
   const ledger = readFileSync("app/daily-office/ledger/page.tsx", "utf8");
   const sitemap = readFileSync("app/sitemap.ts", "utf8");
+  const storyData = readFileSync("app/stories/story-data.ts", "utf8");
 
   assert.ok(layout.includes('template: "%s | WEIRD — THE TRENCHES GAZETTE"'));
   assert.ok(audit.includes("const title = result.profile.title;"));
@@ -25,4 +26,7 @@ test("R1 SEO titles inherit the WEIRD Gazette brand exactly once and sitemap exc
   assert.ok(ledger.includes("robots: { index: false, follow: true }"));
   assert.ok(!sitemap.includes("/daily-office/atlas"));
   assert.ok(!sitemap.includes("/daily-office/ledger"));
+  assert.ok(sitemap.includes('"/stories"'));
+  assert.ok(sitemap.includes("getGazetteArticles"));
+  assert.ok(storyData.includes("the-trenches-always-pay-the-invoice"));
 });
