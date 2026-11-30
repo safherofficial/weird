@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: CasePageProps): Promise<Metad
 
   const result = buildResult(answers);
   const title = result.profile.title;
-  const socialTitle = title + " | THE DYOR DEPARTMENT";
+  const socialTitle = title + " | WEIRD — THE TRENCHES GAZETTE";
   const description = result.profile.subtitle + " " + result.profile.roast;
   const route = "/audit/case/" + encodeURIComponent(code);
   const image = route + "/opengraph-image";
-  const imageAlt = "A fictional DYOR Department case file for " + result.profile.title;
+  const imageAlt = "A fictional WEIRD press case file for " + result.profile.title;
 
   return {
     title,
@@ -64,7 +64,7 @@ export default async function PublicCasePage({ params }: CasePageProps) {
   const challengeUrl = "/audit?challenge=" + encodeURIComponent(canonicalCode);
   const caseUrl = "/audit/case/" + encodeURIComponent(canonicalCode);
   const xText = buildDepartmentShareText({
-    opening: "THE DYOR DEPARTMENT filed my fictional DYOR Audit case.",
+    opening: "WEIRD's FOMO desk filed my fictional DYOR case.",
     finding: "Classification: " + result.profile.title + ". Cross-read: " + result.crossRead.headline + ".",
     evidence: "Research: " + result.research + "/100. Cope: " + result.cope + "/100. Crowd dependency: " + result.crowd + "/100.",
     punchline: result.profile.roast,
