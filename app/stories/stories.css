@@ -592,3 +592,15 @@
   .gazette-related-stories__grid a { transition: none; }
   .gazette-editorial-page *, .gazette-editorial-page *::before, .gazette-editorial-page *::after { scroll-behavior: auto !important; }
 }
+
+
+.gazette-editorial-page .main-nav {
+  gap: clamp(9px, 1.25vw, 18px);
+}
+.gazette-editorial-page .main-nav__utility-link {
+  padding-inline: 6px;
+  font-size: 7px;
+}
+.gazette-editorial-page .main-nav__utility-link[aria-current="page"] {
+  color: var(--green);
+}
