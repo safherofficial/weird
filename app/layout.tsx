@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "THE DYOR DEPARTMENT",
-    description: "You came for the 100x. You stayed because you can't sell at a loss. Solana is the Department's starting point; the 99% Club is open to crypto culture across all chains. Its token is confirmed; official details have not been announced.",
+    title: "WEIRD — THE TRENCHES GAZETTE",
+    description: "The independent voice of the Solana trenches. A satirical crypto newspaper run by questionable cats. The market is a joke. We just report it.",
     images: ["/opengraph-image"],
   },
 };
