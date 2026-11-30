@@ -12,11 +12,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/daily-office" },
-  title: "The Trenches Desk | Daily CT Briefing",
-  description: "A satirical date-seeded CT briefing, alongside a separate daily on-chain desk publishing real Solana DEX observations from public data.",
+  title: "The Trenches Desk | WEIRD Daily Satire",
+  description: "A clearly labelled fictional CT and Solana trenches satire briefing from the WEIRD newsroom, separate from its public-data Onchain Intelligence reports.",
   openGraph: {
-    title: "THE TRENCHES DESK / DAILY CT BRIEFING",
-    description: "The fictional Trenches Desk and a separate daily on-chain intelligence report sourced from public Solana DEX data.",
+    title: "WEIRD / THE TRENCHES DESK / DAILY SATIRE",
+    description: "A fictional daily trenches briefing plus a separate evidence-led Solana DEX data desk.",
     images: ["/daily-office/opengraph-image"],
   },
   twitter: {
