@@ -1,7 +1,20 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:57:16.929Z",
+  "updatedAt": "2026-11-30T21:26:56.859Z",
   "reports": [
+    {
+      "issueDate": "2026-11-30",
+      "path": "content/onchain/2026-11-30.json",
+      "title": "$PQCWALLET: -62.46% IN 24H. THE EXCUSE DEPARTMENT IS AT CAPACITY.",
+      "standfirst": "PQC Wallet ($PQCWALLET) led the eligible discovery sample by reported 24-hour pair volume: $104,536 against $6,128 in displayed liquidity, with a quoted price move of -62.46%. The Department filed the figures correctly. The market appears to have misplaced the memo.",
+      "classification": "OBSERVED DEX DRAWDOWN / DEPARTMENT COMMENTARY",
+      "featuredSymbol": "PQCWALLET",
+      "featuredTokenAddress": "742zTjjBihdBrhzG1QNbJVyTGAwwz2soYnfCbSYPpump",
+      "pairUrl": "https://dexscreener.com/solana/49dyvflfhegcpauycbcnlkgdnwzzogznahledyvnb9nl",
+      "liquidityUsd": 6128.43,
+      "volume24hUsd": 104536.31,
+      "issuedAt": "2026-11-30T21:26:56.859Z"
+    },
     {
       "issueDate": "2026-11-29",
       "path": "content/onchain/2026-11-29.json",
