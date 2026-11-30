@@ -6,7 +6,7 @@ import GazetteCat from "../components/gazette-cat";
 import { getGazetteArticles } from "./story-data";
 
 export const metadata: Metadata = {
-  title: "The Paper | WEIRD — The Trenches Gazette",
+  title: "The Paper",
   description: "Opinion, explainers, field notes and labelled satire from the WEIRD newsroom. Public-data reporting is kept separate in the Onchain Intelligence Desk.",
   alternates: { canonical: "/stories" },
   openGraph: {
