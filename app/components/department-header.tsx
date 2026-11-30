@@ -25,7 +25,7 @@ const navigationGroups = divisionNavigationGroups;
 
 const passportItem: DepartmentNavItem = {
   number: "P",
-  label: "THE DEPARTMENT PASSPORT",
+  label: "THE READER PASS",
   href: "/passport",
   section: "passport",
 };
@@ -36,9 +36,9 @@ function isCurrent(item: DepartmentNavItem, activeSection: DepartmentSection) {
 
 export default function DepartmentHeader({
   activeSection,
-  statusMessage = "ALL SYSTEMS NOMINALLY USELESS",
-  ctaHref = "/audit",
-  ctaLabel = "START DYOR AUDIT 2.0",
+  statusMessage = "THE PRESS IS NOT FOR SALE",
+  ctaHref = "/daily-office",
+  ctaLabel = "READ THE DISPATCH",
 }: DepartmentHeaderProps) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
@@ -49,10 +49,10 @@ export default function DepartmentHeader({
   const manifestoHref = isHomePage ? "#manifesto" : "/#manifesto";
   const activeDivision = activeSection ? divisionIdentityBySection[activeSection] : undefined;
   const toplineLabel = activeSection === "club"
-    ? "THE CROSS-CHAIN SURVIVOR REGISTRY / ALL CHAINS & CYCLES"
+    ? "THE READERS' CLUB / OPEN ACROSS CHAINS"
     : activeSection === "governance"
-      ? "THE INTERCHAIN GOVERNANCE REVIEW DESK / ALL NETWORKS"
-      : "THE OFFICIAL AFTERCARE DESK FOR THE SOLANA TRENCHES";
+      ? "INTERCHAIN REPORTING / ALL NETWORKS"
+      : "THE INDEPENDENT VOICE OF THE SOLANA TRENCHES";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -119,8 +119,11 @@ export default function DepartmentHeader({
 
       <header className="site-header shell">
         <Link className="brand" href="/" onClick={closeMenu}>
-          <span className="brand__mark" aria-hidden="true">D.</span>
-          <span className="brand__name">THE DYOR<br />DEPARTMENT</span>
+          <span className="brand__mark" aria-hidden="true">W.</span>
+          <span className="brand__name">
+            <strong>WEIRD</strong>
+            <small>THE TRENCHES GAZETTE</small>
+          </span>
         </Link>
 
         <nav className="main-nav" aria-label="Main navigation">
@@ -152,7 +155,7 @@ export default function DepartmentHeader({
             {passportItem.label} <span aria-hidden="true">↗</span>
           </Link>
           <span className="main-nav__divider" aria-hidden="true" />
-          <Link className="main-nav__utility-link" href={departmentsHref} onClick={closeMenu}>DIRECTORY</Link>
+          <Link className="main-nav__utility-link" href={departmentsHref} onClick={closeMenu}>ALL DESKS</Link>
           <Link className="main-nav__utility-link" href={manifestoHref} onClick={closeMenu}>MANIFESTO</Link>
         </nav>
 
@@ -175,11 +178,11 @@ export default function DepartmentHeader({
           </button>
         </div>
 
-        <nav id={menuId} className="mobile-nav" aria-label="Department directory" hidden={!menuOpen}>
+        <nav id={menuId} className="mobile-nav" aria-label="Editorial directory" hidden={!menuOpen}>
           <div className="mobile-nav__heading">
             <div>
-              <span className="mobile-nav__eyebrow">INTERNAL ROUTING / DD-01</span>
-              <strong>DEPARTMENT DIRECTORY</strong>
+              <span className="mobile-nav__eyebrow">EDITORIAL ROUTING / WG-01</span>
+              <strong>THE PAPER'S DESKS</strong>
             </div>
             <span className="mobile-nav__count">{departments.length} DESTINATIONS<br />2 PORTAL SECTIONS</span>
           </div>
@@ -204,10 +207,10 @@ export default function DepartmentHeader({
             </div>
 
             <div className="mobile-nav__utility">
-              <Link href={departmentsHref} onClick={closeMenu}>DIRECTORY <span aria-hidden="true">↗</span></Link>
+              <Link href={departmentsHref} onClick={closeMenu}>ALL DESKS <span aria-hidden="true">↗</span></Link>
               <Link href={manifestoHref} onClick={closeMenu}>MANIFESTO <span aria-hidden="true">↗</span></Link>
             </div>
-            <div className="mobile-nav__foot">TOKEN CONFIRMED. DETAILS NOT ANNOUNCED. NO LIVE MARKET DATA.</div>
+            <div className="mobile-nav__foot">SATIRE, NOT ALPHA. NO PAID CALLS. NO FINANCIAL ADVICE.</div>
           </div>
 
           <Link className="mobile-nav__cta" href={ctaHref} onClick={closeMenu}>
