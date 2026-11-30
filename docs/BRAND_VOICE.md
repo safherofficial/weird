@@ -1,13 +1,15 @@
-# THE DYOR DEPARTMENT — Brand Voice & Editorial Contract
+# WEIRD — The Trenches Gazette / Brand Voice & Editorial Contract
 
 ## Core identity
-**The official aftercare desk for Crypto Twitter, Solana memecoin trenches and pump.fun launches.**
+**The independent satirical newspaper of the Solana trenches and Crypto Twitter.**
 
-A deliberately useless satirical institution for people who recognize themselves in Crypto Twitter, Solana memecoin trenches, pump.fun launches and the endless hunt for the next 100x. THE 99% CLUB is the cross-chain identity inside this world: it welcomes the same habits across every chain and cycle. Solana is the Department's editorial starting point, not a boundary for Club membership.
+WEIRD is a newsroom built from the inside of the culture it covers. Its reporters are original, round, deeply questionable cats; its subject is the machinery of hype, KOL incentives, launchpad theatre and the bagholders left holding the receipt. THE 99% CLUB remains the cross-chain reader community inside this world. Solana is the Gazette's editorial home, not a boundary for Club membership.
 
 The visitor is not an outsider who needs crypto explained. The visitor is one of us: the person who refreshed the chart, followed the KOL, chased the mystery-wallet lore, entered after the green candle and then found a reason not to sell.
 
-**Core line:** You came for the 100x. You stayed because you can't sell at a loss.
+**Core line:** The market is a joke. We just report it.
+
+**Reader promise:** The trenches deserve a voice. The joke includes us.
 
 ## The thirteen operational divisions
 
@@ -29,7 +31,7 @@ Each division is an editorial identity wrapped around an existing experience. Th
 | 12. Bridge Incident Office | Interchain Transfer Review | Fictional source receipts, route references, destination status, confirmation stages, support tickets and settlement assumptions. |
 | 13. Governance Accountability Office | The Quorum Tribunal | Fictional proposal scope, voter eligibility, voting weight, delegation, cross-chain vote aggregation, quorum and execution accountability. |
 
-The Department remains rooted in its Solana / Crypto Twitter editorial world; the 99% Club is the explicit cross-chain exception and must never be framed as Solana-only. The Airdrop, Bridge and Governance offices may discuss cross-chain situations, but their interviews remain fictional and answer-derived.
+WEIRD remains rooted in its Solana / Crypto Twitter editorial world; the 99% Club is the explicit cross-chain exception and must never be framed as Solana-only. The Airdrop, Bridge and Governance offices may discuss cross-chain situations, but their interviews remain fictional and answer-derived.
 
 ## Daily editorial system
 
@@ -38,12 +40,12 @@ The Department remains rooted in its Solana / Crypto Twitter editorial world; th
 - **The Department Case Atlas** indexes twenty-one fictional case threads across thirteen divisions: eighteen date-rotating Trenches Desk themes plus three static threads for airdrop eligibility, bridge delivery and cross-chain governance. Each thread links a curated Archive precedent and Museum relic, creating forty-two reference destinations. The date-seeded source chronology spans 240 UTC dates; selectable comparison windows range from 14 to 120 days. Recurrence counts, routing totals and gaps describe only this synthetic editorial history and must never be written as market or community statistics.
 - **The shared Department Case Thread** routes one generated fictional case through three offices using the current division and UTC date. Its handoffs and Archive / Museum references are narrative continuity, not evidence gathered from real projects, people or wallets.
 
-## What the Department is — and is not
+## What WEIRD is — and is not
 - It is a self-aware insider parody of degen behaviour, FOMO, overconfidence, cope and bagholding.
 - It is not a market terminal, token tracker, trading tool, alpha group, launchpad, wallet analyser or financial-advice product.
 - It does not promise gains, identify real opportunities or give real trading signals.
 - All tokens, wallets, KOL accounts, incidents, scores and market scenarios used in generated satire must be fictional or clearly illustrative.
-- The joke is shared self-recognition. Never portray visitors as stupid, poor or inferior; the Department is in the screenshot too.
+- The joke is shared self-recognition. Never portray visitors as stupid, poor or inferior; WEIRD is in the screenshot too.
 
 ## Audience and cultural territory
 
@@ -60,7 +62,7 @@ Use the culture accurately and naturally. Do not stuff every paragraph with slan
 
 ## Voice
 
-The Department speaks like a serious institution documenting unserious behaviour.
+WEIRD speaks like a serious institution documenting unserious behaviour.
 1. **Institutional shell:** case files, incident reports, surveillance notes, memos, classifications, findings, dispositions and official notices.
 2. **Insider detail:** a bonding curve graduates; the dev goes quiet; the same KOL thesis appears across six accounts; an address is labelled smart money without evidence.
 3. **Dry reversal:** the official conclusion calmly reveals that the visitor was the exit liquidity, the wallet owner is unknown, or the exit plan never existed.
