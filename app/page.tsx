@@ -1,232 +1,238 @@
 import Link from "next/link";
 import DepartmentHeader from "./components/department-header";
 import DepartmentFooter from "./components/department-footer";
-import SectionLabel from "./components/section-label";
+import GazetteCat from "./components/gazette-cat";
 import { departmentGroups, departments } from "./divisions";
-import ClubTokenNotice from "./club/club-token-notice";
 
-
+const editorialStaff = [
+  {
+    variant: "editor" as const,
+    role: "EDITOR IN CHIEF",
+    name: "THE EDITOR",
+    description: "Runs the paper with absolute authority and a highly selective relationship with facts.",
+    quote: "“I don't make mistakes. I commission alternative angles.”",
+  },
+  {
+    variant: "shill" as const,
+    role: "COMMERCIAL CORRESPONDENT",
+    name: "MR. SHILL",
+    description: "Can turn any ticker into a generational opportunity. Disclosure pending. Always pending.",
+    quote: "“This is not financial advice. It is a paid appearance.”",
+  },
+  {
+    variant: "professor" as const,
+    role: "SENIOR MARKET THEORIST",
+    name: "PROFESSOR RUG",
+    description: "Builds elaborate models to explain why the chart did exactly the opposite.",
+    quote: "“The data is wrong. My thesis is peer-reviewed by me.”",
+  },
+  {
+    variant: "bagholder" as const,
+    role: "FIELD REPORTER",
+    name: "THE BAGHOLDER",
+    description: "Lives in the trenches, files dispatches from underwater and never misses a bounce.",
+    quote: "“I'm not trapped. I'm building a long-term position.”",
+  },
+];
 
 export default function Home() {
   return (
-    <main id="main-content" className="hq-page">
-      <DepartmentHeader activeSection="home" statusMessage="ALL SYSTEMS NOMINALLY USELESS" />
+    <main id="main-content" className="gazette-page">
+      <DepartmentHeader
+        activeSection="home"
+        statusMessage="THE PRESS IS NOT FOR SALE"
+        ctaHref="/daily-office"
+        ctaLabel="READ THE DISPATCH"
+      />
 
-      <section className="hq-hero hq-hero--identity shell" id="content-start" tabIndex={-1}>
-        <div className="hq-hero__topline">
-          <SectionLabel>OFFICIAL HEADQUARTERS OF FINANCIAL DELUSION</SectionLabel>
-          <span className="hq-reference">PUBLIC ACCESS / REF. DYOR-001</span>
+      <section className="gazette-edition gazette-shell" id="content-start" tabIndex={-1}>
+        <div className="gazette-edition__meta">
+          <span>INDEPENDENT CRYPTO CULTURE / SOLANA TRENCHES / EST. IN THE CHAOS</span>
+          <span>NO PAID CALLS · NO BORROWED CONVICTION · NO FINANCIAL ADVICE</span>
         </div>
 
-        <div className="hq-hero__grid">
-          <div className="hq-hero__copy">
-            <p className="hq-eyebrow"><span>OFFICIAL AFTERCARE OFFICE</span> / PUMP.FUN · SOLANA TRENCHES · CRYPTO TWITTER</p>
-            <h1>YOU CAME FOR<br />THE <span>100X.</span><br />YOU STAYED<br />BECAUSE YOU<br />CAN'T SELL<br />AT A LOSS.</h1>
-            <p className="hq-hero__lead">
-              You aped the launch, followed the KOL calls, watched the chart and refreshed Telegram.
-              Somehow, the exit plan is still loading.
+        <div className="gazette-masthead" aria-label="WEIRD — The Trenches Gazette">
+          <div className="gazette-masthead__identity">
+            <span className="gazette-masthead__word">WEIRD</span>
+            <span className="gazette-masthead__descriptor">THE<br />TRENCHES<br />GAZETTE</span>
+          </div>
+          <div className="gazette-masthead__edition">
+            <strong>THE MARKET IS A JOKE.</strong>
+            <span>WE JUST REPORT IT.</span>
+            <span>VOL. 01 / THE PEOPLE'S PRESS</span>
+          </div>
+        </div>
+
+        <section className="gazette-hero" aria-labelledby="gazette-main-title">
+          <div className="gazette-hero__copy">
+            <span className="gazette-kicker">THE TRENCHES FINALLY HAVE A PRESS</span>
+            <h1 id="gazette-main-title">
+              <span>THE TRENCHES</span>
+              <span>HAVE A</span>
+              <em>VOICE.</em>
+            </h1>
+            <p className="gazette-hero__lead">
+              KOLs sold the dream. Launchpads sold the opportunity. Celebrities sold the hype.
+              <strong> The trenches paid the bill.</strong> WEIRD is the independent paper covering the circus
+              from the inside — with receipts, satire and absolutely questionable cats.
             </p>
-            <div className="hq-hero__culture-strip" aria-label="The Department's jurisdiction">
-              <span>PUMP.FUN AFTERCARE</span>
-              <span>SOLANA TRENCHES</span>
-              <span>CRYPTO TWITTER</span>
-              <span>100X RECOVERY UNIT</span>
+            <div className="gazette-hero__actions">
+              <Link className="button button--primary" href="/daily-office">READ THE LATEST DISPATCH <span>↗</span></Link>
+              <Link className="button button--quiet" href="#newsroom">MEET THE NEWSROOM <span>↓</span></Link>
             </div>
-            <div className="hq-hero__actions">
-              <Link className="button button--primary" href="/audit">ENTER FOMO CONTROL <span>↗</span></Link>
-              <Link className="button button--quiet" href="/club">ENTER THE 99% CLUB <span>↗</span></Link>
-            </div>
-            <div className="hq-hero__disclaimer">
-              <span className="hq-hero__disclaimer-mark">!</span>
-              <span>TOKEN CONFIRMED. DETAILS NOT ANNOUNCED.<br />NO ALPHA. NO EXIT STRATEGY.<br />JUST OFFICIAL PAPERWORK FOR FICTIONAL DEGEN BEHAVIOUR.</span>
-            </div>
+            <p className="gazette-hero__note">INDEPENDENT BY ATTITUDE. SATIRICAL BY DESIGN. THE JOKE INCLUDES US.</p>
           </div>
 
-          <aside className="hq-casefile" aria-label="Illustrative departmental case file">
-            <div className="hq-casefile__header">
-              <span>DEPARTMENTAL CASE FILE</span>
-              <span className="hq-casefile__seal">FILED</span>
+          <div className="gazette-hero__art" aria-label="The Editor, WEIRD's round newsroom cat">
+            <div className="gazette-art__topline">
+              <span>WEIRD PRESS / STAFF PORTRAIT 001</span>
+              <span>EST. WHEN THE CHART WENT RED</span>
             </div>
-            <div className="hq-casefile__identity">
-              <div>
-                <span>CASE REFERENCE</span>
-                <strong>PF-000001—YOU</strong>
-              </div>
-              <span className="hq-casefile__classification">PUMP.FUN / FICTIONAL</span>
+            <GazetteCat variant="editor" className="gazette-cat--hero" size={440} />
+            <span className="gazette-cat-label">THE EDITOR / IN CHIEF</span>
+            <div className="gazette-art__footline">
+              <span>EDITORIAL INTEGRITY</span>
+              <strong>UNDER INVESTIGATION</strong>
             </div>
-            <div className="hq-casefile__chart">
-              <div className="hq-casefile__chart-grid" aria-hidden="true" />
-              <svg viewBox="0 0 440 200" role="img" aria-label="Illustrative chart with a sharp downward trend">
-                <defs>
-                  <linearGradient id="hqChartArea" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#ff6b62" stopOpacity=".22" />
-                    <stop offset="100%" stopColor="#ff6b62" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d="M0 34 L28 28 L56 42 L83 25 L110 40 L137 48 L166 43 L194 67 L220 61 L247 87 L274 81 L303 109 L331 100 L357 132 L385 125 L411 161 L440 174 L440 200 L0 200 Z" fill="url(#hqChartArea)" />
-                <path d="M0 34 L28 28 L56 42 L83 25 L110 40 L137 48 L166 43 L194 67 L220 61 L247 87 L274 81 L303 109 L331 100 L357 132 L385 125 L411 161 L440 174" fill="none" stroke="#ff6b62" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
-                <path d="M0 178 H440" stroke="#53604d" strokeDasharray="3 7" />
-              </svg>
-              <span className="hq-casefile__loss">−97.4%<small>HYPOTHETICAL</small></span>
-              <span className="hq-casefile__chart-label">FICTIONAL BAG PERFORMANCE / NOT MARKET DATA</span>
-            </div>
-            <div className="hq-casefile__findings">
-              <div><span>RESEARCH EFFORT</span><strong className="is-positive">OVERCOOKED</strong></div>
-              <div><span>ENTRY TIMING</span><strong className="is-negative">POST-GRADUATION</strong></div>
-              <div><span>KOL DEPENDENCY</span><strong>CRITICAL</strong></div>
-              <div><span>EXIT STRATEGY</span><strong>NOT DETECTED</strong></div>
-            </div>
-            <div className="hq-casefile__footer">
-              <span>BONDING CURVE GRADUATED. SO DID YOUR LIQUIDITY.</span>
-              <span><i aria-hidden="true" /> OPEN CASE</span>
-            </div>
-          </aside>
+          </div>
+        </section>
+
+        <div className="gazette-strip" role="note">
+          <strong>EDITORIAL POLICY / 001</strong>
+          <span>Facts are sourced. Satire is labelled. Fictional characters stay fictional. We don't sell alpha or pretend to predict the market.</span>
         </div>
 
-        <div className="hq-hero__register" aria-label="Department overview">
+        <div className="gazette-edition__stats" aria-label="Gazette overview">
           <div><strong>{departments.length}</strong><span>DIVISIONS</span></div>
           <div><strong>{departments.length}</strong><span>PUBLIC DESTINATIONS</span></div>
-          <div><strong>0</strong><span>FINANCIAL ADVICE</span></div>
-          <p>YOU ARE NOT THE FIRST. YOU WILL NOT BE THE LAST.</p>
+          <div><strong>0</strong><span>PAID CALLS ACCEPTED</span></div>
+          <p>THE TRENCHES DESERVE A VOICE.</p>
         </div>
       </section>
 
-      <section className="hq-ticker" aria-label="Department ticker">
-        <div className="hq-ticker__track">
-          {Array.from({ length: 2 }).map((_, index) => (
-            <span className="hq-ticker__group" key={index}>
-              <b>WE DID THE RESEARCH</b><i>✳</i><b>WE BOUGHT THE TOP</b><i>✳</i><b>WE TRUSTED THE DEV</b><i>✳</i><b>WE ARE STILL EARLY</b><i>✳</i><b>WE ARE NOT FINANCIAL ADVISORS</b><i>✳</i>
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="hq-directory hq-featured shell" id="featured-desks" aria-labelledby="hq-featured-title">
-        <div className="hq-section-heading">
+      <section className="gazette-frontpage gazette-shell" id="featured-desks" aria-labelledby="gazette-frontpage-title">
+        <div className="gazette-section-head">
           <div>
-            <SectionLabel>ENTRY &amp; SURVIVAL / FIRST DESKS</SectionLabel>
-            <h2 id="hq-featured-title">START <span>HERE.</span></h2>
+            <span className="gazette-section-head__eyebrow">01 / THE FRONT PAGE</span>
+            <h2 id="gazette-frontpage-title">WHAT'S HAPPENING<br /><em>IN THE TRENCHES.</em></h2>
           </div>
-          <p>Three core experiences.<br />One familiar route into the trenches.</p>
+          <p>Three desks. Three kinds of receipts.<br />No manufactured certainty.</p>
         </div>
 
-        <div className="hq-directory__groups">
-          {departmentGroups.slice(0, 1).map((group) => (
-            <section className="hq-office" id={"department-group-" + group.number} key={group.number} aria-labelledby={"hq-office-" + group.number}>
-              <div className="hq-office__header">
-                <div className="hq-office__number">{group.number}</div>
-                <div className="hq-office__identity">
-                  <span>{group.code}</span>
-                  <h3 id={"hq-office-" + group.number}>{group.title}</h3>
-                  <p>{group.description}</p>
-                </div>
-                <span className="hq-office__count">{String(group.items.length).padStart(2, "0")} UNITS</span>
-              </div>
-              <div className={"hq-office__grid hq-office__grid--" + group.number}>
-                {group.items.map((item) => (
-                  <Link className="hq-department" href={item.href} key={item.number}>
-                    <div className="hq-department__top">
-                      <span>DEPT. {item.number}</span>
-                      <span className="hq-department__availability"><i aria-hidden="true" /> OPEN</span>
-                    </div>
-                    <div className="hq-department__symbol" aria-hidden="true">{item.symbol}</div>
-                    <span className="hq-department__category">{item.category}</span>
-                    <h4>{item.title}</h4>
-                    <p>{item.description}</p>
-                    <div className="hq-department__bottom">
-                      <span>{item.status}</span>
-                      <b aria-hidden="true">↗</b>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
+        <div className="gazette-story-grid">
+          <Link className="gazette-story" href="/daily-office">
+            <div className="gazette-story__meta">
+              <span>THE DAILY DISPATCH</span>
+              <span className="gazette-story__number">01 / FICTIONAL CT BRIEFING</span>
+            </div>
+            <h3>KOL CALLS, CHAT THEORIES &amp; THE DAILY AFTERMATH.</h3>
+            <p>A date-seeded newsroom dispatch about the rituals, recycled narratives and self-inflicted plot twists of crypto culture.</p>
+            <div className="gazette-story__bottom"><span>OPEN THE TRENCHES DESK</span><strong>↗</strong></div>
+          </Link>
+
+          <Link className="gazette-story" href="/daily-office/onchain">
+            <div className="gazette-story__meta">
+              <span>THE ON-CHAIN DESK</span>
+              <span className="gazette-story__number">02 / PUBLIC DATA</span>
+            </div>
+            <h3>REAL METRICS. ZERO MAGIC. NO INVENTED ALPHA.</h3>
+            <p>Evidence-led Solana DEX snapshots. Public-source figures stay separate from the newsroom's editorial commentary.</p>
+            <div className="gazette-story__bottom"><span>READ THE DATA DESK</span><strong>↗</strong></div>
+          </Link>
+
+          <Link className="gazette-story" href="/archives">
+            <div className="gazette-story__meta">
+              <span>THE EVIDENCE ROOM</span>
+              <span className="gazette-story__number">03 / FICTIONAL ARCHIVE</span>
+            </div>
+            <h3>THE RECEIPTS ARE FILED. THE LESSONS ARE NOT.</h3>
+            <p>Search the Gazette's fictional case records, wallet folklore and exhibits from the museum of trenches behaviour.</p>
+            <div className="gazette-story__bottom"><span>ENTER THE ARCHIVES</span><strong>↗</strong></div>
+          </Link>
         </div>
       </section>
 
-      <section className="hq-club hq-club--compact shell" aria-labelledby="hq-club-title">
-        <div className="hq-club__identity">
-          <span className="hq-club__eyebrow">THE 99% CLUB / MEMBERSHIP / ALL CHAINS</span>
-          <h2 id="hq-club-title">THE 99%<br /><em>CLUB.</em></h2>
-          <p>
-            Born in the Solana trenches. Open to every chain and every cycle. Find your fictional crypto archetype,
-            receive your membership file and nominate the next degen who insists they are still early.
-          </p>
-          <div className="hq-club__actions">
-            <Link className="button button--primary" href="/club">APPLY FOR MEMBERSHIP <span>↗</span></Link>
-            <Link className="hq-club__text-link" href="/club#club-factions-title">MEET THE SIX FACTIONS ↗</Link>
-          </div>
-        </div>
-
-        <p className="hq-club__disclaimer">“99%” IS SATIRE, NOT A MEASURED STATISTIC. MEMBERSHIP IS FICTIONAL. A CLUB TOKEN IS CONFIRMED, BUT ITS DETAILS ARE NOT ANNOUNCED. NO VERIFIED ROSTER OR FINANCIAL BENEFIT.</p>
-        <ClubTokenNotice placement="home" />
-      </section>
-
-      <section className="hq-directory shell" id="departments" aria-labelledby="hq-directory-title">
-        <div className="hq-section-heading">
+      <section className="gazette-newsroom gazette-shell" id="newsroom" aria-labelledby="gazette-newsroom-title">
+        <div className="gazette-newsroom__intro">
           <div>
-            <SectionLabel>ADDITIONAL OFFICES / DIVISIONS 04—13</SectionLabel>
-            <h2 id="hq-directory-title">THE OTHER<br /><span>OFFICES.</span></h2>
+            <span className="gazette-section-head__eyebrow">02 / MEET THE STAFF</span>
+            <h2 id="gazette-newsroom-title">QUESTIONABLE JOURNALISTS.<br /><em>EXCELLENT HAIR.</em></h2>
           </div>
-          <p>Ten additional divisions. Two routing groups.<br />All thirteen offices remain open.</p>
+          <p>Every story needs a byline. Every newsroom needs a few characters. Ours has four cats with strong opinions, weak credentials and no access to the company card.</p>
         </div>
 
-        <div className="hq-directory__groups">
-          {departmentGroups.slice(1).map((group) => (
-            <section className="hq-office" id={"department-group-" + group.number} key={group.number} aria-labelledby={"hq-office-" + group.number}>
-              <div className="hq-office__header">
-                <div className="hq-office__number">{group.number}</div>
-                <div className="hq-office__identity">
-                  <span>{group.code}</span>
-                  <h3 id={"hq-office-" + group.number}>{group.title}</h3>
-                  <p>{group.description}</p>
-                </div>
-                <span className="hq-office__count">{String(group.items.length).padStart(2, "0")} UNITS</span>
+        <div className="gazette-staff-grid">
+          {editorialStaff.map((member) => (
+            <article className="gazette-staff-card" key={member.variant}>
+              <div className="gazette-staff-card__art">
+                <GazetteCat variant={member.variant} size={250} />
               </div>
-              <div className={"hq-office__grid hq-office__grid--" + group.number}>
-                {group.items.map((item) => (
-                  <Link className="hq-department" href={item.href} key={item.number}>
-                    <div className="hq-department__top">
-                      <span>DEPT. {item.number}</span>
-                      <span className="hq-department__availability"><i aria-hidden="true" /> OPEN</span>
-                    </div>
-                    <div className="hq-department__symbol" aria-hidden="true">{item.symbol}</div>
-                    <span className="hq-department__category">{item.category}</span>
-                    <h4>{item.title}</h4>
-                    <p>{item.description}</p>
-                    <div className="hq-department__bottom">
-                      <span>{item.status}</span>
-                      <b aria-hidden="true">↗</b>
-                    </div>
-                  </Link>
-                ))}
+              <div className="gazette-staff-card__copy">
+                <span className="gazette-staff-card__role">{member.role}</span>
+                <h3>{member.name}</h3>
+                <p>{member.description}</p>
+                <span className="gazette-staff-card__quote">{member.quote}</span>
               </div>
-            </section>
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="hq-passport shell" aria-label="Department Passport">
+      <section className="gazette-manifesto gazette-shell" id="manifesto" aria-labelledby="gazette-manifesto-title">
         <div>
-          <span>YOUR VISITS. YOUR RECORD.</span>
-          <p>Keep an optional local record of your journey through the Department.</p>
+          <span className="gazette-section-head__eyebrow">03 / WHY WE EXIST</span>
+          <h2 id="gazette-manifesto-title">WE'RE NOT ABOVE<br />THE <span>CIRCUS.</span></h2>
+          <p>
+            We're in the screenshot too. We chased the narrative, trusted the thread, refreshed the chart and
+            called it research. WEIRD doesn't lecture the trenches from the outside. We document the theatre
+            we're all standing in — and give the people paying the bill a front page of their own.
+          </p>
         </div>
-        <Link href="/passport">OPEN DEPARTMENT PASSPORT <span aria-hidden="true">↗</span></Link>
+        <div className="gazette-manifesto__stamp" aria-label="The trenches deserve a voice">
+          <strong>THE TRENCHES</strong>
+          <span>DESERVE<br />A VOICE</span>
+          <strong>WEIRD PRESS</strong>
+        </div>
       </section>
 
-      <section className="hq-manifesto" id="manifesto">
-        <div className="hq-manifesto__inner shell">
-          <SectionLabel>THE DEPARTMENTAL CHARTER</SectionLabel>
-          <p className="hq-manifesto__statement">WE ARE NOT HERE TO JUDGE YOU.<br /><span>WE ARE HERE BECAUSE WE ARE YOU.</span></p>
-          <div className="hq-manifesto__bottom">
-            <p>We aped the first green candle, called the second one confirmation, and mistook a Telegram raid for due diligence. We chased wallet screenshots we could not verify, followed KOLs who followed each other, and stayed through graduation because someone said "send it".</p>
-            <p>Then the dev went quiet, the chart turned red, and the group chat became a support group. This Department is not here to judge. We are in the screenshot too.</p>
+      <section className="gazette-desk-directory gazette-shell" id="departments" aria-labelledby="gazette-desks-title">
+        <div className="gazette-section-head">
+          <div>
+            <span className="gazette-section-head__eyebrow">04 / THE EDITORIAL DIRECTORY</span>
+            <h2 id="gazette-desks-title">THIRTEEN DESKS.<br /><em>ONE CIRCUS.</em></h2>
           </div>
+          <p>The existing WEIRD experiences remain open.<br />The newsroom gives them a shared voice.</p>
+        </div>
+
+        <div className="gazette-desk-grid">
+          {departmentGroups.map((group) => (
+            <div className="gazette-desk-group" key={group.number}>
+              <div className="gazette-desk-group__head">
+                <span>{group.code}</span>
+                <strong>{group.title}</strong>
+              </div>
+              {group.items.map((item) => (
+                <Link className="gazette-desk-link" href={item.href} key={item.number}>
+                  <span>{item.number}</span>
+                  <span>{item.pageTitle}</span>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </div>
+          ))}
         </div>
       </section>
 
-      <DepartmentFooter message={["THE OFFICIAL HEADQUARTERS OF FINANCIAL DELUSION", "BUILT BY DEGENS. FILED BY BAGHOLDERS."]} />
+      <section className="gazette-reader-cta gazette-shell" aria-labelledby="gazette-reader-title">
+        <div className="gazette-reader-cta__copy">
+          <span>05 / THE READERS' CLUB</span>
+          <h2 id="gazette-reader-title">THE TRENCHES ARE THE STORY. YOU'RE IN IT.</h2>
+          <p>Find your fictional degen archetype, claim your reader pass and help decide what the newsroom investigates next.</p>
+        </div>
+        <Link className="button button--primary" href="/club">JOIN THE 99% CLUB <span>↗</span></Link>
+      </section>
+
+      <DepartmentFooter message={["The trenches deserve a voice.", "The cats reserve the right to be wrong."]} />
     </main>
   );
 }
