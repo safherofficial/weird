@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 
 export type GazetteCatVariant = "editor" | "shill" | "professor" | "bagholder";
 
@@ -17,7 +17,8 @@ const profiles: Record<GazetteCatVariant, { label: string; coat: string; shadow:
 
 export default function GazetteCat({ variant, className = "", size = 360 }: GazetteCatProps) {
   const profile = profiles[variant];
-  const prefix = "gazette-cat-" + variant;
+  const instanceId = useId().replace(/:/g, "");
+  const prefix = "gazette-cat-" + variant + "-" + instanceId;
 
   return (
     <svg
