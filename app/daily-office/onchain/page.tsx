@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "THE DYOR DEPARTMENT / ONCHAIN INTELLIGENCE",
+    title: "WEIRD / ONCHAIN INTELLIGENCE DESK",
     description: "Real DEX snapshots. WEIRD commentary. No fabricated market stories.",
   },
 };
