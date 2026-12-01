@@ -22,7 +22,7 @@ import {
 
 function makeCaseUrl(decisions: number[]) {
   if (typeof window === "undefined") return "/simulator";
-  return window.location.origin + "/simulator/case/" + encodeURIComponent(encodeSimulatorCode(decisions));
+  return absolutePublicUrl("/simulator?case=" + encodeURIComponent(encodeSimulatorCode(decisions)));
 }
 
 function makeChallengeUrl(decisions: number[]) {
@@ -87,7 +87,14 @@ export default function SimulatorClient() {
 
   useEffect(() => {
     try {
-      const challengeCode = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedDecisions = decodeSimulatorCode(params.get("case"));
+      if (sharedDecisions) {
+        setDecisions(sharedDecisions);
+        setResult(buildSimulatorResult(sharedDecisions));
+        return;
+      }
+      const challengeCode = params.get("challenge");
       const nominatedDecisions = decodeSimulatorCode(challengeCode);
       if (nominatedDecisions) {
         const nominatedResult = buildSimulatorResult(nominatedDecisions);
