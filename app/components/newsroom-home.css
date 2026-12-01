@@ -7,7 +7,7 @@ body:has(.newsroom-home) {
 
 body:has(.newsroom-home) {
   margin: 0;
-  background: #070b08;
+  background: var(--bg);
 }
 
 .newsroom-home {
@@ -20,8 +20,8 @@ body:has(.newsroom-home) {
   isolation: isolate;
   color: #eef2e8;
   background:
-    radial-gradient(ellipse at 50% 42%, rgb(91 126 78 / 18%), transparent 57%),
-    #070b08;
+    radial-gradient(ellipse at 50% 42%, var(--green-soft), transparent 57%),
+    var(--bg);
   font-family: var(--font-space-grotesk), Arial, sans-serif;
 }
 
