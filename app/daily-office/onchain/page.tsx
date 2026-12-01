@@ -5,8 +5,6 @@ import DepartmentFooter from "../../components/department-footer";
 import { getOnchainReport, getOnchainReportIndex } from "./onchain-data";
 import OnchainReportView from "./onchain-report-view";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Onchain Intelligence Desk | Daily Solana Reports",
   description: "Real Solana DEX snapshots, reported with the satirical voice of WEIRD. Every editorial punchline is tied to a published metric.",
