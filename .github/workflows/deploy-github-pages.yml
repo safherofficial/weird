@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - feat/weird-trenches-gazette
+  schedule:
+    - cron: "45 9 * * *"
+      timezone: "Europe/Rome"
   workflow_dispatch:
 
 permissions:
