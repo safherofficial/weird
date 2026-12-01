@@ -411,7 +411,7 @@ def make_mats():
       "plush":mat("MAT_Plush_Toy",(.34,.27,.19),.98,texture="wool"),
       "pink":mat("MAT_Pink_Felt",(.73,.24,.25),.94,texture="wool"),
       "sisal":mat("MAT_Sisal",(.55,.40,.23),.98,texture="sisal"),
-      "warm":mat("MAT_Warm_Bulb",(1,.43,.13),.24,emission=(1,.24,.055),emission_strength=2.2)),
+      "warm":mat("MAT_Warm_Bulb",(1,.43,.13),.24,emission=(1,.24,.055),emission_strength=2.2),
     }
 
 def build():

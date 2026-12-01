@@ -29,8 +29,10 @@ jobs:
 
       - name: Export newsroom GLB in Blender
         run: |
+          set -euo pipefail
           blender --version
-          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/blender/build_weird_gazette_environment.py
+          rm -f public/assets/weird-trenches-gazette.glb
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-exit-code 1 --python tools/blender/build_weird_gazette_environment.py
           test -s public/assets/weird-trenches-gazette.glb
           ls -lh public/assets/weird-trenches-gazette.glb
 
