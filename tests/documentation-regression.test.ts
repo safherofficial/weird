@@ -94,7 +94,7 @@ test("U62 legal disclosures identify 99% Club membership as cross-chain", () => 
 test("U67 editorial guidance and division counters stay aligned with the live directory", () => {
   const brandVoice = read("docs/BRAND_VOICE.md");
   const divisions = read("app/divisions.ts");
-  const home = read("app/page.tsx");
+  const home = read("app/components/newsroom-home.tsx");
   const header = read("app/components/department-header.tsx");
 
   assert.ok(brandVoice.includes("The thirteen operational divisions"));
@@ -121,11 +121,15 @@ test("U67 editorial guidance and division counters stay aligned with the live di
   assert.ok(brandVoice.includes("240 UTC dates"));
   assert.ok(divisions.includes("GOVERNANCE ACCOUNTABILITY OFFICE"));
 
-  assert.ok(home.includes('import { departmentGroups, departments } from "./divisions";'));
-  assert.ok(home.includes("<strong>{departments.length}</strong><span>DIVISIONS</span>"));
-  assert.ok(home.includes("<strong>{departments.length}</strong><span>PUBLIC DESTINATIONS</span>"));
+  assert.ok(home.includes('import { departments, departmentGroups } from "../divisions";'));
+  assert.ok(home.includes("departments.map((department) =>"));
+  assert.ok(home.includes("departmentGroups.map((group) =>"));
+  assert.ok(home.includes("group.items.map((department) =>"));
+  assert.ok(home.includes("href: department.href"));
+  assert.ok(home.includes("{departments.length} OFFICES"));
+  assert.ok(home.includes("{departments.length} ROUTES / ALL OFFICES OPEN"));
+  assert.ok(!home.includes("13 OFFICES"), "homepage office totals must be derived from the registry");
   assert.ok(header.includes('<span className="mobile-nav__count">{departments.length} DESTINATIONS'));
-  assert.ok(!home.includes("<strong>13</strong>"), "homepage division totals must not be hard-coded");
   assert.ok(!header.includes("13 DESTINATIONS"), "mobile navigation total must not be hard-coded");
   assert.ok(!brandVoice.includes("The twelve operational divisions"));
   assert.ok(!brandVoice.includes("the twelve divisions"));
