@@ -15,6 +15,7 @@ import AchievementToastHost from "./components/achievement-toast";
 import CircuitClickReveal from "./components/circuit-click-reveal";
 import EnergyScrollbar from "./components/energy-scrollbar";
 import ScrollToTop from "./components/scroll-to-top";
+import { withBasePath } from "./lib/site-path";
 
 const dmMono = DM_Mono({
   subsets: ["latin"],
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   description:
     "WEIRD is the independent satirical newspaper of the Solana trenches: irreverent crypto reporting, fictional newsroom cats, evidence-led on-chain briefs and a voice for the people who pay the bill. Satire, not alpha. No financial advice.",
   icons: {
-    icon: "/icon.svg",
+    icon: withBasePath("/icon.svg"),
   },
   openGraph: {
     title: "WEIRD — THE TRENCHES GAZETTE",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WEIRD — THE TRENCHES GAZETTE",
     description: "The independent voice of the Solana trenches. A satirical crypto newspaper run by questionable cats. The market is a joke. We just report it.",
-    images: ["/opengraph-image"],
+    images: [withBasePath("/opengraph-image")],
   },
 };
 
@@ -70,7 +71,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={dmMono.variable + " " + spaceGrotesk.variable}
     >
       <head>
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
+        <Script src={withBasePath("/theme-init.js")} strategy="beforeInteractive" />
       </head>
       <body>
         {children}
