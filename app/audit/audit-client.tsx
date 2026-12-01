@@ -117,7 +117,7 @@ function makeShareUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/audit";
-  return window.location.origin + "/audit?challenge=" + encodeURIComponent(encodeCaseCode(answers));
+  return absolutePublicUrl("/audit?challenge=" + encodeURIComponent(encodeCaseCode(answers));
 }
 
 export default function AuditClient() {
