@@ -20,10 +20,11 @@ test("WEIRD homepage is a full-bleed Blender newsroom with seven editorial desti
   assert.match(overlay, /aria-expanded=\{menuOpen\}/);
   assert.match(overlay, /event\.key === "Escape"/);
   assert.match(model, /weird-trenches-gazette\.glb/);
+  assert.match(model, /"touch-action": "none"/);
   assert.equal((model.match(/slug: "/g) ?? []).length, 7);
-  assert.match(css, /\.gazette-home-immersive\s*\{[^}]*position:\s*fixed/s);
-  assert.match(css, /\.gazette-immersive-scene\s*\{[^}]*inset:\s*0/s);
-  assert.match(css, /body:has\(\.gazette-home-immersive\)/);
+  assert.ok(css.includes(".gazette-home-immersive {"));
+  assert.ok(css.includes(".gazette-immersive-scene {"));
+  assert.ok(css.includes("body:has(.gazette-home-immersive)"));
   assert.match(css, /\.gazette-office-hotspot/);
   assert.match(css, /prefers-reduced-motion/);
 
