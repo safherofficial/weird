@@ -210,7 +210,9 @@ def main() -> None:
 
     # Use the actual chair geometry as the placement anchor, so later furniture
     # edits cannot silently offset the Chief Editor from the director's seat.
-    # The original character faces -Y; the director's workstation faces +Y.
+    # Four-angle Blender QA confirmed the face is visible from the original -Y
+    # orientation. Keep that front-facing direction so the homepage camera sees
+    # the Chief Editor's face while he remains seated at the Director's desk.
     chair = bpy.data.objects.get("DIRECTOR_EDITOR_IN_CHIEF_Seat")
     if chair is None:
         fail("The director's original chair seat is missing.")
@@ -226,7 +228,7 @@ def main() -> None:
     pivot = Vector(((minimum.x + maximum.x) * 0.5,
                     (minimum.y + maximum.y) * 0.5,
                     minimum.z))
-    face_desk = Matrix.Rotation(math.pi, 4, "Z")
+    face_desk = Matrix.Identity(4)
     transform = (
         Matrix.Translation(target)
         @ face_desk
