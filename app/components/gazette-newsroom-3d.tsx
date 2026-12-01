@@ -119,7 +119,7 @@ export default function GazetteNewsroom3D() {
       {
         key: destination.number,
         slot: "hotspot-" + destination.number,
-        href: withBasePath(destination.href),
+        href: withBasePath(destination.href + "/"),
         className: "gazette-office-hotspot",
         "data-position": destination.position,
         "data-normal": destination.normal,
