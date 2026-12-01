@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { absolutePublicUrl } from "../lib/site-path";
 import DepartmentCrossRead from "../components/department-cross-read";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { recordPassportActivity } from "../passport/passport-store";
@@ -25,7 +26,7 @@ function makeCaseUrl(answers: number[], projectName: string) {
 
 function makeChallengeUrl(answers: number[], projectName: string) {
   if (typeof window === "undefined") return "/whitepaper-factory";
-  return window.location.origin + "/whitepaper-factory?challenge=" +
+  return absolutePublicUrl("/whitepaper-factory?challenge=" +
     encodeURIComponent(encodeWhitepaperCode(answers, projectName));
 }
 
