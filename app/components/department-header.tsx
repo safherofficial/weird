@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import ThemeSwitcher from "./theme-switcher";
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { recordDepartmentVisit } from "../passport/passport-store";
 import { departments, divisionIdentityBySection, divisionNavigationGroups, type DepartmentSection } from "../divisions";
@@ -40,8 +39,6 @@ export default function DepartmentHeader({
   ctaHref = "/audit",
   ctaLabel = "START DYOR AUDIT 2.0",
 }: DepartmentHeaderProps) {
-  const pathname = usePathname();
-  const isHomePage = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
