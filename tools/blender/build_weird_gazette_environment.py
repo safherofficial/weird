@@ -11,6 +11,8 @@ import random
 import bpy
 from mathutils import Vector
 
+# Ubuntu-packaged Blender uses python3-numpy from /usr/lib/python3/dist-packages.
+
 random.seed(27)
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "public" / "assets" / "weird-trenches-gazette.glb"
