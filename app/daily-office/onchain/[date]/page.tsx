@@ -10,6 +10,16 @@ type OnchainIssuePageProps = {
   params: Promise<{ date: string }>;
 };
 
+export async function generateStaticParams() {
+  try {
+    const { getOnchainReportIndex } = await import("../onchain-data");
+    const index = await getOnchainReportIndex(false);
+    return (index?.reports ?? []).map((report) => ({ date: report.issueDate }));
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }: OnchainIssuePageProps): Promise<Metadata> {
   const { date } = await params;
   let report = null;
