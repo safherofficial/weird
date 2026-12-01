@@ -12,7 +12,7 @@ for(const key of ['breaking-trenches','kol-watch','rug-report','investigations',
  await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'));
 }
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
-await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}});
+await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:String(process.argv[3]!=='next'),'process.env.NODE_ENV':'"production"'}});
 const bytes=await readFile(join(assets,'newsroom-with-chief.glb'));
 const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
 if(bytes.readUInt32LE(8)!==bytes.length || !gltf.cameras?.length || !gltf.extensionsUsed?.includes('KHR_draco_mesh_compression'))throw Error('Invalid compressed newsroom');

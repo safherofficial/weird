@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://ajax.googleapis.com",
+  "script-src 'self' 'unsafe-inline' https://ajax.googleapis.com",
   "script-src-attr 'none'",
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",

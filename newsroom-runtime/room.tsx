@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls, useAnimations, useCursor, useGLTF } from '@react-three/drei';
-import type { OrbitControls as Controls } from 'three-stdlib';
+import { DRACOLoader, type OrbitControls as Controls } from 'three-stdlib';
 import * as THREE from 'three';
 import gsap from 'gsap';
 
@@ -23,6 +23,9 @@ for (const [id,label] of Object.entries(departments)) {
 }
 menu.onclick=()=>directory(panel.hidden); el('close-directory').onclick=()=>directory(false);
 window.addEventListener('keydown', e=>{if(e.key==='Escape' && !panel.hidden)directory(false)});
+declare const NATIVE_DRACO: boolean;
+const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
+  .setDecoderPath('./assets/draco/').setDecoderConfig({type:'js'});
 const homePosition = new THREE.Vector3(0,5.65,16.8);
 const homeTarget = new THREE.Vector3(0,2.52,-.17);
 const homeOffset = homePosition.clone().sub(homeTarget);
@@ -70,7 +73,7 @@ function prepare(source:THREE.Object3D) {
 }
 
 function Room(){
-  const gltf=useGLTF('./assets/newsroom-with-chief.glb','./assets/draco/');
+  const gltf=useGLTF('./assets/newsroom-with-chief.glb', NATIVE_DRACO ? './assets/draco/' : false, true, loader => { if(fallbackDecoder)loader.setDRACOLoader(fallbackDecoder) });
   const model=useMemo(()=>prepare(gltf.scene),[gltf.scene]);
   const {actions}=useAnimations(gltf.animations,model.scene);
   const camera=useThree(s=>s.camera) as THREE.PerspectiveCamera;
@@ -114,6 +117,7 @@ function Room(){
     const {route,boss}=e.object.userData;if(!route)return;
     if(!boss){location.assign(routeURL(route));return}
     const control=controls.current!;el('enter-editorial').hidden=false;
+    context.current?.kill(false);
     context.current?.add(()=>{
       timeline.current?.kill();cameraAnim.current?.kill();
       if(!reduced){
