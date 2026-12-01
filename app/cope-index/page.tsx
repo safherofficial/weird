@@ -6,8 +6,6 @@ import CopeIndexClient from "./cope-index-client";
 import { buildDailyCopeIndex } from "./cope-engine";
 import { getDailyEditorialCase } from "../daily-office/daily-engine";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   alternates: { canonical: "/cope-index" },
   title: "Global Cope Index",
