@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const alt = "THE TRENCHES DESK — a fictional daily Crypto Twitter and Solana trenches briefing.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function DailyOfficeOpenGraphImage() {
   const issueDate = new Date().toISOString().slice(0, 10);

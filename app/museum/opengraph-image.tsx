@@ -7,6 +7,7 @@ const lastExhibitAccession = exhibits[exhibits.length - 1]?.accession ?? "BHM-01
 export const alt = `THE MUSEUM OF TRENCHES RELICS — ${exhibits.length} fictional crypto-trenches artifacts, including cross-chain bridge, airdrop and governance relics.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function MuseumOpenGraphImage() {
   return new ImageResponse(
