@@ -22,7 +22,8 @@ def material(name, color, roughness=0.48, metallic=0.0, coat=0.0, sheen=0.0):
 
 
 def parent(obj, root, location=(0.0, 0.0, 0.0)):
-    obj.location = location
+    # The character root sits at the bottom of its seated pose.
+    obj.location = (location[0], location[1], location[2] - 0.33)
     obj.parent = root
     return obj
 
@@ -57,7 +58,7 @@ def rounded_cube(name, root, location, dimensions, mat, bevel=0.06):
 def extruded_polygon(name, root, outline, y_center, thickness, mat, bevel=0.025):
     n = len(outline)
     y0, y1 = y_center - thickness * 0.5, y_center + thickness * 0.5
-    vertices = [(x, y0, z) for x, z in outline] + [(x, y1, z) for x, z in outline]
+    vertices = [(x, y0, z - 0.33) for x, z in outline] + [(x, y1, z - 0.33) for x, z in outline]
     faces = [tuple(range(n)), tuple(reversed(range(n, 2 * n)))]
     for i in range(n):
         j = (i + 1) % n
@@ -86,7 +87,7 @@ def curve(name, root, points, radius, mat, resolution=24):
     spline = data.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
     for point, co in zip(spline.bezier_points, points):
-        point.co = Vector(co)
+        point.co = Vector((co[0], co[1], co[2] - 0.33))
         point.handle_left_type = "AUTO"
         point.handle_right_type = "AUTO"
     obj = bpy.data.objects.new(name, data)
@@ -102,12 +103,12 @@ def create_editor_in_chief_cat(scene):
     scene.collection.children.link(col)
     root = bpy.data.objects.new("WEIRD_CHIEF_CAT_ROOT", None)
     col.objects.link(root)
-    root.location = (0.0, -0.45, 0.72)
+    root.location = (0.0, -0.45, 0.80)
     root.empty_display_type = "SPHERE"
     root.empty_display_size = 0.12
     root["character"] = "WEIRD Editor-in-Chief Cat"
     root["front_axis"] = "-Y"
-    root["pose"] = "Seated at the central editor desk, paws resting on desktop"
+    root["pose"] = "Seated at the central editor desk, paws resting on desktop"\n    root["origin"] = "Bottom of seated pose"
     root["ready_for_rigging"] = True
 
     teal = material("MAT_Chief_Teal", (0.018, 0.43, 0.37), 0.39, coat=0.20)
@@ -177,9 +178,9 @@ def create_editor_in_chief_cat(scene):
     # Forearms reach towards the desk; the two paws land on its front edge.
     for side, x in (("L", -0.53), ("R", 0.53)):
         curve("Chief_Forearm_" + side, root,
-              [(x * 0.78, -0.18, 0.98), (x, 0.42, 0.88), (x, 0.96, 0.82)],
+              [(x * 0.78, -0.18, 0.98), (x, 0.42, 1.12), (x, 0.96, 1.22)],
               0.135, teal, 22)
-        sphere("Chief_Paw_" + side, root, (x, 1.045, 0.82),
+        sphere("Chief_Paw_" + side, root, (x, 1.045, 1.22),
                (0.235, 0.34, 0.17), teal, 40, 28)
         for index, dx in enumerate((-0.105, 0.0, 0.105)):
             cx = x + dx
