@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { absolutePublicUrl } from "../lib/site-path";
 import DepartmentCrossRead from "../components/department-cross-read";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { recordPassportActivity } from "../passport/passport-store";
@@ -24,7 +25,7 @@ function makeCaseUrl(answers: number[], projectName: string) {
 function makeChallengeUrl(answers: number[], projectName: string) {
   if (typeof window === "undefined") return "/roadmap-generator";
   const code = encodeRoadmapCode(answers, projectName);
-  return window.location.origin + "/roadmap-generator?challenge=" + encodeURIComponent(code);
+  return absolutePublicUrl("/roadmap-generator?challenge=" + encodeURIComponent(code);
 }
 
 function escapeXml(value: string) {
