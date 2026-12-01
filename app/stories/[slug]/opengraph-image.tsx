@@ -1,8 +1,12 @@
 import { ImageResponse } from "next/og";
-import { getGazetteArticle } from "../story-data";
+import { getGazetteArticle, getGazetteArticles } from "../story-data";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return getGazetteArticles().map((article) => ({ slug: article.slug }));
+}
 export const alt = "WEIRD — The Trenches Gazette editorial story.";
 
 type OpenGraphProps = {
