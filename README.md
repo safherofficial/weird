@@ -105,9 +105,9 @@ These commands are intended for manual use before a release. GitHub Actions does
 
 ## Deployment
 
-Development and visual review use GitHub only. The **Publish GitHub Pages visual preview** workflow publishes the focused static headquarters preview from `github-pages/`, including the chief editor model copied from `assets/chief-cat.glb`. It runs when the preview files, model asset, or workflow change, and can also be started manually from GitHub Actions.
+Development and visual review use GitHub only. The **Build and publish the Blender newsroom preview** workflow runs Blender in GitHub Actions, rebuilds the original modular newsroom from `blender/build_weird_gazette_environment.py`, imports `assets/chief-cat.glb`, places the Chief Editor at the Director's chair, and exports an editable `.blend`, a combined `.glb` and a rendered preview image. GitHub Pages publishes those generated assets with the interactive 3D viewer at [safherofficial.github.io/weird](https://safherofficial.github.io/weird/). The workflow runs when the Blender scripts, preview page, character asset or workflow changes; it can also be started manually from GitHub Actions.
 
-This GitHub Pages site is a static visual QA surface for the homepage/3D scene, not a full export of the Next.js application. Server-backed API routes, dynamic case pages, and other request-time features remain part of the main Next.js app and are not represented by this static preview.
+GitHub Pages is a static visual QA surface for the headquarters and 3D scene, not a full export of the Next.js application. Server-backed API routes, dynamic case pages and other request-time features remain part of the main Next.js app and are not represented by this static preview.
 
 Do not deploy to Vercel during development. Vercel is reserved for the final release, only after the project is complete and an explicit release decision has been made. The `vercel.json` Git deployment restrictions remain in place.
 
