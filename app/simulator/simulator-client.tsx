@@ -28,7 +28,7 @@ function makeCaseUrl(decisions: number[]) {
 
 function makeChallengeUrl(decisions: number[]) {
   if (typeof window === "undefined") return "/simulator";
-  return absolutePublicUrl("/simulator?challenge=" + encodeURIComponent(encodeSimulatorCode(decisions));
+  return absolutePublicUrl("/simulator?challenge=" + encodeURIComponent(encodeSimulatorCode(decisions)));
 }
 
 function escapeXml(value: string) {
