@@ -36,6 +36,140 @@ def world_bounds(objects):
     maximum = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return minimum, maximum
 
+def render_character_diagnostics(scene, character_objects, target: Vector) -> list[Path]:
+    """Render the imported character alone from four horizontal viewing angles."""
+    qa_dir = OUTPUT_DIR / "qa"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+
+    original_camera = scene.camera
+    original_world = scene.world
+    original_render = {
+        "filepath": scene.render.filepath,
+        "resolution_x": scene.render.resolution_x,
+        "resolution_y": scene.render.resolution_y,
+        "resolution_percentage": scene.render.resolution_percentage,
+        "film_transparent": scene.render.film_transparent,
+        "file_format": scene.render.image_settings.file_format,
+        "color_mode": scene.render.image_settings.color_mode,
+    }
+    hidden_state = {obj: obj.hide_render for obj in scene.objects}
+    diagnostic_objects = []
+
+    for obj in scene.objects:
+        obj.hide_render = obj not in character_objects
+
+    qa_collection = bpy.data.collections.new("TEMP_CHIEF_EDITOR_VISUAL_QA")
+    scene.collection.children.link(qa_collection)
+
+    # Neutral studio floor and broad softboxes reveal the silhouette and face.
+    floor_material = bpy.data.materials.new("QA | neutral charcoal floor")
+    floor_material.diffuse_color = (0.055, 0.068, 0.055, 1.0)
+    floor_material.use_nodes = True
+    floor_bsdf = floor_material.node_tree.nodes.get("Principled BSDF")
+    if floor_bsdf:
+        floor_bsdf.inputs["Base Color"].default_value = (0.055, 0.068, 0.055, 1.0)
+        floor_bsdf.inputs["Roughness"].default_value = 0.72
+
+    bpy.ops.mesh.primitive_plane_add(size=5.0, location=(target.x, target.y, target.z - 0.025))
+    floor = bpy.context.object
+    floor.name = "QA | studio floor"
+    floor.data.materials.append(floor_material)
+    for old in list(floor.users_collection):
+        old.objects.unlink(floor)
+    qa_collection.objects.link(floor)
+    diagnostic_objects.append(floor)
+
+    center = target + Vector((0.0, 0.0, 0.73))
+
+    def add_area(name, offset, energy, color, size):
+        data = bpy.data.lights.new(name, type="AREA")
+        data.energy = energy
+        data.color = color
+        data.shape = "DISK"
+        data.size = size
+        obj = bpy.data.objects.new(name, data)
+        qa_collection.objects.link(obj)
+        obj.location = center + Vector(offset)
+        obj.rotation_euler = (center - obj.location).to_track_quat("-Z", "Y").to_euler()
+        diagnostic_objects.append(obj)
+        return obj
+
+    add_area("QA | key softbox", (-3.0, -3.2, 4.2), 1250, (1.0, 0.83, 0.69), 4.0)
+    add_area("QA | fill softbox", (3.4, -1.0, 2.4), 850, (0.70, 0.84, 1.0), 3.5)
+    add_area("QA | rear rim", (0.0, 3.0, 3.4), 1100, (1.0, 0.72, 0.48), 3.0)
+
+    camera_data = bpy.data.cameras.new("QA | Chief Editor camera")
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = 3.15
+    camera_data.lens = 50
+    camera_obj = bpy.data.objects.new("QA | Chief Editor camera", camera_data)
+    qa_collection.objects.link(camera_obj)
+    diagnostic_objects.append(camera_obj)
+    scene.camera = camera_obj
+
+    qa_world = bpy.data.worlds.new("QA | neutral studio world")
+    qa_world.use_nodes = True
+    background = qa_world.node_tree.nodes.get("Background")
+    if background:
+        background.inputs["Color"].default_value = (0.12, 0.14, 0.12, 1.0)
+        background.inputs["Strength"].default_value = 0.28
+    scene.world = qa_world
+
+    scene.render.resolution_x = 800
+    scene.render.resolution_y = 800
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.film_transparent = False
+
+    outputs = []
+    views = {
+        "front": (0.0, -4.6, 1.2),
+        "right": (4.6, 0.0, 1.2),
+        "rear": (0.0, 4.6, 1.2),
+        "left": (-4.6, 0.0, 1.2),
+    }
+    for label, offset in views.items():
+        camera_obj.location = center + Vector(offset)
+        camera_obj.rotation_euler = (center - camera_obj.location).to_track_quat("-Z", "Y").to_euler()
+        output = qa_dir / f"chief-editor-{label}.png"
+        scene.render.filepath = str(output)
+        bpy.ops.render.render(write_still=True)
+        if not output.is_file() or output.stat().st_size < 15000:
+            fail(f"Missing Chief Editor diagnostic render: {output}")
+        outputs.append(output)
+        print(f"[WEIRD QA] {label} view: {output} ({output.stat().st_size} bytes)")
+
+    # Restore the entire newsroom scene exactly as it was before the diagnostic.
+    for obj, hidden in hidden_state.items():
+        if obj.name in bpy.data.objects:
+            obj.hide_render = hidden
+    scene.camera = original_camera
+    scene.world = original_world
+    for key, value in original_render.items():
+        if key == "filepath":
+            scene.render.filepath = value
+        elif key == "resolution_x":
+            scene.render.resolution_x = value
+        elif key == "resolution_y":
+            scene.render.resolution_y = value
+        elif key == "resolution_percentage":
+            scene.render.resolution_percentage = value
+        elif key == "film_transparent":
+            scene.render.film_transparent = value
+        elif key == "file_format":
+            scene.render.image_settings.file_format = value
+        elif key == "color_mode":
+            scene.render.image_settings.color_mode = value
+
+    bpy.data.collections.remove(qa_collection, do_unlink=True)
+    if qa_world.users == 0:
+        bpy.data.worlds.remove(qa_world)
+    if floor_material.users == 0:
+        bpy.data.materials.remove(floor_material)
+    return outputs
+
+
 def main() -> None:
     if not BUILDER.is_file():
         fail(f"Missing original environment builder: {BUILDER}")
@@ -144,6 +278,10 @@ def main() -> None:
     if not PREVIEW_PNG.is_file() or PREVIEW_PNG.stat().st_size < 20000:
         fail("Blender did not produce a valid newsroom preview render.")
 
+    # Capture the chief model from all sides before final GLB export. These are
+    # QA-only files and do not alter the saved editable newsroom.
+    diagnostic_paths = render_character_diagnostics(scene, set(imported_meshes), target)
+
     # glTF/GLB does not reliably carry Blender text/curve objects; convert only
     # for the web export after the editable .blend has already been saved.
     curve_objects = [obj for obj in scene.objects if obj.type in {"CURVE", "FONT"}]
@@ -184,6 +322,7 @@ def main() -> None:
     print(f"[WEIRD BUILD] Final GLB: {FINAL_GLB} ({FINAL_GLB.stat().st_size} bytes)")
     print(f"[WEIRD BUILD] Final BLEND: {FINAL_BLEND} ({FINAL_BLEND.stat().st_size} bytes)")
     print(f"[WEIRD BUILD] Preview: {PREVIEW_PNG} ({PREVIEW_PNG.stat().st_size} bytes)")
+    print(f"[WEIRD BUILD] Chief Editor diagnostic views: {len(diagnostic_paths)}")
 
 if __name__ == "__main__":
     main()
