@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { absolutePublicUrl } from "../lib/site-path";
 import DepartmentCrossRead from "../components/department-cross-read";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { recordPassportActivity } from "../passport/passport-store";
@@ -27,7 +28,7 @@ function makeCaseUrl(decisions: number[]) {
 
 function makeChallengeUrl(decisions: number[]) {
   if (typeof window === "undefined") return "/simulator";
-  return window.location.origin + "/simulator?challenge=" + encodeURIComponent(encodeSimulatorCode(decisions));
+  return absolutePublicUrl("/simulator?challenge=" + encodeURIComponent(encodeSimulatorCode(decisions));
 }
 
 function escapeXml(value: string) {
