@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import DepartmentCrossRead from "../components/department-cross-read";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { recordPassportActivity } from "../passport/passport-store";
+import { absolutePublicUrl } from "../lib/site-path";
 import {
   buildPersonalCopeResult,
   decodeCopeCode,
@@ -25,7 +26,7 @@ function makeCaseUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/cope-index";
-  return window.location.origin + "/cope-index?challenge=" + encodeURIComponent(encodeCopeCode(answers));
+  return absolutePublicUrl("/cope-index?challenge=" + encodeURIComponent(encodeCopeCode(answers));
 }
 
 function escapeXml(value: string) {
