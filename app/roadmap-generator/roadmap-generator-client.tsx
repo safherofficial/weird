@@ -18,7 +18,7 @@ import {
 function makeCaseUrl(answers: number[], projectName: string) {
   if (typeof window === "undefined") return "/roadmap-generator";
   const code = encodeRoadmapCode(answers, projectName);
-  return window.location.origin + "/roadmap-generator/case/" + encodeURIComponent(code);
+  return absolutePublicUrl("/roadmap-generator?case=" + encodeURIComponent(code));
 }
 
 function makeChallengeUrl(answers: number[], projectName: string) {
@@ -97,7 +97,15 @@ export default function RoadmapGeneratorClient() {
 
   useEffect(() => {
     try {
-      const code = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedCase = decodeRoadmapCode(params.get("case"));
+      if (sharedCase) {
+        setAnswers(sharedCase.answers);
+        setProjectName(sharedCase.projectSlug);
+        setResult(buildRoadmapResult(sharedCase.answers, sharedCase.projectSlug));
+        return;
+      }
+      const code = params.get("challenge");
       const nomination = decodeRoadmapCode(code);
       if (nomination) {
         const nominated = buildRoadmapResult(nomination.answers, nomination.projectSlug);
