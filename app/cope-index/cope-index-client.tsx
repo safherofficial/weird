@@ -26,7 +26,7 @@ function makeCaseUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/cope-index";
-  return absolutePublicUrl("/cope-index?challenge=" + encodeURIComponent(encodeCopeCode(answers));
+  return absolutePublicUrl("/cope-index?challenge=" + encodeURIComponent(encodeCopeCode(answers)));
 }
 
 function escapeXml(value: string) {
