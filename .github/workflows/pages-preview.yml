@@ -24,6 +24,12 @@ jobs:
           node-version: '22'
       - run: npm --prefix newsroom-runtime install --no-audit --no-fund
       - run: node newsroom-runtime/build.mjs _site && touch _site/.nojekyll
+      - name: Type-check the Three.js runtime
+        run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
+      - name: Test full-screen navigation in Chromium
+        run: |
+          newsroom-runtime/node_modules/.bin/playwright install chromium --with-deps
+          node newsroom-runtime/smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
