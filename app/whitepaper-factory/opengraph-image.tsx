@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const alt = "EXIT LIQUIDITY DEPARTMENT — A fictional Solana token dossier covering tokenomics, launch narrative and post-graduation risk."
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function WhitepaperFactoryOpenGraphImage() {
   return new ImageResponse(

@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const alt = "THE DYOR DEPARTMENT Passport — thirteen departments, local visit stamps and fictional achievements.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function DepartmentPassportOpenGraphImage() {
   return new ImageResponse(

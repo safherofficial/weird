@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const alt = "PUMP.FUN INTELLIGENCE — A fictional paper-market launch cycle from CA discovery to graduation and exit liquidity."
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function SimulatorOpenGraphImage() {
   return new ImageResponse(
