@@ -2,6 +2,7 @@ import Link from "next/link";
 import DepartmentHeader from "./components/department-header";
 import DepartmentFooter from "./components/department-footer";
 import GazetteCat from "./components/gazette-cat";
+import GazetteNewsroom3D from "./components/gazette-newsroom-3d";
 import { departmentGroups, departments } from "./divisions";
 
 const editorialStaff = [
@@ -83,16 +84,16 @@ export default function Home() {
             <p className="gazette-hero__note">INDEPENDENT BY ATTITUDE. SATIRICAL BY DESIGN. THE JOKE INCLUDES US.</p>
           </div>
 
-          <div className="gazette-hero__art" aria-label="The Editor, WEIRD's round newsroom cat">
+          <div className="gazette-hero__art gazette-hero__art--3d" aria-label="Three-dimensional WEIRD newsroom with four workstations and an empty central cat stage">
             <div className="gazette-art__topline">
-              <span>WEIRD PRESS / STAFF PORTRAIT 001</span>
-              <span>EST. WHEN THE CHART WENT RED</span>
+              <span>WEIRD PRESS / THE NEWSROOM</span>
+              <span>FOUR DESKS / ZERO ORDER</span>
             </div>
-            <GazetteCat variant="editor" className="gazette-cat--hero" size={440} />
-            <span className="gazette-cat-label">THE EDITOR / IN CHIEF</span>
+            <GazetteNewsroom3D />
+            <span className="gazette-cat-label">THE TRENCHES / HEAD OFFICE</span>
             <div className="gazette-art__footline">
               <span>EDITORIAL INTEGRITY</span>
-              <strong>UNDER INVESTIGATION</strong>
+              <strong>UNDER CONSTRUCTION</strong>
             </div>
           </div>
         </section>
