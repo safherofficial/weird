@@ -20,7 +20,7 @@ type CopeIndexClientProps = {
 
 function makeCaseUrl(answers: number[]) {
   if (typeof window === "undefined") return "/cope-index";
-  return window.location.origin + "/cope-index/case/" + encodeURIComponent(encodeCopeCode(answers));
+  return absolutePublicUrl("/cope-index?case=" + encodeURIComponent(encodeCopeCode(answers)));
 }
 
 function makeChallengeUrl(answers: number[]) {
@@ -80,7 +80,14 @@ export default function CopeIndexClient({ dailyIndex }: CopeIndexClientProps) {
 
   useEffect(() => {
     try {
-      const code = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedAnswers = decodeCopeCode(params.get("case"));
+      if (sharedAnswers) {
+        setAnswers(sharedAnswers);
+        setResult(buildPersonalCopeResult(sharedAnswers));
+        return;
+      }
+      const code = params.get("challenge");
       const nominatedAnswers = decodeCopeCode(code);
       if (nominatedAnswers) {
         const nominated = buildPersonalCopeResult(nominatedAnswers);
