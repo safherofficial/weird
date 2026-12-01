@@ -11,19 +11,19 @@ const POSTER_URL = "https://safherofficial.github.io/weird/assets/newsroom-previ
 const MODEL_VIEWER_SCRIPT = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js";
 
 const HOTSPOTS: Record<string, { position: string; normal: string }> = {
-  "01": { position: "-1.55m 2.80m -1.62m", normal: "0m 0m 1m" },
-  "02": { position: "0m 0.56m 2.65m", normal: "0m 1m 0m" },
-  "03": { position: "0m 2.35m -1.18m", normal: "0m 0m 1m" },
-  "04": { position: "-6.15m 2.80m -1.35m", normal: "0m 0m 1m" },
-  "05": { position: "-7.12m 4.18m -3.48m", normal: "0m 0m 1m" },
-  "06": { position: "6.05m 2.75m -1.15m", normal: "0m 0m 1m" },
-  "07": { position: "1.55m 2.80m -1.62m", normal: "0m 0m 1m" },
-  "08": { position: "-6.55m 2.70m 1.85m", normal: "0m 0m 1m" },
-  "09": { position: "7.12m 4.18m -3.48m", normal: "0m 0m 1m" },
-  "10": { position: "-5.85m 5.55m -4.13m", normal: "0m 0m 1m" },
-  "11": { position: "-7.12m 1.95m -3.48m", normal: "0m 0m 1m" },
-  "12": { position: "8.18m 1.55m -0.55m", normal: "0m 0m 1m" },
-  "13": { position: "4.65m 3.96m -4.12m", normal: "0m 0m 1m" },
+  "01": { position: "-1.2m 2.52m -1.64m", normal: "0m 0m 1m" },
+  "02": { position: "0m 1.8m 0.88m", normal: "0m 0m 1m" },
+  "03": { position: "0m 1.57m -1.1m", normal: "0m 0m 1m" },
+  "04": { position: "-6m 2.52m -1.35m", normal: "0m 0m 1m" },
+  "05": { position: "-7m 2.65m -3.4m", normal: "0m 0m 1m" },
+  "06": { position: "6m 2.52m -1.35m", normal: "0m 0m 1m" },
+  "07": { position: "1.2m 2.52m -1.64m", normal: "0m 0m 1m" },
+  "08": { position: "-6.05m 2.52m 2.22m", normal: "0m 0m 1m" },
+  "09": { position: "7m 2.65m -3.4m", normal: "0m 0m 1m" },
+  "10": { position: "-5.85m 5.55m -4.1m", normal: "0m 0m 1m" },
+  "11": { position: "-7.62m 0.25m 4.78m", normal: "0m 0m 1m" },
+  "12": { position: "8.25m 0.58m -0.65m", normal: "0m 0m 1m" },
+  "13": { position: "4.65m 3.92m -4.1m", normal: "0m 0m 1m" },
 };
 
 export default function NewsroomHome() {
@@ -104,7 +104,7 @@ export default function NewsroomHome() {
       "camera-orbit": "24deg 73deg 26m",
       "min-camera-orbit": "10deg 73deg 26m",
       "max-camera-orbit": "38deg 73deg 26m",
-      "camera-target": "0m 3.0m 0m",
+      "camera-target": "0m 3m -0.8m",
       "field-of-view": "34deg",
       "min-field-of-view": "34deg",
       "max-field-of-view": "34deg",
