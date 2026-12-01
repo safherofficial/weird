@@ -6,6 +6,7 @@ import DepartmentCrossRead from "../components/department-cross-read";
 import DepartmentPublicShare from "../components/department-public-share";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { buildDepartmentShareText } from "../lib/department-share-copy";
+import { withBasePath } from "../lib/site-path";
 import { recordPassportActivity } from "../passport/passport-store";
 import {
   BRIDGE_QUESTIONS,
@@ -18,7 +19,7 @@ import {
 } from "./bridge-engine";
 
 function casePath(answers: number[]) {
-  return "/bridge-incident-office/case/" + encodeURIComponent(encodeBridgeCode(answers));
+  return withBasePath("/bridge-incident-office?case=" + encodeURIComponent(encodeBridgeCode(answers)));
 }
 
 function challengePath(answers: number[]) {
@@ -103,6 +104,12 @@ export default function BridgeIncidentClient() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const sharedAnswers = decodeBridgeCode(params.get("case"));
+    if (sharedAnswers) {
+      setAnswers(sharedAnswers);
+      setResult(buildBridgeResult(sharedAnswers));
+      return;
+    }
     const challenge = params.get("challenge");
     if (!challenge) return;
     const challengedAnswers = decodeBridgeCode(challenge);
