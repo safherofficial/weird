@@ -1,9 +1,13 @@
 import { ImageResponse } from "next/og";
-import { getExhibit } from "../../museum-data";
+import { exhibits, getExhibit } from "../../museum-data";
 
 export const alt = "A fictional relic from THE DYOR DEPARTMENT Bagholder Rehabilitation collection.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return exhibits.map((exhibit) => ({ slug: exhibit.slug }));
+}
 
 export default async function ExhibitOpenGraphImage({
   params,
