@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { buildDailyOfficeDispatch } from "../../daily-engine";
 import { isValidInstitutionalMemoryDate } from "../../institutional-memory";
 
-export const dynamic = "force-dynamic";
+
 export const alt = "A date-specific fictional Trenches Desk daily dispatch from THE DYOR DEPARTMENT.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
