@@ -17,7 +17,7 @@ import {
 
 function makeCaseUrl(answers: number[]) {
   if (typeof window === "undefined") return "/club";
-  return window.location.origin + "/club/member/" + encodeURIComponent(encodeClubCode(answers));
+  return absolutePublicUrl("/club?case=" + encodeURIComponent(encodeClubCode(answers)));
 }
 
 function makeChallengeUrl(answers: number[]) {
@@ -79,7 +79,15 @@ export default function ClubClient() {
 
   useEffect(() => {
     try {
-      const code = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedAnswers = decodeClubCode(params.get("case"));
+      if (sharedAnswers) {
+        const sharedResult = buildClubResult(sharedAnswers);
+        setAnswers(sharedAnswers);
+        setResult(sharedResult);
+        return;
+      }
+      const code = params.get("challenge");
       const nominatedAnswers = decodeClubCode(code);
       if (nominatedAnswers) {
         const nominated = buildClubResult(nominatedAnswers);
