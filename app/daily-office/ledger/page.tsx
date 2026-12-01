@@ -6,8 +6,6 @@ import DepartmentPublicShare from "../../components/department-public-share";
 import { buildDepartmentShareText } from "../../lib/department-share-copy";
 import { buildInstitutionalMemory } from "../institutional-memory";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Institutional Memory Ledger",
   description: "A chronological register of recent fictional Trenches Desk dispatches, connected by date, reference and deliberately unresolved institutional paperwork.",
