@@ -4,8 +4,6 @@ import DepartmentHeader from "../../../components/department-header";
 import DepartmentFooter from "../../../components/department-footer";
 import { formatOnchainMoney, getOnchainReportIndex } from "../onchain-data";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Onchain Intelligence Archive | THE DYOR DEPARTMENT",
   description: "A dated archive of daily Solana DEX market observations, built from public DEX Screener pair data.",
