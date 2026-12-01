@@ -23,22 +23,24 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  ...(isGitHubPages ? {
-    output: "export" as const,
-    basePath: githubPagesBasePath,
-    trailingSlash: true,
-    images: { unoptimized: true },
-    env: { NEXT_PUBLIC_BASE_PATH: "/weird" },
-  } : {}),
-  async headers() {
-    if (isGitHubPages) return [];
-    return [
-      {
-        source: "/:path*",
-        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
-      },
-    ];
-  },
+  ...(isGitHubPages
+    ? {
+        output: "export" as const,
+        basePath: githubPagesBasePath,
+        trailingSlash: true,
+        images: { unoptimized: true },
+        env: { NEXT_PUBLIC_BASE_PATH: "/weird" },
+      }
+    : {
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
