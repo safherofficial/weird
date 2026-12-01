@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const alt = "The Bridge Incident Office — fictional cross-chain transfer and settlement incident intake.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function BridgeIncidentOfficeImage() {
   return new ImageResponse(

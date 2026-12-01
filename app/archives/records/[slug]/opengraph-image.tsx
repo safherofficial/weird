@@ -4,6 +4,7 @@ import { archiveRecords, getArchiveRecord } from "../../archive-data";
 export const alt = "A fictional Solana trenches case file from THE DYOR DEPARTMENT Whale & Wallet Investigation.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export function generateStaticParams() {
   return archiveRecords.map((record) => ({ slug: record.slug }));

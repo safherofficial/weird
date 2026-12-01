@@ -7,6 +7,7 @@ const lastArchiveAccession = archiveRecords[archiveRecords.length - 1]?.accessio
 export const alt = `THE DEPARTMENT ARCHIVES — ${archiveRecords.length} fictional crypto-trenches case files covering wallet theories, launch incidents, bridges and governance.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function ArchivesOpenGraphImage() {
   return new ImageResponse(
