@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// App Router hydration emits inline bootstrap scripts. A per-request nonce requires
-// request-time rendering; keep existing static pages prerenderable, allow inline
-// script elements, block inline event-handler attributes, and never enable eval.
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+const githubPagesBasePath = isGitHubPages ? "/weird" : undefined;
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -23,16 +23,19 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  ...(isGitHubPages ? {
+    output: "export" as const,
+    basePath: githubPagesBasePath,
+    trailingSlash: true,
+    images: { unoptimized: true },
+    env: { NEXT_PUBLIC_BASE_PATH: "/weird" },
+  } : {}),
   async headers() {
+    if (isGitHubPages) return [];
     return [
       {
         source: "/:path*",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value: contentSecurityPolicy,
-          },
-        ],
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
       },
     ];
   },
