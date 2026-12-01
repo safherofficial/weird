@@ -3466,8 +3466,8 @@ test("U32 campaign continuity assigns a faction-specific editorial role to the l
   assert.ok(coreChallenges.includes('<section id="club-challenges"'), "the personal challenge desk must provide its route anchor");
   assert.ok(coreChallenges.includes("<ClubWeeklyRitual />"));
   assert.equal((weeklyRitual.match(/id="club-weekly-ritual"/g) || []).length, 2, "both weekly ritual render states must provide the route anchor");
-  assert.ok(component.includes("{continuity.weeklyRitual.title}"));
-  assert.ok(component.includes("{continuity.weeklyRitual.prompt}"));
+  assert.ok(weeklyRitual.includes("{challenge.title}"));
+  assert.ok(weeklyRitual.includes("{challenge.prompt}"));
   assert.ok(component.includes("This panel creates no new stored record"));
   assert.doesNotMatch(component + data, /fetch\(|sendBeacon|gtag|analytics\.track|mixpanel|posthog|recordClub|recordPassport/i);
   assert.ok(css.includes("@media (max-width: 620px)"));
