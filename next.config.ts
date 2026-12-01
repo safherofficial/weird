@@ -12,7 +12,7 @@ const contentSecurityPolicy = [
   "script-src 'self' 'unsafe-inline' https://ajax.googleapis.com",
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://safherofficial.github.io",
   "font-src 'self' data:",
   "connect-src 'self' https://safherofficial.github.io",
   "frame-src 'none'",
