@@ -6,6 +6,7 @@ import DepartmentCrossRead from "../components/department-cross-read";
 import DepartmentPublicShare from "../components/department-public-share";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { buildDepartmentShareText } from "../lib/department-share-copy";
+import { withBasePath } from "../lib/site-path";
 import { recordPassportActivity } from "../passport/passport-store";
 import {
   AIRDROP_QUESTIONS,
@@ -18,7 +19,7 @@ import {
 } from "./airdrop-engine";
 
 function casePath(answers: number[]) {
-  return "/airdrop-office/case/" + encodeURIComponent(encodeAirdropCode(answers));
+  return withBasePath("/airdrop-office?case=" + encodeURIComponent(encodeAirdropCode(answers)));
 }
 
 function challengePath(answers: number[]) {
@@ -103,6 +104,12 @@ export default function AirdropClient() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const sharedAnswers = decodeAirdropCode(params.get("case"));
+    if (sharedAnswers) {
+      setAnswers(sharedAnswers);
+      setResult(buildAirdropResult(sharedAnswers));
+      return;
+    }
     const challenge = params.get("challenge");
     if (!challenge) return;
     const challengedAnswers = decodeAirdropCode(challenge);
