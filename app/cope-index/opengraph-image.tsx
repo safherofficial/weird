@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export const alt = "COPIUM ADMINISTRATION — A fictional daily Solana trenches index of CT echo, launch FOMO and post-graduation cope.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default function CopeIndexOpenGraphImage() {
   const issueDate = new Date().toISOString().slice(0, 10);

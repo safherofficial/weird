@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export const alt = "A date-specific fictional Trenches Desk daily dispatch from THE DYOR DEPARTMENT.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export function generateStaticParams() {
   const today = new Date();
