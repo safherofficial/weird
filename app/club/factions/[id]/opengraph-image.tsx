@@ -1,9 +1,13 @@
 import { ImageResponse } from "next/og";
-import { getClubFactionById } from "../../club-engine";
+import { CLUB_FACTION_IDS, getClubFactionById } from "../../club-engine";
 
 export const alt = "A fictional faction dossier from THE DYOR DEPARTMENT 99% CLUB.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return CLUB_FACTION_IDS.map((id) => ({ id }));
+}
 
 export default async function ClubFactionImage({
   params,
