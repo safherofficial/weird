@@ -36,10 +36,10 @@ for (const route of representativeRoutes) {
   });
 }
 
-test("expanded mobile directory has no axe violations", async ({ page }) => {
+test("expanded mobile newsroom directory has no axe violations", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await page.getByRole("button", { name: "13 OFFICES" }).click();
 
   const scan = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
 
