@@ -56,6 +56,15 @@ def rounded_cube(name, root, location, dimensions, mat, bevel=0.06):
 
 
 def extruded_polygon(name, root, outline, y_center, thickness, mat, bevel=0.025):
+    # glTF front faces must point toward the character's -Y viewing side.
+    outline = list(outline)
+    area = sum(
+        outline[i][0] * outline[(i + 1) % len(outline)][1]
+        - outline[(i + 1) % len(outline)][0] * outline[i][1]
+        for i in range(len(outline))
+    )
+    if area < 0:
+        outline.reverse()
     n = len(outline)
     y0, y1 = y_center - thickness * 0.5, y_center + thickness * 0.5
     vertices = [(x, y0, z - 0.33) for x, z in outline] + [(x, y1, z - 0.33) for x, z in outline]
@@ -108,7 +117,8 @@ def create_editor_in_chief_cat(scene):
     root.empty_display_size = 0.12
     root["character"] = "WEIRD Editor-in-Chief Cat"
     root["front_axis"] = "-Y"
-    root["pose"] = "Seated at the central editor desk, paws resting on desktop"\n    root["origin"] = "Bottom of seated pose"
+    root["pose"] = "Seated at the central editor desk, paws resting on desktop"
+    root["origin"] = "Bottom of seated pose"
     root["ready_for_rigging"] = True
 
     teal = material("MAT_Chief_Teal", (0.018, 0.43, 0.37), 0.39, coat=0.20)
@@ -184,8 +194,8 @@ def create_editor_in_chief_cat(scene):
                (0.235, 0.34, 0.17), teal, 40, 28)
         for index, dx in enumerate((-0.105, 0.0, 0.105)):
             cx = x + dx
-            points = [(cx - 0.027, 0.83), (cx + 0.027, 0.83),
-                      (cx + 0.018, 0.73), (cx, 0.685), (cx - 0.018, 0.73)]
+            points = [(cx - 0.027, 1.18), (cx + 0.027, 1.18),
+                      (cx + 0.018, 1.10), (cx, 1.04), (cx - 0.018, 1.10)]
             extruded_polygon("Chief_Claw_" + side + "_" + str(index), root,
                              points, 0.77, 0.025, claw, 0.008)
 
