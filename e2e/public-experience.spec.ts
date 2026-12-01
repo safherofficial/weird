@@ -13,37 +13,43 @@ async function completeBridgeInterview(page: Page) {
   await expect(page.getByText("INCIDENT INTERVIEW COMPLETE / 07 OF 07", { exact: true })).toBeVisible();
 }
 
-test("headquarters renders its primary heading and public department route", async ({ page }) => {
+test("the Blender newsroom is the homepage, with thirteen physical scene hotspots linked to canonical routes", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.locator("main")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: /ENTER FOMO CONTROL/i })).toHaveAttribute(
-    "href",
-    "/audit",
-  );
-  await expect(page.getByRole("link", { name: /ENTER THE 99% CLUB/i })).toHaveAttribute(
-    "href",
-    "/club",
-  );
+  await expect(page.locator("main.newsroom-home")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("THE DYOR DEPARTMENT");
+  const viewer = page.locator("model-viewer#newsroom");
+  await expect(viewer).toBeAttached();
+  await expect(viewer).toHaveAttribute("camera-controls", "");
+  await expect(viewer).toHaveAttribute("disable-pan", "");
+  await expect(viewer).toHaveAttribute("disable-zoom", "");
+  await expect(viewer).toHaveAttribute("min-camera-orbit", "10deg 73deg 26m");
+  await expect(viewer).toHaveAttribute("max-camera-orbit", "38deg 73deg 26m");
+  await expect(page.locator("a.newsroom-hotspot")).toHaveCount(13);
 
-  const featuredRoutes = await page.locator("#featured-desks .hq-department").evaluateAll((links) =>
+  const expectedRoutes = [
+    "/simulator", "/club", "/audit", "/daily-office", "/archives",
+    "/roadmap-generator", "/whitepaper-factory", "/utility-inspector",
+    "/museum", "/cope-index", "/airdrop-office", "/bridge-incident-office",
+    "/governance-office",
+  ];
+  const hotspotRoutes = await page.locator("a.newsroom-hotspot").evaluateAll((links) =>
     links.map((link) => link.getAttribute("href")),
   );
-  expect(featuredRoutes).toEqual(["/simulator", "/club", "/audit"]);
-  await expect(page.locator("#departments .hq-department")).toHaveCount(10);
-  await expect(page.locator(".hq-casefile")).toBeVisible();
-  const tokenNotice = page.locator(".club-token-notice--home");
-  await expect(tokenNotice).toBeVisible();
-  await expect(tokenNotice.locator(".club-token-notice__lead")).toContainText(
-    "A meme token associated with THE 99% CLUB is confirmed. It has not been announced or launched.",
+  expect(hotspotRoutes).toEqual(expectedRoutes);
+
+  await expect(page.locator(".newsroom-action--passport")).toHaveAttribute("href", "/passport");
+  await expect(page.locator(".theme-switcher__trigger")).toBeVisible();
+  await expect(page.locator(".newsroom-controls__lock")).toContainText("NO AUTO-ROTATION");
+
+  await page.locator(".newsroom-action--directory").click();
+  const directory = page.locator("#newsroom-directory");
+  await expect(directory).toHaveClass(/is-open/);
+  await expect(directory.locator("a")).toHaveCount(13);
+  const directoryRoutes = await directory.locator("a").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")),
   );
-  await expect(page.locator(".hq-casefile__chart-label")).toContainText("NOT MARKET DATA");
-  await expect(page.locator(".hq-passport")).toBeVisible();
-  await expect(page.locator(".hq-status")).toHaveCount(0);
-  await expect(page.locator(".hq-dispatch")).toHaveCount(0);
-  await expect(page.locator(".hq-closing")).toHaveCount(0);
-  await expect(page.locator(".hq-manifesto")).toBeVisible();
+  expect(directoryRoutes).toEqual(expectedRoutes);
 });
 
 const publicDepartmentRoutes = [
@@ -77,13 +83,10 @@ test("all thirteen public department routes resolve to populated experiences", a
   }
 });
 
-test("fictional-data notices are grouped instead of repeated on every directory and archive card", async ({ page }) => {
+test("fictional-data notices are grouped instead of repeated on every archive card", async ({ page }) => {
   await page.goto("/");
-  const cardLabels = await page.locator(".hq-department__category, .hq-department__bottom > span").allTextContents();
-  expect(cardLabels.length).toBeGreaterThan(0);
-  for (const label of cardLabels) {
-    expect(label).not.toMatch(/\b(FICTIONAL|SYNTHETIC)\b/i);
-  }
+  await expect(page.locator("a.newsroom-hotspot")).toHaveCount(13);
+  await expect(page.locator("#newsroom-directory")).toHaveAttribute("aria-hidden", "true");
 
   await page.goto("/archives");
   await expect(page.locator(".archives-intro__notice small")).toContainText("ALL RECORDS ARE ORIGINAL FICTIONAL SATIRE");
@@ -93,28 +96,28 @@ test("fictional-data notices are grouped instead of repeated on every directory 
   await expect(page.locator(".archives-card__visual small")).toHaveCount(0);
 });
 
-test("mobile navigation opens, closes with Escape and restores focus", async ({ page }) => {
+test("mobile newsroom directory opens, closes with Escape and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  const openButton = page.getByRole("button", { name: "Open navigation menu" });
-  const closeButton = page.getByRole("button", { name: "Close navigation menu" });
-  const mobileNavigation = page.getByRole("navigation", { name: "Department directory" });
+  const openButton = page.getByRole("button", { name: "13 OFFICES" });
+  const closeButton = page.getByRole("button", { name: /CLOSE OFFICES/ });
+  const directory = page.locator("#newsroom-directory");
 
   await expect(openButton).toHaveAttribute("aria-expanded", "false");
   await openButton.click();
   await expect(closeButton).toHaveAttribute("aria-expanded", "true");
-  await expect(mobileNavigation).toBeVisible();
-  await expect(mobileNavigation.getByRole("link").first()).toBeVisible();
+  await expect(directory).toHaveClass(/is-open/);
+  await expect(directory.locator("a").first()).toBeVisible();
 
   await page.keyboard.press("Escape");
 
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "13 OFFICES" })).toHaveAttribute(
     "aria-expanded",
     "false",
   );
-  await expect(mobileNavigation).toBeHidden();
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeFocused();
+  await expect(directory).not.toHaveClass(/is-open/);
+  await expect(page.getByRole("button", { name: "13 OFFICES" })).toBeFocused();
 });
 
 for (const width of [390, 768, 1365]) {
