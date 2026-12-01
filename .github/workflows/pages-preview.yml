@@ -1,10 +1,11 @@
-name: Publish GitHub Pages visual preview
+name: Build and publish the Blender newsroom preview
 
 on:
   push:
     branches:
       - main
     paths:
+      - "blender/**"
       - "github-pages/**"
       - "assets/chief-cat.glb"
       - ".github/workflows/pages-preview.yml"
@@ -20,33 +21,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Assemble static preview
+      - name: Install Blender
         run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version | head -n 3
+
+      - name: Build original newsroom and integrate the Chief Editor
+        run: blender --background --python-exit-code 1 --python blender/integrate_chief_editor.py
+
+      - name: Assemble GitHub Pages site
+        run: |
+          test -s github-pages/assets/newsroom-with-chief.glb
+          test -s github-pages/assets/newsroom-preview.png
+          test -s github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
           mkdir -p _site/assets
           cp github-pages/index.html _site/index.html
-          cp assets/chief-cat.glb _site/assets/chief-cat.glb
+          cp github-pages/assets/newsroom-with-chief.glb _site/assets/newsroom-with-chief.glb
+          cp github-pages/assets/newsroom-preview.png _site/assets/newsroom-preview.png
+          cp github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
           touch _site/.nojekyll
+          du -h _site/assets/*
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
-      - name: Deploy to GitHub Pages
+      - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
