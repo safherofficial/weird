@@ -8,6 +8,7 @@ The scene intentionally contains no characters. The central stage remains clear.
 from pathlib import Path
 import math
 import random
+import numpy as np
 import bpy
 from mathutils import Vector
 
@@ -23,6 +24,11 @@ def clear_scene():
     for block in list(bpy.data.collections):
         if block.name != "Collection":
             bpy.data.collections.remove(block, do_unlink=True)
+    for block in list(bpy.data.materials):
+        bpy.data.materials.remove(block, do_unlink=True)
+    for block in list(bpy.data.images):
+        if block.name != "Render Result":
+            bpy.data.images.remove(block, do_unlink=True)
 
 def collection(name):
     col = bpy.data.collections.new(name)
@@ -35,7 +41,125 @@ def move_to(obj, col):
     col.objects.link(obj)
     return obj
 
-def mat(name, color, roughness=.65, metallic=0, texture=None, emission=None):
+def _smooth_noise(rng, size, cells):
+    grid = rng.random((cells + 1, cells + 1)).astype(np.float32)
+    coord = np.linspace(0, cells, size, endpoint=False, dtype=np.float32)
+    ix = np.floor(coord).astype(np.int32)
+    iy = ix.copy()
+    fx = coord - ix
+    fy = fx.copy()
+    ix1 = np.minimum(ix + 1, cells)
+    iy1 = np.minimum(iy + 1, cells)
+    sx = fx * fx * (3.0 - 2.0 * fx)
+    sy = fy * fy * (3.0 - 2.0 * fy)
+    g00 = grid[iy[:, None], ix[None, :]]
+    g10 = grid[iy[:, None], ix1[None, :]]
+    g01 = grid[iy1[:, None], ix[None, :]]
+    g11 = grid[iy1[:, None], ix1[None, :]]
+    top = g00 * (1.0 - sx[None, :]) + g10 * sx[None, :]
+    bottom = g01 * (1.0 - sx[None, :]) + g11 * sx[None, :]
+    return top * (1.0 - sy[:, None]) + bottom * sy[:, None]
+
+
+def _make_surface_images(name, color, roughness, kind, size=384):
+    seed = sum((index + 1) * ord(char) for index, char in enumerate(name)) % (2 ** 32)
+    rng = np.random.default_rng(seed)
+    coarse = _smooth_noise(rng, size, 10)
+    detail = _smooth_noise(rng, size, 46)
+    fine = rng.random((size, size), dtype=np.float32)
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u, v = xx / size, yy / size
+
+    if kind == "wood":
+        grain = np.sin(v * size * 0.105 + 2.3 * np.sin(u * math.tau * 2.4 + coarse * 5.0))
+        height = 0.50 + 0.16 * grain + 0.075 * (coarse - 0.5) + 0.018 * (detail - 0.5)
+        variation = 1.0 + 0.105 * grain + 0.055 * (coarse - 0.5) + 0.018 * (fine - 0.5)
+        rough_map = roughness + 0.055 * (coarse - 0.5) + 0.022 * (fine - 0.5)
+        normal_gain = 115.0
+    elif kind == "paper":
+        fibres = (np.sin(u * size * 0.13 + coarse * 5.0) +
+                  np.sin(v * size * 0.17 + detail * 4.0)) * 0.5
+        height = 0.50 + 0.11 * (coarse - 0.5) + 0.045 * fibres + 0.018 * (fine - 0.5)
+        variation = 0.985 + 0.065 * (coarse - 0.5) + 0.025 * fibres + 0.014 * (fine - 0.5)
+        rough_map = roughness + 0.045 * (detail - 0.5) + 0.018 * (fine - 0.5)
+        normal_gain = 105.0
+    elif kind == "plaster":
+        height = 0.50 + 0.17 * (coarse - 0.5) + 0.075 * (detail - 0.5) + 0.012 * (fine - 0.5)
+        variation = 0.985 + 0.070 * (coarse - 0.5) + 0.026 * (detail - 0.5)
+        rough_map = roughness + 0.055 * (coarse - 0.5) + 0.018 * (fine - 0.5)
+        normal_gain = 125.0
+    elif kind == "metal":
+        brush = np.sin(v * size * 0.34 + coarse * 2.2)
+        height = 0.50 + 0.035 * brush + 0.055 * (detail - 0.5) + 0.008 * (fine - 0.5)
+        variation = 0.99 + 0.025 * brush + 0.018 * (coarse - 0.5)
+        rough_map = roughness + 0.075 * (detail - 0.5) + 0.02 * (fine - 0.5)
+        normal_gain = 72.0
+    elif kind == "concrete":
+        height = 0.50 + 0.16 * (coarse - 0.5) + 0.10 * (detail - 0.5) + 0.025 * (fine - 0.5)
+        variation = 0.965 + 0.085 * (coarse - 0.5) + 0.035 * (detail - 0.5)
+        rough_map = roughness + 0.035 * (detail - 0.5) + 0.018 * (fine - 0.5)
+        normal_gain = 135.0
+    elif kind == "wool":
+        weave = np.sin(u * size * 0.16) * np.sin(v * size * 0.16)
+        height = 0.50 + 0.085 * weave + 0.11 * (coarse - 0.5) + 0.025 * (detail - 0.5)
+        variation = 0.97 + 0.06 * weave + 0.035 * (coarse - 0.5)
+        rough_map = roughness + 0.025 * (coarse - 0.5)
+        normal_gain = 118.0
+    elif kind == "sisal":
+        fibres = np.sin(u * size * 0.11 + coarse * 7.0)
+        height = 0.50 + 0.10 * fibres + 0.12 * (detail - 0.5) + 0.02 * (fine - 0.5)
+        variation = 0.975 + 0.06 * fibres + 0.035 * (coarse - 0.5)
+        rough_map = roughness + 0.02 * (detail - 0.5)
+        normal_gain = 145.0
+    else:
+        height = 0.50 + 0.08 * (coarse - 0.5) + 0.02 * (fine - 0.5)
+        variation = 1.0 + 0.025 * (coarse - 0.5)
+        rough_map = roughness + 0.02 * (detail - 0.5)
+        normal_gain = 70.0
+
+    rgb_linear = np.clip(np.asarray(color, dtype=np.float32)[None, None, :] *
+                         np.clip(variation[..., None], 0.78, 1.22), 0.0, 1.0)
+    rgb_srgb = np.where(rgb_linear <= 0.0031308, rgb_linear * 12.92,
+                        1.055 * np.power(np.maximum(rgb_linear, 0.0), 1.0 / 2.4) - 0.055)
+    rough_rgb = np.repeat(np.clip(rough_map[..., None], 0.04, 0.99), 3, axis=2)
+
+    dy, dx = np.gradient(height.astype(np.float32))
+    nx = -dx * normal_gain
+    ny = -dy * normal_gain
+    nz = np.ones_like(nx)
+    norm = np.sqrt(nx * nx + ny * ny + nz * nz)
+    normal_rgb = np.stack(((nx / norm + 1.0) * 0.5,
+                           (ny / norm + 1.0) * 0.5,
+                           (nz / norm + 1.0) * 0.5), axis=2)
+
+    def packed_image(image_name, rgb, colour_space):
+        rgba = np.ones((size, size, 4), dtype=np.float32)
+        rgba[:, :, :3] = np.clip(rgb, 0.0, 1.0)
+        image = bpy.data.images.new(image_name, width=size, height=size,
+                                    alpha=True, float_buffer=False)
+        image.colorspace_settings.name = colour_space
+        image.pixels.foreach_set(rgba.reshape(-1))
+        image.pack()
+        return image
+
+    return (
+        packed_image(name + "_BaseColor", rgb_srgb, "sRGB"),
+        packed_image(name + "_Roughness", rough_rgb, "Non-Color"),
+        packed_image(name + "_Normal", normal_rgb, "Non-Color"),
+    )
+
+
+TEXTURED_MATERIALS = {
+    "MAT_Ink", "MAT_Deep_Green", "MAT_Gazette_Green",
+    "MAT_Aged_Newsprint", "MAT_Cream_Paper", "MAT_Dark_Walnut",
+    "MAT_Walnut_Edge", "MAT_Aged_Brass", "MAT_Gunmetal",
+    "MAT_Cardboard", "MAT_Concrete", "MAT_Chair_Fabric",
+    "MAT_Chair_Fabric_Light", "MAT_Sisal",
+}
+
+
+def mat(name, color, roughness=.65, metallic=0, texture=None, emission=None,
+        emission_strength=.7):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1)
     m.use_nodes = True
@@ -45,23 +169,56 @@ def mat(name, color, roughness=.65, metallic=0, texture=None, emission=None):
     bsdf.inputs["Base Color"].default_value = (*color, 1)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+
     if emission:
         socket = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
         if socket:
             socket.default_value = (*emission, 1)
         if bsdf.inputs.get("Emission Strength"):
-            bsdf.inputs["Emission Strength"].default_value = .45
-    if texture:
-        noise = nodes.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = {"wood": 5.0, "paper": 145.0, "plaster": 5.5,
-                                               "metal": 72.0, "wool": 118.0, "concrete": 4.0,
-                                               "sisal": 82.0}.get(texture, 32.0)
-        noise.inputs["Detail"].default_value = 4.0
-        bump = nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = .16 if texture != "wool" else .28
-        bump.inputs["Distance"].default_value = .012 if texture in ("wood", "metal", "sisal") else .006
-        links.new(noise.outputs["Fac"], bump.inputs["Height"])
-        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            bsdf.inputs["Emission Strength"].default_value = emission_strength
+
+    if "fabric" in name.lower() or "sisal" in name.lower():
+        if bsdf.inputs.get("Sheen Weight"):
+            bsdf.inputs["Sheen Weight"].default_value = 0.28
+    if "ceramic" in name.lower() or "bowl" in name.lower():
+        if bsdf.inputs.get("Coat Weight"):
+            bsdf.inputs["Coat Weight"].default_value = 0.38
+            bsdf.inputs["Coat Roughness"].default_value = 0.16
+    if "screen" in name.lower():
+        if bsdf.inputs.get("Coat Weight"):
+            bsdf.inputs["Coat Weight"].default_value = 0.48
+            bsdf.inputs["Coat Roughness"].default_value = 0.10
+
+    if texture and name in TEXTURED_MATERIALS:
+        base_image, rough_image, normal_image = _make_surface_images(
+            name, color, roughness, texture
+        )
+        uv = nodes.new("ShaderNodeUVMap")
+        uv.uv_map = "UVMap"
+        uv.location = (-820, 120)
+        base_tex = nodes.new("ShaderNodeTexImage")
+        base_tex.image = base_image
+        base_tex.interpolation = "Linear"
+        base_tex.location = (-600, 240)
+        rough_tex = nodes.new("ShaderNodeTexImage")
+        rough_tex.image = rough_image
+        rough_tex.interpolation = "Linear"
+        rough_tex.location = (-600, -20)
+        normal_tex = nodes.new("ShaderNodeTexImage")
+        normal_tex.image = normal_image
+        normal_tex.interpolation = "Linear"
+        normal_tex.location = (-600, -280)
+        normal_map = nodes.new("ShaderNodeNormalMap")
+        normal_map.inputs["Strength"].default_value = 0.55
+        normal_map.location = (-280, -260)
+        links.new(uv.outputs["UV"], base_tex.inputs["Vector"])
+        links.new(uv.outputs["UV"], rough_tex.inputs["Vector"])
+        links.new(uv.outputs["UV"], normal_tex.inputs["Vector"])
+        links.new(base_tex.outputs["Color"], bsdf.inputs["Base Color"])
+        links.new(rough_tex.outputs["Color"], bsdf.inputs["Roughness"])
+        links.new(normal_tex.outputs["Color"], normal_map.inputs["Color"])
+        links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
+
     return m
 
 def box(name, loc, dims, material, col, bevel=.04, yaw=0):
@@ -222,28 +379,28 @@ def workstation(name, cx, cy, yaw, width, depth, monitor_count, role, col, mats)
 
 def make_mats():
     return {
-      "ink":mat("MAT_Ink",(0.012,.02,.016),.82,texture="plaster"),
-      "deep":mat("MAT_Deep_Green",(.025,.075,.05),.86,texture="plaster"),
-      "green":mat("MAT_Gazette_Green",(.06,.17,.10),.62,texture="plaster"),
-      "lime":mat("MAT_Alert_Lime",(.72,.94,.10),.32,.04,emission=(.55,.72,.05)),
-      "paper":mat("MAT_Aged_Newsprint",(.82,.77,.64),.91,texture="paper"),
-      "paper_light":mat("MAT_Cream_Paper",(.96,.92,.81),.9,texture="paper"),
-      "wood":mat("MAT_Dark_Walnut",(.16,.075,.035),.49,texture="wood"),
-      "wood_edge":mat("MAT_Walnut_Edge",(.31,.17,.075),.45,texture="wood"),
-      "brass":mat("MAT_Aged_Brass",(.52,.31,.11),.33,.72,texture="metal"),
-      "metal":mat("MAT_Gunmetal",(.055,.067,.061),.39,.62,texture="metal"),
-      "screen":mat("MAT_Monitor_Glass",(.008,.028,.023),.18,.16,emission=(.02,.08,.04)),
-      "red":mat("MAT_Editorial_Red",(.48,.05,.03),.55),
-      "sticky":mat("MAT_Sticky",(.78,.68,.31),.88,texture="paper"),
-      "folder":mat("MAT_Blue_Folder",(.035,.12,.17),.75),
-      "cardboard":mat("MAT_Cardboard",(.34,.22,.12),.94,texture="paper"),
-      "concrete":mat("MAT_Concrete",(.05,.06,.052),.93,texture="concrete"),
-      "fabric":mat("MAT_Chair_Fabric",(.035,.095,.063),.95,texture="wool"),
-      "fabric_light":mat("MAT_Chair_Fabric_Light",(.075,.19,.12),.92,texture="wool"),
-      "rubber":mat("MAT_Rubber",(.035,.045,.04),.82),
-      "ceramic":mat("MAT_Bowl_Teal",(.025,.25,.21),.22,.08,texture="metal"),
-      "ceramic_cream":mat("MAT_Bowl_Cream",(.79,.71,.55),.2,.05,texture="metal"),
-      "water":mat("MAT_Water",(.10,.30,.34),.13,.1),
+      "ink":mat("MAT_Ink",(.025,.034,.029),.86,texture="plaster"),
+      "deep":mat("MAT_Deep_Green",(.038,.115,.075),.88,texture="plaster"),
+      "green":mat("MAT_Gazette_Green",(.095,.235,.145),.68,texture="plaster"),
+      "lime":mat("MAT_Alert_Lime",(.78,.97,.15),.30,.04,emission=(.55,.72,.05),emission_strength=.85),
+      "paper":mat("MAT_Aged_Newsprint",(.88,.82,.68),.88,texture="paper"),
+      "paper_light":mat("MAT_Cream_Paper",(.99,.96,.86),.87,texture="paper"),
+      "wood":mat("MAT_Dark_Walnut",(.235,.125,.068),.48,texture="wood"),
+      "wood_edge":mat("MAT_Walnut_Edge",(.43,.265,.145),.43,texture="wood"),
+      "brass":mat("MAT_Aged_Brass",(.66,.44,.19),.30,.78,texture="metal"),
+      "metal":mat("MAT_Gunmetal",(.105,.125,.115),.42,.66,texture="metal"),
+      "screen":mat("MAT_Monitor_Glass",(.012,.040,.032),.16,.08,emission=(.03,.12,.075),emission_strength=.65),
+      "red":mat("MAT_Editorial_Red",(.62,.085,.055),.48),
+      "sticky":mat("MAT_Sticky",(.88,.77,.39),.86,texture="paper"),
+      "folder":mat("MAT_Blue_Folder",(.065,.19,.245),.70),
+      "cardboard":mat("MAT_Cardboard",(.43,.30,.18),.92,texture="paper"),
+      "concrete":mat("MAT_Concrete",(.082,.091,.083),.91,texture="concrete"),
+      "fabric":mat("MAT_Chair_Fabric",(.055,.135,.090),.96,texture="wool"),
+      "fabric_light":mat("MAT_Chair_Fabric_Light",(.12,.25,.17),.94,texture="wool"),
+      "rubber":mat("MAT_Rubber",(.055,.068,.061),.84),
+      "ceramic":mat("MAT_Bowl_Teal",(.035,.34,.29),.20,.06,texture="metal"),
+      "ceramic_cream":mat("MAT_Bowl_Cream",(.91,.82,.66),.19,.04,texture="metal"),
+      "water":mat("MAT_Water",(.16,.40,.45),.12,.08),
       "kibble":mat("MAT_Kibble",(.19,.085,.03),.82),
       "coral":mat("MAT_Yarn_Coral",(.68,.085,.11),.96,texture="wool"),
       "coral_thread":mat("MAT_Yarn_Coral_Thread",(.94,.28,.22),.95,texture="wool"),
@@ -253,8 +410,8 @@ def make_mats():
       "gold_thread":mat("MAT_Yarn_Gold_Thread",(1,.64,.12),.95,texture="wool"),
       "plush":mat("MAT_Plush_Toy",(.34,.27,.19),.98,texture="wool"),
       "pink":mat("MAT_Pink_Felt",(.73,.24,.25),.94,texture="wool"),
-      "sisal":mat("MAT_Sisal",(.46,.31,.16),.99,texture="sisal"),
-      "warm":mat("MAT_Warm_Bulb",(1,.35,.08),.25,emission=(1,.18,.025)),
+      "sisal":mat("MAT_Sisal",(.55,.40,.23),.98,texture="sisal"),
+      "warm":mat("MAT_Warm_Bulb",(1,.43,.13),.24,emission=(1,.24,.055),emission_strength=2.2)),
     }
 
 def build():
@@ -268,12 +425,56 @@ def build():
     cat=collection("05_CAT_LIFE_AND_TOYS")
     markers=collection("06_CHARACTER_INSERTION_MARKERS")
     # Open-front newsroom architecture.
-    box("Room_Floor",(0,0,-.22),(18.8,14.2,.44),mats["concrete"],env,.12)
-    box("Back_Wall",(0,4.72,4),(18.8,.42,8),mats["deep"],env,.08)
-    box("Lower_Wainscot",(0,4.46,1.35),(18.2,.12,2.35),mats["wood"],env,.02)
-    box("Upper_Inset",(0,4.46,4.55),(17.9,.10,4),mats["green"],env,.03)
-    for z in (2.56,6.50): box("Brass_Trim",(0,4.37,z),(18.1,.055,.055),mats["brass"],env,.01)
-    for x in (-8.7,8.7): box("Wall_Pilaster",(x,4.38,4),(.16,.1,7.6),mats["wood_edge"],env,.03)
+    box("Room_Floor",(0,0,-.22),(20.2,16.0,.44),mats["concrete"],env,.12)
+    box("Back_Wall",(0,4.72,4.1),(20.2,.42,8.2),mats["deep"],env,.08)
+    box("Lower_Wainscot",(0,4.46,1.35),(19.8,.12,2.35),mats["wood"],env,.02)
+    box("Upper_Inset",(0,4.46,4.55),(19.6,.10,4),mats["green"],env,.03)
+    for z in (2.56,6.50): box("Brass_Trim",(0,4.37,z),(19.9,.055,.055),mats["brass"],env,.01)
+    for x in (-9.82,9.82): box("Wall_Pilaster",(x,4.38,4.1),(.16,.1,7.8),mats["wood_edge"],env,.03)
+
+    # Full-height side walls and a visible ceiling structure turn the open-front set
+    # into a room. The front remains open, so the visitor can look straight inside.
+    for side, wall_x in (("LEFT",-9.92),("RIGHT",9.92)):
+        inside_x = wall_x + (0.23 if wall_x < 0 else -0.23)
+        box(side+"_Side_Wall",(wall_x,-1.12,4.0),(.42,11.72,8.0),mats["deep"],env,.08)
+        box(side+"_Side_Wainscot",(inside_x,-1.12,1.30),(.08,11.55,2.25),mats["wood"],env,.035)
+        box(side+"_Side_Upper_Panel",(inside_x,-1.12,4.70),(.075,11.55,4.45),mats["green"],env,.035)
+        box(side+"_Side_Baseboard",(inside_x,-1.12,.20),(.10,11.48,.30),mats["wood_edge"],env,.025)
+        box(side+"_Side_Crown",(inside_x,-1.12,7.55),(.10,11.48,.20),mats["brass"],env,.025)
+        for index, panel_y in enumerate((-5.2,-2.0,1.2,4.0)):
+            box(side+"_Side_Acoustic_Frame_"+str(index),
+                (inside_x + (0.025 if wall_x < 0 else -0.025),panel_y,4.55),
+                (.045,2.35,3.15),mats["wood_edge"],env,.035)
+            box(side+"_Side_Acoustic_Felt_"+str(index),
+                (inside_x + (0.055 if wall_x < 0 else -0.055),panel_y,4.55),
+                (.025,2.15,2.95),mats["deep"],env,.025)
+        for index, light_y in enumerate((-4.2,-.4,3.5)):
+            box(side+"_Wall_Light_Plate_"+str(index),
+                (inside_x + (0.06 if wall_x < 0 else -0.06),light_y,5.55),
+                (.07,.22,.52),mats["brass"],env,.025)
+            sphere(side+"_Wall_Light_"+str(index),
+                (inside_x + (0.105 if wall_x < 0 else -0.105),light_y,5.55),
+                (.075,.075,.19),mats["warm"],env,16,10)
+
+    # Exposed structural beams, not a solid roof: depth and ceiling perspective
+    # are visible without hiding the newsroom from the initial visitor camera.
+    for beam_y in (-6.35,-3.35,-.35,2.65,4.35):
+        box("Ceiling_Cross_Beam",(0,beam_y,7.72),(19.5,.22,.34),mats["wood_edge"],env,.045)
+    for beam_x in (-9.55,0,9.55):
+        box("Ceiling_Long_Rail",(beam_x,-1.12,7.72),(.20,11.85,.30),mats["metal"],env,.04)
+
+    # Three industrial pendants add human-scale cues and warm practical light sources.
+    for index, lamp_x in enumerate((-5.7,0.0,5.7)):
+        lamp_y = -1.15 + (0.22 if index == 1 else 0.0)
+        cylinder("Pendant_Cable_"+str(index),(lamp_x,lamp_y,7.05),.022,1.05,mats["metal"],env,vertices=20)
+        cylinder("Pendant_Shade_"+str(index),(lamp_x,lamp_y,6.48),.36,.18,mats["metal"],env,vertices=32)
+        cylinder("Pendant_Diffuser_"+str(index),(lamp_x,lamp_y,6.375),.27,.025,mats["warm"],env,vertices=32)
+        cylinder("Pendant_Rim_"+str(index),(lamp_x,lamp_y,6.58),.38,.035,mats["brass"],env,vertices=32)
+
+    # Subtle brass entry threshold and floor perimeter strips reinforce the room scale.
+    box("Front_Entry_Threshold",(0,-7.72,.035),(18.8,.09,.07),mats["brass"],env,.02)
+    for trim_x in (-9.55,9.55):
+        box("Floor_Perimeter_Trim",(trim_x,-.9,.015),(.055,13.8,.035),mats["brass"],env,.018)
     # Side shelving, mixed books and file folders.
     for side,x in (("LEFT",-7.0),("RIGHT",7.0)):
         box(side+"_Shelf_Back",(x,3.52,2.85),(2.3,.22,5.2),mats["green"],furn,.05)
@@ -427,23 +628,26 @@ def build():
     world=bpy.data.worlds.new("WEIRD_Newsroom_World") if not bpy.data.worlds else bpy.data.worlds[0]
     scene.world=world
     world.use_nodes=True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value=(.055,.075,.068,1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
+    world.node_tree.nodes["Background"].inputs["Color"].default_value=(.105,.125,.108,1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.72
     # Keep a camera and lights in the editable Blender file; export excludes them.
     camera_data=bpy.data.cameras.new("WEIRD_Set_Camera")
     camera=bpy.data.objects.new("WEIRD_Set_Camera",camera_data)
     scene.collection.objects.link(camera)
-    camera.location=(9.5,-21.5,10.2)
-    target=Vector((0,.8,3.0))
+    camera.location=(0.8,-15.8,4.2)
+    target=Vector((0,.25,2.8))
     camera.rotation_euler=(target- camera.location).to_track_quat("-Z","Y").to_euler()
-    camera_data.type="ORTHO"
-    camera_data.ortho_scale=21.8
+    camera_data.type="PERSP"
+    camera_data.lens=38
     scene.camera=camera
     for name,loc,target_loc,power,color,size in (
         ("Key",(-7.5,-9,12.5),(0,.6,2.6),1550,(1,.79,.58),7),
         ("Fill",(8,-5.5,7.5),(0,.2,2.6),850,(.60,.78,1),6),
         ("Rim",(0,5,10.5),(0,-1,1.8),1750,(.72,1,.76),5.5),
-        ("Top",(0,-.2,12.8),(0,.6,0),850,(1,.91,.76),8)):
+        ("Top",(0,-.2,12.8),(0,.6,0),1050,(1,.91,.76),8),
+        ("Front_Softbox",(0,-12,7),(0,.4,2.4),1250,(1,.84,.68),8),
+        ("Left_Wall_Wash",(-8,-1,6),(0,1.1,3.1),620,(.64,.86,.72),5),
+        ("Right_Wall_Wash",(8,-1,6),(0,1.1,3.1),620,(1,.76,.56),5)):
         data=bpy.data.lights.new("WEIRD_"+name,"AREA")
         data.energy=power
         data.color=color
