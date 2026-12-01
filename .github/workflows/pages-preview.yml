@@ -48,6 +48,14 @@ jobs:
           PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --python-exit-code 1 --python blender/integrate_chief_editor.py
 
+      - name: Upload four-angle Chief Editor visual QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: chief-editor-visual-qa
+          path: github-pages/assets/qa/chief-editor-*.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Assemble GitHub Pages site
         run: |
           test -s github-pages/assets/newsroom-with-chief.glb
