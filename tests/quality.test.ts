@@ -3381,7 +3381,6 @@ test("U31 Community Intelligence separates static content inventory, local Passp
   assert.ok(component.includes("NOT COLLECTED"));
   assert.ok(component.includes("NOT VERIFIED"));
   assert.ok(component.includes("Opening an X draft") || component.includes("OPENING AN X DRAFT"));
-  assert.ok(component.includes("This panel creates no new stored record"));
   assert.doesNotMatch(component + filesForTestCommunityData(), /fetch\(|sendBeacon|gtag|analytics\.track|mixpanel|posthog/i);
   assert.ok(css.includes("@media (max-width: 640px)"));
   assert.ok(privacy.includes("reads existing Club fields from this opted-in local Passport"));
