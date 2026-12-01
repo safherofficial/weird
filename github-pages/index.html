@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b08">
   <meta name="description" content="Explore the interactive three-dimensional headquarters of THE DYOR DEPARTMENT. Seven editorial sections, one newsroom, zero sensible decisions.">
   <title>THE DYOR DEPARTMENT — Interactive Newsroom</title>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
   <style>
     :root { color-scheme: dark; --bg:#070b08; --panel:rgba(7,12,8,.91); --line:#46563e; --text:#edf2e8; --muted:#879582; --green:#b6ff65; --red:#ff7770; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace; --sans:Arial,"Helvetica Neue",sans-serif; }
     * { box-sizing:border-box; }
@@ -95,28 +95,21 @@
     }
     @media(max-width:390px) { .brand-copy small { display:none; } .action.primary { display:none; } .discovery { width:min(225px,68vw); } }
     @media(prefers-reduced-motion:reduce) { .pin::after,.spinner { animation:none; } .hotspot-label,.pin,.directory { transition:none; } }
+    #newsroom {width:100%;height:100%;position:relative;touch-action:none;background:#101810 url('./assets/newsroom-preview.png') center/cover no-repeat;outline:none;}
+    #newsroom canvas {display:block;width:100%;height:100%;touch-action:none;}
+    #newsroom:focus-visible {outline:1px solid var(--green);outline-offset:-2px;}
+    .vignette {background:linear-gradient(180deg,rgba(4,8,5,.65),transparent 16%,transparent 84%,rgba(4,8,5,.65));}
+    .brand-copy strong {font-size:12px;} .brand-copy small,.status,.action,.instructions span {font-size:10px;}
+    .discovery span,.discovery small {font-size:10px;} .discovery strong {font-size:15px;}
+    .group-links a strong {font-size:12px;} .group-links a span,.directory-head {font-size:11px;}
+    #editorial-panel {padding:24px;line-height:1.6;} #editorial-panel h2 {color:var(--green);font-size:clamp(20px,3vw,34px);}
+    @media(max-width:620px){.brand-copy strong {font-size:9px;} .brand-copy small,.action,.instructions span,.discovery small,.discovery span {font-size:8px;} .discovery strong {font-size:12px;}}
   </style>
 </head>
 <body>
   <main class="world" aria-label="Interactive headquarters of THE DYOR DEPARTMENT">
     <div class="scene">
-      <model-viewer id="newsroom" src="./assets/newsroom-with-chief.glb" poster="./assets/newsroom-preview.png"
-        alt="The actual three-dimensional DYOR Department newsroom built in Blender, with seven clickable editorial markers."
-        loading="eager" reveal="auto" camera-controls disable-pan disable-zoom
-        interaction-prompt="none" camera-orbit="0deg 73deg 26m"
-        min-camera-orbit="-14deg 73deg 26m" max-camera-orbit="14deg 73deg 26m"
-        camera-target="0m 3m -0.8m" field-of-view="34deg"
-        min-field-of-view="34deg" max-field-of-view="34deg"
-        shadow-intensity="1.1" shadow-softness="0.9" exposure="1.0" tone-mapping="aces"
-        touch-action="pan-y">
-        <a class="hotspot" slot="hotspot-office-1" href="#breaking-trenches" data-position="-1.2m 2.52m -1.64m" data-normal="0m 0m 1m" aria-label="BREAKING TRENCHES"><span class="pin">1</span><span class="hotspot-label"><b>BREAKING TRENCHES</b><small>The newsroom briefing</small></span></a>
-<a class="hotspot" slot="hotspot-office-2" href="#kol-watch" data-position="-6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="KOL WATCH"><span class="pin">2</span><span class="hotspot-label"><b>KOL WATCH</b><small>Influencer accountability</small></span></a>
-<a class="hotspot" slot="hotspot-office-3" href="#rug-report" data-position="7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="THE RUG REPORT"><span class="pin">3</span><span class="hotspot-label"><b>THE RUG REPORT</b><small>Failed promises and vanished narratives</small></span></a>
-<a class="hotspot" slot="hotspot-office-4" href="#investigations" data-position="4.65m 3.92m -4.1m" data-normal="0m 0m 1m" aria-label="INVESTIGATIONS"><span class="pin">4</span><span class="hotspot-label"><b>INVESTIGATIONS</b><small>On-chain evidence and open questions</small></span></a>
-<a class="hotspot" slot="hotspot-office-5" href="#archives" data-position="-7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="ARCHIVES"><span class="pin">5</span><span class="hotspot-label"><b>ARCHIVES</b><small>The editorial record</small></span></a>
-<a class="hotspot" slot="hotspot-office-6" href="#community" data-position="6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="COMMUNITY"><span class="pin">6</span><span class="hotspot-label"><b>COMMUNITY</b><small>Letters to the newsroom</small></span></a>
-<a class="hotspot" slot="hotspot-office-7" href="#editorial" data-position="0m 2.2m -1.1m" data-normal="0m 0m 1m" aria-label="EDITORIAL"><span class="pin">7</span><span class="hotspot-label"><b>EDITORIAL</b><small>From the editor-in-chief</small></span></a>
-      </model-viewer>
+      <div id="newsroom" tabindex="0" role="region" aria-label="Interactive newsroom. Drag left or right, or use arrow keys. Click a desk, monitor, shelf, bulletin board or phone. The directory provides keyboard access to every section."></div>
     </div>
 
     <div class="vignette" aria-hidden="true"></div>
@@ -135,11 +128,11 @@
 
     <footer class="hud bottom">
       <div class="discovery" id="discovery" aria-live="polite">
-        <span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>
+        <span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>CLICK AN OBJECT TO ENTER A SECTION.</small>
       </div>
       <div class="instructions">
         <span class="drag"><b>DRAG ↔</b> ROTATE GENTLY / ±14°</span>
-        <span class="click"><b>CLICK A SIGNAL</b> OPEN A DEPARTMENT</span>
+        <span class="click"><b>CLICK AN OBJECT</b> OPEN A DEPARTMENT</span>
         <span class="lock"><i></i> FIXED CAMERA / NO AUTO-ROTATION</span>
       </div>
     </footer>
@@ -148,74 +141,97 @@
     <div class="error hide" id="error" role="alert">THE 3D SCENE COULD NOT BE LOADED. OPEN THE DEPARTMENT DIRECTORY TO CONTINUE.</div>
   </main>
 
-  <script>
-    (() => {
-      const viewer = document.getElementById("newsroom");
-      const status = document.getElementById("status");
-      const loader = document.getElementById("loader");
-      const error = document.getElementById("error");
-      const directory = document.getElementById("directory");
-      const toggle = document.getElementById("directory-toggle");
-      const discovery = document.getElementById("discovery");
-      const labels = {"1":["BREAKING TRENCHES","BREAKING TRENCHES","The newsroom briefing"],"2":["KOL WATCH","KOL WATCH","Influencer accountability"],"3":["THE RUG REPORT","THE RUG REPORT","Failed promises and vanished narratives"],"4":["INVESTIGATIONS","INVESTIGATIONS","On-chain evidence and open questions"],"5":["ARCHIVES","ARCHIVES","The editorial record"],"6":["COMMUNITY","COMMUNITY","Letters to the newsroom"],"7":["EDITORIAL","EDITORIAL","From the editor-in-chief"]};
-      const setStatus = (text, failed=false) => {
-        status.querySelector("span").textContent = text;
-        status.classList.toggle("error", failed);
-      };
-      viewer.addEventListener("load", () => {
-        setStatus("HEADQUARTERS ONLINE");
-        loader.classList.add("hide");
-        error.classList.add("hide");
-      });
-      viewer.addEventListener("error", () => {
-        setStatus("SCENE LOAD FAILED", true);
-        loader.classList.add("hide");
-        error.classList.remove("hide");
-      });
-      toggle.addEventListener("click", () => {
-        const open = !directory.classList.contains("open");
-        directory.classList.toggle("open", open);
-        toggle.setAttribute("aria-expanded", String(open));
-        toggle.innerHTML = open ? 'CLOSE OFFICES <span aria-hidden="true">×</span>' : '7 SECTIONS <span aria-hidden="true">⌄</span>';
-      });
-      document.querySelectorAll(".hotspot").forEach((hotspot) => {
-        const code = hotspot.getAttribute("slot").replace("hotspot-office-","");
-        const data = labels[code];
-        const activate = () => {
-          discovery.innerHTML = "<span>DEPT. " + code + " / " + data[0] + "</span><strong>" + data[1] + "</strong><small>" + data[2] + "</small>";
-        };
-        const reset = () => {
-          discovery.innerHTML = "<span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>";
-        };
-        hotspot.addEventListener("mouseenter", activate);
-        hotspot.addEventListener("focus", activate);
-        hotspot.addEventListener("mouseleave", reset);
-        hotspot.addEventListener("blur", reset);
-      });
-      const sections = [["breaking-trenches","BREAKING TRENCHES","The newsroom briefing"],["kol-watch","KOL WATCH","Influencer accountability"],["rug-report","THE RUG REPORT","Failed promises and vanished narratives"],["investigations","INVESTIGATIONS","On-chain evidence and open questions"],["archives","ARCHIVES","The editorial record"],["community","COMMUNITY","Letters to the newsroom"],["editorial","EDITORIAL","From the editor-in-chief"]];
-      const panel = document.getElementById("editorial-panel");
-      function showSection() {
-        const section = sections.find(s => "#"+s[0] === location.hash);
-        panel.classList.toggle("open", !!section);
-        if(section) {
-          document.getElementById("editorial-title").textContent=section[1];
-          document.getElementById("editorial-description").textContent=section[2];
-          directory.classList.remove("open");
-          toggle.setAttribute("aria-expanded","false");
-        }
-      }
-      window.addEventListener("hashchange", showSection);
-      document.getElementById("close-editorial").onclick=()=>{location.hash="";};
-      showSection();
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && directory.classList.contains("open")) {
-          directory.classList.remove("open");
-          toggle.setAttribute("aria-expanded","false");
-          toggle.innerHTML = '7 SECTIONS <span aria-hidden="true">⌄</span>';
-          toggle.focus();
-        }
-      });
-    })();
-  </script>
+  <script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const host=document.getElementById('newsroom');
+const status=document.getElementById('status'), loader=document.getElementById('loader'), error=document.getElementById('error');
+const directory=document.getElementById('directory'), toggle=document.getElementById('directory-toggle'), panel=document.getElementById('editorial-panel'), discovery=document.getElementById('discovery');
+const sections=[
+ ['breaking-trenches','BREAKING TRENCHES','The newsroom briefing','Director monitors'],
+ ['kol-watch','KOL WATCH','Influencer accountability','Left newsroom desk'],
+ ['rug-report','THE RUG REPORT','Failed promises and vanished narratives','Right archive'],
+ ['investigations','INVESTIGATIONS','On-chain evidence and open questions','Investigation board'],
+ ['archives','ARCHIVES','The editorial record','Left bookshelf and archive boxes'],
+ ['community','COMMUNITY','Letters to the newsroom','Telephone and right newsroom desk'],
+ ['editorial','EDITORIAL','From the editor-in-chief','Director desk and Chief Editor']
+];
+function setDirectory(open){directory.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'CLOSE SECTIONS ×':'7 SECTIONS ⌄';}
+toggle.onclick=()=>setDirectory(!directory.classList.contains('open'));
+function showSection(){const section=sections.find(s=>'#'+s[0]===location.hash);panel.classList.toggle('open',!!section);if(section){setDirectory(false);document.getElementById('editorial-title').textContent=section[1];document.getElementById('editorial-description').textContent=section[2];document.getElementById('close-editorial').focus();}}
+window.addEventListener('hashchange',showSection);
+document.getElementById('close-editorial').onclick=()=>{location.hash='';host.focus();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(panel.classList.contains('open')){location.hash='';host.focus();}else if(directory.classList.contains('open')){setDirectory(false);toggle.focus();}}});
+showSection();
+
+function fail(e){console.error(e);status.querySelector('span').textContent='SCENE LOAD FAILED';status.classList.add('error');loader.classList.add('hide');error.classList.remove('hide');}
+try {
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.16;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.autoUpdate=false;
+ host.appendChild(renderer.domElement);
+ renderer.domElement.style.visibility='hidden';
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x101810);
+ const pmrem=new THREE.PMREMGenerator(renderer), room=new RoomEnvironment();
+ const env=pmrem.fromScene(room,0.06);scene.environment=env.texture;scene.environmentIntensity=.65;room.dispose();pmrem.dispose();
+ const camera=new THREE.PerspectiveCamera(36,1,.1,100);
+ const target=new THREE.Vector3(0,3.1,-.65);
+ let angle=0, desired=0, pending=false, root=null, hovered=null, down=null;
+ const limit=THREE.MathUtils.degToRad(14), distance=24, elevation=THREE.MathUtils.degToRad(13);
+ const hemi=new THREE.HemisphereLight(0xffeed7,0x405044,1.25);scene.add(hemi);
+ const key=new THREE.DirectionalLight(0xffdfb1,2.4);key.position.set(-7,12,9);key.castShadow=true;
+ Object.assign(key.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:.5,far:36});
+ key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.035;key.shadow.bias=-.00015;scene.add(key,key.target);
+ const fill=new THREE.DirectionalLight(0xb7d8ff,1.2);fill.position.set(8,6,5);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0xbaf1bc,1.45);rim.position.set(0,9,-7);scene.add(rim);
+ function frame(){pending=false;angle+=(desired-angle)*.18;if(Math.abs(desired-angle)<.00015)angle=desired;camera.position.set(target.x+Math.sin(angle)*distance*Math.cos(elevation),target.y+distance*Math.sin(elevation),target.z+Math.cos(angle)*distance*Math.cos(elevation));camera.lookAt(target);renderer.render(scene,camera);if(angle!==desired)requestRender();}
+ function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);}}
+ function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(6.3,10.4/camera.aspect)/distance));camera.updateProjectionMatrix();renderer.setSize(w,h,false);requestRender();}
+ new ResizeObserver(resize).observe(host);resize();
+ function sectionFor(name){
+  const n=name.toLowerCase();
+  if(n.includes('director_telephone'))return 5;
+  if(n.includes('monitor_director_editor_in_chief')||n.includes('director_monitor')||n.includes('bulletin_left'))return 0;
+  if(n.includes('employee_left'))return 1;
+  if(n.includes('right_shelf')||n.includes('archive_box_right')||n.includes('right_book'))return 2;
+  if(n.includes('bulletin_right'))return 3;
+  if(n.includes('left_shelf')||n.includes('archive_box_left')||n.includes('left_book'))return 4;
+  if(n.includes('employee_right'))return 5;
+  if(n.includes('director_editor_in_chief')||n.includes('chief_editor')||n.includes('newspaper_stack'))return 6;
+  return -1;
+ }
+ const meshes=[], groups=sections.map(()=>[]);
+ const ray=new THREE.Raycaster(), point=new THREE.Vector2();
+ function pick(e){if(!root)return null;const b=renderer.domElement.getBoundingClientRect();point.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);ray.setFromCamera(point,camera);const hit=ray.intersectObjects(meshes,false)[0];return hit&&hit.object.userData.sectionIndex>=0?hit.object.userData.sectionIndex:null;}
+ const originals=new Map();
+ function hover(i){if(i===hovered)return;
+  if(hovered!==null)for(const m of groups[hovered]){const original=originals.get(m);if(original){const current=m.material;m.material=original;for(const mat of Array.isArray(current)?current:[current])mat.dispose();originals.delete(m);}}
+  hovered=i;host.style.cursor=i===null?'grab':'pointer';
+  if(i===null){discovery.innerHTML='<span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>CLICK AN OBJECT TO ENTER A SECTION.</small>';}
+  else {for(const mesh of groups[i]){originals.set(mesh,mesh.material);const tint=m=>{const c=m.clone();if(c.emissive){c.emissive.lerp(new THREE.Color(0xb6ff65),.23);c.emissiveIntensity=.30;}return c;};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material);}
+  discovery.innerHTML='<span>'+sections[i][3]+'</span><strong>'+sections[i][1]+'</strong><small>'+sections[i][2]+'</small>';}requestRender();
+ }
+ new GLTFLoader().load('./assets/newsroom-with-chief.glb',g=>{
+  root=g.scene;scene.add(root);
+  root.traverse(o=>{if(!o.isMesh)return;let n=o,idx=-1;while(n&&idx<0){idx=sectionFor(n.name);if(n.userData.weird_asset_role==='chief_editor_character')idx=6;n=n.parent;}o.userData.sectionIndex=idx;meshes.push(o);if(idx>=0)groups[idx].push(o);o.castShadow=true;o.receiveShadow=true;});
+  console.info('Newsroom section meshes:',groups.map(g=>g.length));renderer.shadowMap.needsUpdate=true;renderer.domElement.style.visibility='visible';status.querySelector('span').textContent='HEADQUARTERS ONLINE';loader.classList.add('hide');host.style.cursor='grab';requestRender();
+ },undefined,fail);
+ const canvas=renderer.domElement;
+ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;down={id:e.pointerId,x:e.clientX,y:e.clientY,start:desired,moved:false};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>5)down.moved=true;if(down.moved){hover(null);host.style.cursor='grabbing';desired=THREE.MathUtils.clamp(down.start-dx*.002,-limit,limit);requestRender();}}else if(e.pointerType==='mouse')hover(pick(e));});
+ canvas.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;const click=!down.moved;down=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);const i=pick(e);hover(e.pointerType==='mouse'?i:null);if(click&&i!==null)location.hash=sections[i][0];});
+ canvas.addEventListener('pointercancel',()=>{down=null;hover(null);});
+ canvas.addEventListener('pointerleave',()=>{if(!down)hover(null);});
+ host.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();desired=THREE.MathUtils.clamp(desired+(e.key==='ArrowLeft'?-.05:.05),-limit,limit);requestRender();}});
+} catch(e){fail(e);}
+</script>
 </body>
 </html>
