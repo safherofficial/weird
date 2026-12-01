@@ -1,6 +1,17 @@
 name: Manual quality checks
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "next.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig*.json"
+      - "scripts/**"
+      - ".github/workflows/quality.yml"
   workflow_dispatch:
 
 permissions:
