@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { absolutePublicUrl } from "../lib/site-path";
 import DepartmentCrossRead from "../components/department-cross-read";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { recordClubMembership, recordPassportActivity } from "../passport/passport-store";
@@ -22,7 +23,7 @@ function makeCaseUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/club";
-  return window.location.origin + "/club?challenge=" + encodeURIComponent(encodeClubCode(answers));
+  return absolutePublicUrl("/club?challenge=" + encodeURIComponent(encodeClubCode(answers));
 }
 
 function escapeXml(value: string) {
