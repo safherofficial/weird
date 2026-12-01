@@ -284,6 +284,79 @@ def main() -> None:
                 socket.default_value = value
         print(f"[WEIRD PBR] Refined {mat.name}")
 
+    # Generate packed UV textures rather than relying on Blender-only procedural
+    # shaders, which the GLB exporter cannot reproduce.
+    import numpy as np
+    rng = np.random.default_rng(42)
+    size = 512
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    textures = {}
+    for mat in bpy.data.materials:
+        if mat in character_materials or not mat.use_nodes:
+            continue
+        name = mat.name.lower()
+        kind = next((k for k in ("walnut", "concrete", "upholstery", "leather", "newswall", "newsprint", "brass") if k in name), None)
+        if not kind:
+            continue
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not bsdf:
+            continue
+        noise = rng.normal(0, 1, (size,size)).astype(np.float32)
+        if kind == "walnut":
+            relief = .5 + .18*np.sin(2*np.pi*(38*y + .55*np.sin(2*np.pi*2*x))) + .09*np.sin(2*np.pi*(81*y + .7*np.sin(2*np.pi*x))) + .035*noise
+        elif kind == "upholstery":
+            relief = .5 + .12*np.sin(2*np.pi*96*x)*np.sin(2*np.pi*96*y) + .05*noise
+        else:
+            relief = .5 + .065*noise + .10*np.sin(2*np.pi*7*x)*np.sin(2*np.pi*9*y)
+        base = np.array(mat.diffuse_color[:3], dtype=np.float32)
+        color = np.clip(base[None,None,:]*(.60 + .85*relief[:,:,None]),0,1)
+        # Image pixels are linear; pack as sRGB for standard glTF color sampling.
+        rgba = np.concatenate((color,np.ones((size,size,1),dtype=np.float32)),axis=2)
+        image = bpy.data.images.new("WEB_PBR_"+mat.name,width=size,height=size,alpha=True)
+        image.pixels.foreach_set(rgba.ravel())
+        image.update()
+        image.pack()
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = image
+        tex.label = "Packed web-compatible surface texture"
+        for link in list(bsdf.inputs["Base Color"].links):
+            links.remove(link)
+        links.new(tex.outputs["Color"],bsdf.inputs["Base Color"])
+        # Direct image normal map survives glTF export, unlike procedural bump.
+        dy, dx = np.gradient(relief)
+        normal = np.stack((-dx*2.0,-dy*2.0,np.ones_like(dx)),axis=-1)
+        normal /= np.linalg.norm(normal,axis=-1,keepdims=True)
+        pixels = np.concatenate((normal*.5+.5,np.ones((size,size,1),dtype=np.float32)),axis=2)
+        ni = bpy.data.images.new("WEB_NORMAL_"+mat.name,width=size,height=size,alpha=True)
+        ni.colorspace_settings.name = "Non-Color"
+        ni.pixels.foreach_set(pixels.astype(np.float32).ravel())
+        ni.update()
+        ni.pack()
+        nt = nodes.new("ShaderNodeTexImage")
+        nt.image = ni
+        nm = nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = .35
+        links.new(nt.outputs["Color"],nm.inputs["Color"])
+        for link in list(bsdf.inputs["Normal"].links):
+            links.remove(link)
+        links.new(nm.outputs["Normal"],bsdf.inputs["Normal"])
+        textures[mat.name] = True
+        print("[WEIRD WEB TEXTURE]",mat.name)
+    # Default primitive UVs are retained; add UVs to custom meshes if missing.
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj in imported_set:
+            continue
+        if not any(m and m.name in textures for m in obj.data.materials):
+            continue
+        if not obj.data.uv_layers:
+            uv = obj.data.uv_layers.new(name="UVMap")
+            for poly in obj.data.polygons:
+                axis = max(range(3),key=lambda a:abs(poly.normal[a]))
+                axes = [a for a in range(3) if a != axis]
+                for li in poly.loop_indices:
+                    co = obj.data.vertices[obj.data.loops[li].vertex_index].co
+                    uv.data[li].uv = (co[axes[0]],co[axes[1]])
     # Keep the original editorial set as an editable Blender scene.
     scene.render.filepath = str(PREVIEW_PNG)
     scene.render.resolution_x = 1920
