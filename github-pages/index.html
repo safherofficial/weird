@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070b08">
-  <meta name="description" content="Explore the interactive three-dimensional headquarters of THE DYOR DEPARTMENT. Thirteen clickable offices, one newsroom, zero sensible decisions.">
+  <meta name="description" content="Explore the interactive three-dimensional headquarters of THE DYOR DEPARTMENT. Seven editorial sections, one newsroom, zero sensible decisions.">
   <title>THE DYOR DEPARTMENT — Interactive Newsroom</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
   <style>
@@ -101,27 +101,21 @@
   <main class="world" aria-label="Interactive headquarters of THE DYOR DEPARTMENT">
     <div class="scene">
       <model-viewer id="newsroom" src="./assets/newsroom-with-chief.glb" poster="./assets/newsroom-preview.png"
-        alt="The actual three-dimensional DYOR Department newsroom built in Blender, with thirteen clickable office markers."
+        alt="The actual three-dimensional DYOR Department newsroom built in Blender, with seven clickable editorial markers."
         loading="eager" reveal="auto" camera-controls disable-pan disable-zoom
-        interaction-prompt="none" camera-orbit="24deg 73deg 26m"
-        min-camera-orbit="10deg 73deg 26m" max-camera-orbit="38deg 73deg 26m"
+        interaction-prompt="none" camera-orbit="0deg 73deg 26m"
+        min-camera-orbit="-14deg 73deg 26m" max-camera-orbit="14deg 73deg 26m"
         camera-target="0m 3m -0.8m" field-of-view="34deg"
         min-field-of-view="34deg" max-field-of-view="34deg"
         shadow-intensity="1.1" shadow-softness="0.9" exposure="1.0" tone-mapping="aces"
         touch-action="pan-y">
-        <a class="hotspot" slot="hotspot-office-01" href="https://weird-zeta.vercel.app/simulator" data-position="-1.2m 2.52m -1.64m" data-normal="0m 0m 1m" aria-label="Division 01: Pump.fun Intelligence — open the Bagholder Simulator"><span class="pin">01</span><span class="hotspot-label"><b>PUMP.FUN INTELLIGENCE</b><small>Bagholder Simulator ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-02" href="https://weird-zeta.vercel.app/club" data-position="0m 1.8m 0.88m" data-normal="0m 0m 1m" aria-label="Division 02: Cross-Chain Trenches — open the 99% Club"><span class="pin">02</span><span class="hotspot-label"><b>CROSS-CHAIN TRENCHES</b><small>The 99% Club ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-03" href="https://weird-zeta.vercel.app/audit" data-position="0m 1.57m -1.1m" data-normal="0m 0m 1m" aria-label="Division 03: FOMO Control Unit — open DYOR Audit"><span class="pin">03</span><span class="hotspot-label"><b>FOMO CONTROL UNIT</b><small>DYOR Audit 2.0 ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-04" href="https://weird-zeta.vercel.app/daily-office" data-position="-6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="Division 04: KOL Surveillance — open the Trenches Desk"><span class="pin">04</span><span class="hotspot-label"><b>KOL SURVEILLANCE</b><small>The Trenches Desk ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-05" href="https://weird-zeta.vercel.app/archives" data-position="-7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="Division 05: Whale and Wallet Investigation — open Department Archives"><span class="pin">05</span><span class="hotspot-label"><b>WHALE &amp; WALLET INVESTIGATION</b><small>Department Archives ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-06" href="https://weird-zeta.vercel.app/roadmap-generator" data-position="6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="Division 06: CTO Emergency Office — open the CTO Roadmap"><span class="pin">06</span><span class="hotspot-label"><b>CTO EMERGENCY OFFICE</b><small>CTO Takeover Roadmap ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-07" href="https://weird-zeta.vercel.app/whitepaper-factory" data-position="1.2m 2.52m -1.64m" data-normal="0m 0m 1m" aria-label="Division 07: Exit Liquidity Department — open the Token Dossier Factory"><span class="pin">07</span><span class="hotspot-label"><b>EXIT LIQUIDITY DEPARTMENT</b><small>Token Dossier Factory ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-08" href="https://weird-zeta.vercel.app/utility-inspector" data-position="-6.05m 2.52m 2.22m" data-normal="0m 0m 1m" aria-label="Division 08: 100X Research Bureau — open the Token-Purpose Inspector"><span class="pin">08</span><span class="hotspot-label"><b>100X RESEARCH BUREAU</b><small>Token-Purpose Inspector ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-09" href="https://weird-zeta.vercel.app/museum" data-position="7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="Division 09: Bagholder Rehabilitation — open the Trenches Relic Museum"><span class="pin">09</span><span class="hotspot-label"><b>BAGHOLDER REHABILITATION</b><small>Trenches Relic Museum ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-10" href="https://weird-zeta.vercel.app/cope-index" data-position="-5.85m 5.55m -4.1m" data-normal="0m 0m 1m" aria-label="Division 10: Copium Administration — open the Global Cope Index"><span class="pin">10</span><span class="hotspot-label"><b>COPIUM ADMINISTRATION</b><small>Global Cope Index ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-11" href="https://weird-zeta.vercel.app/airdrop-office" data-position="-7.62m 0.25m 4.78m" data-normal="0m 0m 1m" aria-label="Division 11: Airdrop Entitlement Office — open the Snapshot Tribunal"><span class="pin">11</span><span class="hotspot-label"><b>AIRDROP ENTITLEMENT OFFICE</b><small>Snapshot Tribunal ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-12" href="https://weird-zeta.vercel.app/bridge-incident-office" data-position="8.25m 0.58m -0.65m" data-normal="0m 0m 1m" aria-label="Division 12: Bridge Incident Office — open Interchain Transfer Review"><span class="pin">12</span><span class="hotspot-label"><b>BRIDGE INCIDENT OFFICE</b><small>Interchain Transfer Review ↗</small></span></a>
-        <a class="hotspot" slot="hotspot-office-13" href="https://weird-zeta.vercel.app/governance-office" data-position="4.65m 3.92m -4.1m" data-normal="0m 0m 1m" aria-label="Division 13: Governance Accountability Office — open the Quorum Tribunal"><span class="pin">13</span><span class="hotspot-label"><b>GOVERNANCE ACCOUNTABILITY</b><small>Quorum Tribunal ↗</small></span></a>
+        <a class="hotspot" slot="hotspot-office-1" href="#breaking-trenches" data-position="-1.2m 2.52m -1.64m" data-normal="0m 0m 1m" aria-label="BREAKING TRENCHES"><span class="pin">1</span><span class="hotspot-label"><b>BREAKING TRENCHES</b><small>The newsroom briefing</small></span></a>
+<a class="hotspot" slot="hotspot-office-2" href="#kol-watch" data-position="-6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="KOL WATCH"><span class="pin">2</span><span class="hotspot-label"><b>KOL WATCH</b><small>Influencer accountability</small></span></a>
+<a class="hotspot" slot="hotspot-office-3" href="#rug-report" data-position="7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="THE RUG REPORT"><span class="pin">3</span><span class="hotspot-label"><b>THE RUG REPORT</b><small>Failed promises and vanished narratives</small></span></a>
+<a class="hotspot" slot="hotspot-office-4" href="#investigations" data-position="4.65m 3.92m -4.1m" data-normal="0m 0m 1m" aria-label="INVESTIGATIONS"><span class="pin">4</span><span class="hotspot-label"><b>INVESTIGATIONS</b><small>On-chain evidence and open questions</small></span></a>
+<a class="hotspot" slot="hotspot-office-5" href="#archives" data-position="-7m 2.65m -3.4m" data-normal="0m 0m 1m" aria-label="ARCHIVES"><span class="pin">5</span><span class="hotspot-label"><b>ARCHIVES</b><small>The editorial record</small></span></a>
+<a class="hotspot" slot="hotspot-office-6" href="#community" data-position="6m 2.52m -1.35m" data-normal="0m 0m 1m" aria-label="COMMUNITY"><span class="pin">6</span><span class="hotspot-label"><b>COMMUNITY</b><small>Letters to the newsroom</small></span></a>
+<a class="hotspot" slot="hotspot-office-7" href="#editorial" data-position="0m 2.2m -1.1m" data-normal="0m 0m 1m" aria-label="EDITORIAL"><span class="pin">7</span><span class="hotspot-label"><b>EDITORIAL</b><small>From the editor-in-chief</small></span></a>
       </model-viewer>
     </div>
 
@@ -132,41 +126,16 @@
       </a>
       <span class="status" id="status"><i></i><span>LOADING REAL BLENDER SCENE</span></span>
       <div class="actions">
-        <button class="action" id="directory-toggle" type="button" aria-expanded="false" aria-controls="directory">13 OFFICES <span aria-hidden="true">⌄</span></button>
-        <a class="action primary" href="https://weird-zeta.vercel.app/passport">PASSPORT ↗</a>
+        <button class="action" id="directory-toggle" type="button" aria-expanded="false" aria-controls="directory">7 SECTIONS <span aria-hidden="true">⌄</span></button>
+        
       </div>
     </header>
 
-    <aside class="directory" id="directory" aria-label="All Department destinations">
-      <div class="directory-head"><span>DEPARTMENT DIRECTORY</span><small>13 ROUTES / ALL OFFICES OPEN</small></div>
-      <section class="group"><p class="group-title">ENTRY &amp; SURVIVAL / DIVISIONS 01—03</p><div class="group-links">
-        <a href="https://weird-zeta.vercel.app/simulator"><span>01</span><strong>Bagholder Simulator</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/club"><span>02</span><strong>The 99% Club</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/audit"><span>03</span><strong>DYOR Audit 2.0</strong><i>↗</i></a>
-      </div></section>
-      <section class="group"><p class="group-title">INTELLIGENCE &amp; OPERATIONS / DIVISIONS 04—08</p><div class="group-links">
-        <a href="https://weird-zeta.vercel.app/daily-office"><span>04</span><strong>The Trenches Desk</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/archives"><span>05</span><strong>Department Archives</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/roadmap-generator"><span>06</span><strong>CTO Takeover Roadmap</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/whitepaper-factory"><span>07</span><strong>Token Dossier Factory</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/utility-inspector"><span>08</span><strong>Token-Purpose Inspector</strong><i>↗</i></a>
-      </div></section>
-      <section class="group"><p class="group-title">AFTERCARE &amp; GOVERNANCE / DIVISIONS 09—13</p><div class="group-links">
-        <a href="https://weird-zeta.vercel.app/museum"><span>09</span><strong>Trenches Relic Museum</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/cope-index"><span>10</span><strong>Global Cope Index</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/airdrop-office"><span>11</span><strong>Snapshot Tribunal</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/bridge-incident-office"><span>12</span><strong>Bridge Incident Office</strong><i>↗</i></a>
-        <a href="https://weird-zeta.vercel.app/governance-office"><span>13</span><strong>Quorum Tribunal</strong><i>↗</i></a>
-      </div></section>
-      <div class="downloads">
-        <a href="./assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend" download>EDITABLE BLENDER FILE ↓</a>
-        <a href="./assets/newsroom-with-chief.glb" download>WEB GLB ↓</a>
-      </div>
-    </aside>
+    <aside class="directory" id="directory" aria-label="Editorial directory"><div class="directory-head">NEWSROOM DIRECTORY</div><div class="group-links"><a href="#breaking-trenches"><span>1</span><strong>BREAKING TRENCHES</strong><i>↗</i></a><a href="#kol-watch"><span>2</span><strong>KOL WATCH</strong><i>↗</i></a><a href="#rug-report"><span>3</span><strong>THE RUG REPORT</strong><i>↗</i></a><a href="#investigations"><span>4</span><strong>INVESTIGATIONS</strong><i>↗</i></a><a href="#archives"><span>5</span><strong>ARCHIVES</strong><i>↗</i></a><a href="#community"><span>6</span><strong>COMMUNITY</strong><i>↗</i></a><a href="#editorial"><span>7</span><strong>EDITORIAL</strong><i>↗</i></a></div></aside><aside id="editorial-panel" class="directory" aria-live="polite"><button class="action" id="close-editorial">BACK TO NEWSROOM ×</button><h2 id="editorial-title"></h2><p id="editorial-description"></p><p>Editorial coverage has not yet been published in this section.</p></aside>
 
     <footer class="hud bottom">
       <div class="discovery" id="discovery" aria-live="polite">
-        <span>13 DIVISIONS / 13 DESTINATIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>
+        <span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>
       </div>
       <div class="instructions">
         <span class="drag"><b>DRAG ↔</b> ROTATE GENTLY / ±14°</span>
@@ -188,21 +157,7 @@
       const directory = document.getElementById("directory");
       const toggle = document.getElementById("directory-toggle");
       const discovery = document.getElementById("discovery");
-      const labels = {
-        "01":["PUMP.FUN INTELLIGENCE","Bagholder Simulator","LAUNCH CYCLE / BONDING CURVE · GRADUATION · MIGRATION"],
-        "02":["CROSS-CHAIN TRENCHES","The 99% Club","CROSS-CHAIN SURVIVOR REGISTRY / ALL CHAINS"],
-        "03":["FOMO CONTROL UNIT","DYOR Audit 2.0","BEHAVIOURAL CASEWORK / KOL CALLS · GREEN CANDLES"],
-        "04":["KOL SURVEILLANCE","The Trenches Desk","FICTIONAL CT BRIEFING / NO REAL ACCOUNTS MONITORED"],
-        "05":["WHALE & WALLET INVESTIGATION","Department Archives","CASE ARCHIVE / FICTIONAL WALLETS"],
-        "06":["CTO EMERGENCY OFFICE","CTO Takeover Roadmap","COMMUNITY TAKEOVER RESPONSE / ETA: SOON"],
-        "07":["EXIT LIQUIDITY DEPARTMENT","Token Dossier Factory","FICTIONAL TOKEN DOCUMENTATION"],
-        "08":["100X RESEARCH BUREAU","Token-Purpose Inspector","TOKEN NARRATIVE REVIEW / NO ACTUAL ALPHA"],
-        "09":["BAGHOLDER REHABILITATION","Trenches Relic Museum","RECOVERY COLLECTION / NO REFUNDS"],
-        "10":["COPIUM ADMINISTRATION","Global Cope Index","DATE-SEEDED READINGS / NO LIVE SENTIMENT DATA"],
-        "11":["AIRDROP ENTITLEMENT OFFICE","Snapshot Tribunal","SNAPSHOT RULES · POINTS · CLAIM WINDOWS"],
-        "12":["BRIDGE INCIDENT OFFICE","Interchain Transfer Review","SOURCE CONFIRMATION · DESTINATION SETTLEMENT"],
-        "13":["GOVERNANCE ACCOUNTABILITY","Quorum Tribunal","ELIGIBILITY · VOTING WEIGHT · QUORUM · EXECUTION"]
-      };
+      const labels = {"1":["BREAKING TRENCHES","BREAKING TRENCHES","The newsroom briefing"],"2":["KOL WATCH","KOL WATCH","Influencer accountability"],"3":["THE RUG REPORT","THE RUG REPORT","Failed promises and vanished narratives"],"4":["INVESTIGATIONS","INVESTIGATIONS","On-chain evidence and open questions"],"5":["ARCHIVES","ARCHIVES","The editorial record"],"6":["COMMUNITY","COMMUNITY","Letters to the newsroom"],"7":["EDITORIAL","EDITORIAL","From the editor-in-chief"]};
       const setStatus = (text, failed=false) => {
         status.querySelector("span").textContent = text;
         status.classList.toggle("error", failed);
@@ -221,7 +176,7 @@
         const open = !directory.classList.contains("open");
         directory.classList.toggle("open", open);
         toggle.setAttribute("aria-expanded", String(open));
-        toggle.innerHTML = open ? 'CLOSE OFFICES <span aria-hidden="true">×</span>' : '13 OFFICES <span aria-hidden="true">⌄</span>';
+        toggle.innerHTML = open ? 'CLOSE OFFICES <span aria-hidden="true">×</span>' : '7 SECTIONS <span aria-hidden="true">⌄</span>';
       });
       document.querySelectorAll(".hotspot").forEach((hotspot) => {
         const code = hotspot.getAttribute("slot").replace("hotspot-office-","");
@@ -230,18 +185,33 @@
           discovery.innerHTML = "<span>DEPT. " + code + " / " + data[0] + "</span><strong>" + data[1] + "</strong><small>" + data[2] + "</small>";
         };
         const reset = () => {
-          discovery.innerHTML = "<span>13 DIVISIONS / 13 DESTINATIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>";
+          discovery.innerHTML = "<span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>SELECT A MARKER TO ENTER AN OFFICE.</small>";
         };
         hotspot.addEventListener("mouseenter", activate);
         hotspot.addEventListener("focus", activate);
         hotspot.addEventListener("mouseleave", reset);
         hotspot.addEventListener("blur", reset);
       });
+      const sections = [["breaking-trenches","BREAKING TRENCHES","The newsroom briefing"],["kol-watch","KOL WATCH","Influencer accountability"],["rug-report","THE RUG REPORT","Failed promises and vanished narratives"],["investigations","INVESTIGATIONS","On-chain evidence and open questions"],["archives","ARCHIVES","The editorial record"],["community","COMMUNITY","Letters to the newsroom"],["editorial","EDITORIAL","From the editor-in-chief"]];
+      const panel = document.getElementById("editorial-panel");
+      function showSection() {
+        const section = sections.find(s => "#"+s[0] === location.hash);
+        panel.classList.toggle("open", !!section);
+        if(section) {
+          document.getElementById("editorial-title").textContent=section[1];
+          document.getElementById("editorial-description").textContent=section[2];
+          directory.classList.remove("open");
+          toggle.setAttribute("aria-expanded","false");
+        }
+      }
+      window.addEventListener("hashchange", showSection);
+      document.getElementById("close-editorial").onclick=()=>{location.hash="";};
+      showSection();
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && directory.classList.contains("open")) {
           directory.classList.remove("open");
           toggle.setAttribute("aria-expanded","false");
-          toggle.innerHTML = '13 OFFICES <span aria-hidden="true">⌄</span>';
+          toggle.innerHTML = '7 SECTIONS <span aria-hidden="true">⌄</span>';
           toggle.focus();
         }
       });
