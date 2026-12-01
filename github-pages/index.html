@@ -1,237 +1,104 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070b08">
-  <meta name="description" content="Explore the interactive three-dimensional headquarters of THE DYOR DEPARTMENT. Seven editorial sections, one newsroom, zero sensible decisions.">
-  <title>THE DYOR DEPARTMENT — Interactive Newsroom</title>
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-  <style>
-    :root { color-scheme: dark; --bg:#070b08; --panel:rgba(7,12,8,.91); --line:#46563e; --text:#edf2e8; --muted:#879582; --green:#b6ff65; --red:#ff7770; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace; --sans:Arial,"Helvetica Neue",sans-serif; }
-    * { box-sizing:border-box; }
-    html,body { width:100%; height:100%; min-width:320px; margin:0; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--sans); }
-    a { color:inherit; text-decoration:none; }
-    button { font:inherit; }
-    .world { position:relative; width:100%; height:100%; min-height:460px; overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 50% 43%,#192519 0%,#0d140e 52%,#070b08 100%); }
-    .scene { position:absolute; inset:0; z-index:0; }
-    model-viewer { display:block; width:100%; height:100%; outline:none; background:transparent; --poster-color:#0a110b; --progress-bar-color:var(--green); --progress-mask:#0a110b; }
-    .vignette { position:absolute; z-index:1; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(4,8,5,.82),transparent 19%,transparent 71%,rgba(4,8,5,.91)),linear-gradient(90deg,rgba(4,8,5,.25),transparent 25%,transparent 75%,rgba(4,8,5,.25)); }
-    .hud { position:absolute; z-index:5; left:22px; right:22px; display:flex; align-items:center; justify-content:space-between; gap:16px; pointer-events:none; }
-    .hud > * { pointer-events:auto; }
-    .top { top:18px; }
-    .brand { display:flex; align-items:center; gap:11px; min-width:245px; }
-    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgba(182,255,101,.8); background:rgba(8,14,9,.88); color:var(--green); font:700 20px var(--mono); box-shadow:0 0 24px rgba(182,255,101,.1),inset 0 0 15px rgba(182,255,101,.06); }
-    .brand-copy { display:grid; gap:5px; }
-    .brand-copy strong { font:700 10px var(--sans); letter-spacing:.13em; }
-    .brand-copy small { color:#9aa891; font:7px var(--mono); letter-spacing:.1em; }
-    .status { display:flex; align-items:center; gap:8px; margin-left:auto; padding:9px 12px; border:1px solid rgba(104,132,87,.48); background:var(--panel); color:var(--green); font:7px var(--mono); letter-spacing:.09em; backdrop-filter:blur(12px); }
-    .status i,.lock i { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 12px rgba(182,255,101,.65); }
-    .status.error { color:var(--red); border-color:rgba(255,119,112,.5); }
-    .status.error i { background:var(--red); box-shadow:none; }
-    .actions { display:flex; gap:8px; align-items:center; }
-    .action { min-height:38px; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 13px; border:1px solid rgba(112,137,95,.58); background:var(--panel); color:#d7e1d0; font:7px var(--mono); letter-spacing:.09em; cursor:pointer; backdrop-filter:blur(12px); transition:.16s ease; }
-    .action:hover,.action:focus-visible { border-color:var(--green); color:var(--green); background:rgba(182,255,101,.08); outline:none; }
-    .action.primary { border-color:rgba(182,255,101,.7); color:var(--green); }
-    .directory { position:absolute; z-index:9; top:69px; right:22px; width:min(520px,calc(100vw - 44px)); max-height:min(76svh,700px); overflow:auto; padding:16px; border:1px solid rgba(111,139,93,.7); background:rgba(7,12,8,.97); box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 0 40px rgba(182,255,101,.03); backdrop-filter:blur(18px); opacity:0; visibility:hidden; transform:translateY(-8px); pointer-events:none; transition:opacity .18s ease,transform .18s ease,visibility .18s ease; }
-    .directory.open { opacity:1; visibility:visible; transform:none; pointer-events:auto; }
-    .directory-head { display:flex; flex-direction:column; gap:5px; padding-bottom:12px; border-bottom:1px solid #293528; color:var(--green); font:8px var(--mono); letter-spacing:.1em; }
-    .directory-head small { color:#7f8e78; font-size:6px; }
-    .group { padding-top:13px; }
-    .group-title { margin:0 0 7px; color:#7c8b74; font:6px var(--mono); letter-spacing:.1em; }
-    .group-links { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
-    .group-links a { display:grid; grid-template-columns:22px minmax(0,1fr) 12px; align-items:center; gap:7px; min-height:35px; padding:6px 8px; border:1px solid #243024; background:rgba(18,27,17,.66); color:#dce5d5; transition:.15s ease; }
-    .group-links a:hover,.group-links a:focus-visible { border-color:rgba(182,255,101,.75); background:rgba(182,255,101,.08); color:var(--green); outline:none; }
-    .group-links a span { color:var(--green); font:7px var(--mono); }
-    .group-links a strong { overflow:hidden; font:600 8px/1.25 var(--sans); text-overflow:ellipsis; }
-    .group-links a i { color:#82927b; font:normal 10px var(--mono); }
-    .downloads { display:flex; gap:6px; padding-top:13px; margin-top:13px; border-top:1px solid #293528; }
-    .downloads a { flex:1; display:flex; justify-content:center; align-items:center; min-height:34px; padding:5px; border:1px solid #46563e; color:var(--green); font:6px var(--mono); letter-spacing:.06em; text-align:center; }
-    .downloads a:hover { background:rgba(182,255,101,.08); }
-    .bottom { bottom:18px; align-items:flex-end; }
-    .discovery { display:grid; gap:5px; width:min(350px,38vw); min-height:74px; padding:12px 14px; border:1px solid rgba(102,128,86,.56); background:var(--panel); box-shadow:0 14px 40px rgba(0,0,0,.3); backdrop-filter:blur(14px); }
-    .discovery span { color:var(--green); font:6px var(--mono); letter-spacing:.1em; }
-    .discovery strong { color:#eef3e8; font:700 13px/1.15 var(--sans); }
-    .discovery small { color:#879582; font:6px/1.5 var(--mono); }
-    .instructions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; max-width:650px; }
-    .instructions span { display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:0 10px; border:1px solid rgba(93,113,81,.45); background:rgba(7,12,8,.84); color:#879582; font:6px var(--mono); letter-spacing:.06em; backdrop-filter:blur(12px); }
-    .instructions b { color:#d0ddc7; font-weight:500; }
-    .instructions .lock { color:var(--green); }
-    .hotspot { display:flex; align-items:center; gap:7px; color:#e8f1df; white-space:nowrap; cursor:pointer; pointer-events:auto; outline:none; }
-    .pin { position:relative; display:grid; width:29px; height:29px; flex:0 0 29px; place-items:center; border:1px solid rgba(182,255,101,.94); border-radius:50%; background:rgba(8,16,8,.94); box-shadow:0 0 0 4px rgba(182,255,101,.1),0 0 22px rgba(182,255,101,.29); color:#c6ff8c; font:7px var(--mono); transition:transform .16s ease,background .16s ease,box-shadow .16s ease; }
-    .pin::after { position:absolute; inset:-5px; border:1px solid rgba(182,255,101,.45); border-radius:50%; content:""; animation:pulse 2.8s ease-out infinite; }
-    .hotspot-label { display:grid; gap:3px; max-width:180px; padding:7px 9px; border:1px solid rgba(113,139,96,.68); background:rgba(6,11,7,.96); box-shadow:0 8px 26px rgba(0,0,0,.36); opacity:0; visibility:hidden; transform:translateX(-5px); transition:.14s ease; }
-    .hotspot-label b { overflow:hidden; color:#c4f58d; font:600 7px/1.2 var(--mono); text-overflow:ellipsis; }
-    .hotspot-label small { overflow:hidden; color:#dce5d7; font:600 9px/1.2 var(--sans); text-overflow:ellipsis; }
-    .hotspot:hover .pin,.hotspot:focus-visible .pin { transform:scale(1.12); background:rgba(182,255,101,.2); box-shadow:0 0 0 5px rgba(182,255,101,.13),0 0 30px rgba(182,255,101,.48); }
-    .hotspot:hover .hotspot-label,.hotspot:focus-visible .hotspot-label { opacity:1; visibility:visible; transform:none; }
-    @keyframes pulse { 0%{opacity:.8;transform:scale(.8)} 100%{opacity:0;transform:scale(1.8)} }
-    .loader { position:absolute; z-index:4; top:50%; left:50%; display:flex; align-items:center; gap:10px; padding:11px 14px; border:1px solid #46553c; background:rgba(7,11,7,.92); color:#aab99e; font:7px var(--mono); letter-spacing:.1em; transform:translate(-50%,-50%); pointer-events:none; }
-    .loader.hide { display:none; }
-    .spinner { width:10px; height:10px; border:1px solid rgba(182,255,101,.24); border-top-color:var(--green); border-radius:50%; animation:spin .9s linear infinite; }
-    @keyframes spin { to{transform:rotate(360deg)} }
-    .error { position:absolute; z-index:8; top:50%; left:50%; width:min(430px,calc(100vw - 30px)); padding:17px; border:1px solid rgba(255,119,112,.6); background:rgba(10,13,10,.97); color:#ffaaa3; text-align:center; font:7px/1.6 var(--mono); transform:translate(-50%,-50%); }
-    .error.hide { display:none; }
-    @media(max-width:850px) { .status { display:none; } .discovery { width:min(320px,44vw); } .instructions { max-width:50vw; } .instructions .drag { display:none; } }
-    @media(max-width:620px) {
-      .hud { left:11px; right:11px; gap:8px; }
-      .top { top:11px; align-items:flex-start; }
-      .brand { min-width:0; gap:7px; }
-      .brand-mark { width:35px; height:35px; flex-basis:35px; font-size:17px; }
-      .brand-copy strong { font-size:7px; letter-spacing:.08em; }
-      .brand-copy small { font-size:5px; letter-spacing:.04em; }
-      .action { min-height:33px; padding:0 8px; gap:5px; font-size:6px; }
-      .directory { top:54px; right:11px; width:calc(100vw - 22px); max-height:72svh; padding:12px; }
-      .group-links { grid-template-columns:1fr; }
-      .bottom { bottom:10px; align-items:flex-end; }
-      .discovery { width:min(250px,65vw); min-height:64px; padding:9px 10px; }
-      .discovery strong { font-size:11px; }
-      .discovery small { font-size:5px; }
-      .instructions { max-width:29vw; }
-      .instructions .click { display:none; }
-      .instructions span { min-height:27px; padding:0 7px; font-size:5px; }
-      .hotspot .pin { width:24px; height:24px; flex-basis:24px; font-size:6px; }
-      .hotspot-label { display:none; }
-    }
-    @media(max-width:390px) { .brand-copy small { display:none; } .action.primary { display:none; } .discovery { width:min(225px,68vw); } }
-    @media(prefers-reduced-motion:reduce) { .pin::after,.spinner { animation:none; } .hotspot-label,.pin,.directory { transition:none; } }
-    #newsroom {width:100%;height:100%;position:relative;touch-action:none;background:#101810 url('./assets/newsroom-preview.png') center/cover no-repeat;outline:none;}
-    #newsroom canvas {display:block;width:100%;height:100%;touch-action:none;}
-    #newsroom:focus-visible {outline:1px solid var(--green);outline-offset:-2px;}
-    .vignette {background:linear-gradient(180deg,rgba(4,8,5,.65),transparent 16%,transparent 84%,rgba(4,8,5,.65));}
-    .brand-copy strong {font-size:12px;} .brand-copy small,.status,.action,.instructions span {font-size:10px;}
-    .discovery span,.discovery small {font-size:10px;} .discovery strong {font-size:15px;}
-    .group-links a strong {font-size:12px;} .group-links a span,.directory-head {font-size:11px;}
-    #editorial-panel {padding:24px;line-height:1.6;} #editorial-panel h2 {color:var(--green);font-size:clamp(20px,3vw,34px);}
-    @media(max-width:620px){.brand-copy strong {font-size:9px;} .brand-copy small,.action,.instructions span,.discovery small,.discovery span {font-size:8px;} .discovery strong {font-size:12px;}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111a16">
+<title>WEIRD — The Trenches Gazette</title>
+<meta name="description" content="Enter the newsroom. Explore the desks, archives and editorial offices of The Trenches Gazette.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;color:#f0eadc;font:14px/1.5 system-ui,sans-serif}button,a{font:inherit;color:inherit}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #c8ef8b;outline-offset:4px}
+#world{position:relative;width:100%;height:100%;height:100dvh;isolation:isolate;background:#151e18 url('./assets/newsroom-preview.png') center/cover no-repeat}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab}#stage canvas{display:block;width:100%;height:100%;outline:none}#stage.dragging{cursor:grabbing}#stage.interactive{cursor:pointer}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b110ebb,transparent 19%,transparent 77%,#0b110ebd);z-index:1}
+header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}
+.brand{display:flex;gap:12px;align-items:center;text-shadow:0 2px 12px #000}.mark{font:700 29px Georgia,serif;color:#d9e8af;border:1px solid #aebd8a;width:45px;height:45px;display:grid;place-items:center;background:#111b14}.brand strong{display:block;font:700 clamp(15px,2.1vw,25px)/1.1 Georgia,serif;letter-spacing:.03em}.brand small,.eyebrow{font:10px/1.5 monospace;letter-spacing:.13em;color:#d7dfbd}
+.btn{padding:10px 15px;border:1px solid #a1ae8066;background:#131e17e8;color:#e5e9d8;backdrop-filter:blur(12px);border-radius:3px;font-size:12px}.btn:hover{border-color:#d6edac;color:#d6edac}
+#hint{max-width:380px;color:#e3e5d6;text-shadow:0 2px 10px #000;font-size:12px}#hint strong{display:block;font:600 19px/1.3 Georgia,serif}
+.controls{display:flex;gap:6px;align-items:center}.controls button{min-width:42px}
+.panel{position:absolute;right:clamp(16px,3vw,48px);top:84px;z-index:4;width:min(460px,calc(100% - 32px));max-height:calc(100% - 170px);overflow:auto;background:#111c16f7;border:1px solid #81936a88;box-shadow:0 18px 70px #0009;padding:24px;backdrop-filter:blur(18px)}[hidden]{display:none!important}.panel h1{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel p{color:#c6cfc0}.panel a.route{display:block;padding:13px 0;border-bottom:1px solid #a1ae8030}.panel a.route:hover{color:#d6edac}.panel .close{float:right}.panel .note{border-top:1px solid #a1ae8030;padding-top:15px;font-size:12px;color:#aab8a3}
+#tooltip{position:absolute;z-index:3;pointer-events:none;padding:8px 12px;background:#111c16f0;border:1px solid #b8d38c99;color:#eaf4d6;font-size:12px;max-width:calc(100% - 32px);box-shadow:0 4px 20px #0006}
+#loader{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;background:#111c16f5;border:1px solid #8a9e77;color:#d6edac;text-align:center;max-width:85vw}
+@media(max-width:600px){.brand small{display:none}.brand strong{font-size:17px}.mark{width:37px;height:37px;font-size:23px}#hint{font-size:11px;max-width:55%}#hint strong{font-size:15px}.panel{top:72px;padding:18px}.controls .reset{display:none}}
+</style>
 </head>
 <body>
-  <main class="world" aria-label="Interactive headquarters of THE DYOR DEPARTMENT">
-    <div class="scene">
-      <div id="newsroom" tabindex="0" role="region" aria-label="Interactive newsroom. Drag left or right, or use arrow keys. Click a desk, monitor, shelf, bulletin board or phone. The directory provides keyboard access to every section."></div>
-    </div>
-
-    <div class="vignette" aria-hidden="true"></div>
-    <header class="hud top">
-      <a class="brand" href="./" aria-label="THE DYOR DEPARTMENT headquarters">
-        <span class="brand-mark">D.</span><span class="brand-copy"><strong>THE DYOR DEPARTMENT</strong><small>THE TRENCHES GAZETTE / OFFICIAL HQ</small></span>
-      </a>
-      <span class="status" id="status"><i></i><span>LOADING REAL BLENDER SCENE</span></span>
-      <div class="actions">
-        <button class="action" id="directory-toggle" type="button" aria-expanded="false" aria-controls="directory">7 SECTIONS <span aria-hidden="true">⌄</span></button>
-        
-      </div>
-    </header>
-
-    <aside class="directory" id="directory" aria-label="Editorial directory"><div class="directory-head">NEWSROOM DIRECTORY</div><div class="group-links"><a href="#breaking-trenches"><span>1</span><strong>BREAKING TRENCHES</strong><i>↗</i></a><a href="#kol-watch"><span>2</span><strong>KOL WATCH</strong><i>↗</i></a><a href="#rug-report"><span>3</span><strong>THE RUG REPORT</strong><i>↗</i></a><a href="#investigations"><span>4</span><strong>INVESTIGATIONS</strong><i>↗</i></a><a href="#archives"><span>5</span><strong>ARCHIVES</strong><i>↗</i></a><a href="#community"><span>6</span><strong>COMMUNITY</strong><i>↗</i></a><a href="#editorial"><span>7</span><strong>EDITORIAL</strong><i>↗</i></a></div></aside><aside id="editorial-panel" class="directory" aria-live="polite"><button class="action" id="close-editorial">BACK TO NEWSROOM ×</button><h2 id="editorial-title"></h2><p id="editorial-description"></p><p>Editorial coverage has not yet been published in this section.</p></aside>
-
-    <footer class="hud bottom">
-      <div class="discovery" id="discovery" aria-live="polite">
-        <span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>CLICK AN OBJECT TO ENTER A SECTION.</small>
-      </div>
-      <div class="instructions">
-        <span class="drag"><b>DRAG ↔</b> ROTATE GENTLY / ±14°</span>
-        <span class="click"><b>CLICK AN OBJECT</b> OPEN A DEPARTMENT</span>
-        <span class="lock"><i></i> FIXED CAMERA / NO AUTO-ROTATION</span>
-      </div>
-    </footer>
-
-    <div class="loader" id="loader"><i class="spinner"></i><span>LOADING THE ACTUAL BLENDER NEWSROOM…</span></div>
-    <div class="error hide" id="error" role="alert">THE 3D SCENE COULD NOT BE LOADED. OPEN THE DEPARTMENT DIRECTORY TO CONTINUE.</div>
-  </main>
-
-  <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-const host=document.getElementById('newsroom');
-const status=document.getElementById('status'), loader=document.getElementById('loader'), error=document.getElementById('error');
-const directory=document.getElementById('directory'), toggle=document.getElementById('directory-toggle'), panel=document.getElementById('editorial-panel'), discovery=document.getElementById('discovery');
-const sections=[
- ['breaking-trenches','BREAKING TRENCHES','The newsroom briefing','Director monitors'],
- ['kol-watch','KOL WATCH','Influencer accountability','Left newsroom desk'],
- ['rug-report','THE RUG REPORT','Failed promises and vanished narratives','Right archive'],
- ['investigations','INVESTIGATIONS','On-chain evidence and open questions','Investigation board'],
- ['archives','ARCHIVES','The editorial record','Left bookshelf and archive boxes'],
- ['community','COMMUNITY','Letters to the newsroom','Telephone and right newsroom desk'],
- ['editorial','EDITORIAL','From the editor-in-chief','Director desk and Chief Editor']
+<main id="world">
+<div id="stage" role="region" aria-label="Interactive three-dimensional newsroom"></div>
+<div class="shade"></div>
+<header><a class="brand" href="./"><span class="mark">W.</span><span><strong>THE TRENCHES GAZETTE</strong><small>WEIRD / INDEPENDENT TRENCHES NEWSROOM</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false">NEWSROOM ▾</button></header>
+<footer><div id="hint" aria-live="polite"><strong>The room is your navigation.</strong>Explore the objects · drag gently to look left or right.</div><div class="controls"><button class="btn" id="left" aria-label="Look left">←</button><button class="btn reset" id="reset" aria-label="Reset camera">CENTER</button><button class="btn" id="right" aria-label="Look right">→</button></div></footer>
+<aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h1>Departments</h1><nav id="routes"></nav></aside>
+<article id="section" class="panel" hidden aria-live="polite"><button class="btn close" id="close-section" aria-label="Return to newsroom">×</button><span class="eyebrow">THE TRENCHES GAZETTE</span><h1 id="section-title"></h1><p id="section-description"></p><p id="section-note" class="note"></p></article>
+<div id="tooltip" hidden></div><div id="loader" role="status">Opening the newsroom…</div>
+</main>
+<script type="module">
+const departments=[
+ {id:'breaking-trenches',title:'Breaking Trenches',object:'Director monitors / market desk',description:'The market moves, the timeline panics, and yesterday’s conviction becomes today’s deleted tweet. Our news desk separates what happened from what everyone claims happened.',patterns:[/^Monitor_DIRECTOR_EDITOR_IN_CHIEF/,/^Monitor_EMPLOYEE_LEFT_REAR/,/^EMPLOYEE_LEFT_REAR/]},
+ {id:'kol-watch',title:'KOL Watch',object:'Social desk',description:'Public calls, shifting narratives and the fine art of being early after the fact. Coverage focuses on public evidence, not personal attacks.',patterns:[/^(Monitor_)?EMPLOYEE_LEFT_FRONT/]},
+ {id:'rug-report',title:'The Rug Report',object:'Right archive shelves',description:'Unfulfilled promises, liquidity disappearances and abandoned narratives. Claims must be distinguished from confirmed findings.',patterns:[/^RIGHT_(Shelf|File)/,/^Archive_Box_Right/]},
+ {id:'investigations',title:'Investigations',object:'Fact-check desk / right bulletin',description:'The fact-checking desk follows verifiable evidence, identifies missing information and records open questions.',patterns:[/^(Monitor_)?EMPLOYEE_RIGHT_REAR/,/^Bulletin_Right/]},
+ {id:'archives',title:'Archives',object:'Left shelves and boxes',description:'The editorial record: previous stories, corrections and context that should not disappear with the next trending topic.',patterns:[/^LEFT_(Shelf|File)/,/^Archive_Box_Left/]},
+ {id:'community',title:'Community',object:'Director telephone',description:'A space dedicated to readers, tips and the collective experience of the trenches.',patterns:[/^Director_Telephone/]},
+ {id:'editorial',title:'Editorial',object:'Editor-in-chief / director desk',description:'The editor’s desk: opinions, satire and the newsroom’s perspective on crypto culture. Opinion is distinguished from reporting.',patterns:[/^DIRECTOR_EDITOR_IN_CHIEF/,/^Director_Desk/,/^Newspaper_Stack/,/^Director_Loose_Copy/,/^CHIEF_EDITOR/]}
 ];
-function setDirectory(open){directory.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'CLOSE SECTIONS ×':'7 SECTIONS ⌄';}
-toggle.onclick=()=>setDirectory(!directory.classList.contains('open'));
-function showSection(){const section=sections.find(s=>'#'+s[0]===location.hash);panel.classList.toggle('open',!!section);if(section){setDirectory(false);document.getElementById('editorial-title').textContent=section[1];document.getElementById('editorial-description').textContent=section[2];document.getElementById('close-editorial').focus();}}
-window.addEventListener('hashchange',showSection);
-document.getElementById('close-editorial').onclick=()=>{location.hash='';host.focus();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(panel.classList.contains('open')){location.hash='';host.focus();}else if(directory.classList.contains('open')){setDirectory(false);toggle.focus();}}});
-showSection();
-
-function fail(e){console.error(e);status.querySelector('span').textContent='SCENE LOAD FAILED';status.classList.add('error');loader.classList.add('hide');error.classList.remove('hide');}
+const $=id=>document.getElementById(id);
+const stage=$('stage'),tip=$('tooltip'),loader=$('loader');
+const directory=$('directory'),panel=$('section'),toggle=$('directory-toggle');
+for(const d of departments){const a=document.createElement('a');a.className='route';a.href='#'+d.id;a.textContent=d.title+' — '+d.object;$('routes').append(a)}
+function setDirectory(open){directory.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
+toggle.onclick=()=>setDirectory(directory.hidden);
+$('close-directory').onclick=()=>setDirectory(false);
+$('close-section').onclick=()=>{location.hash=''};
+function route(){const d=departments.find(x=>location.hash==='#'+x.id);panel.hidden=!d;if(d){setDirectory(false);$('section-title').textContent=d.title;$('section-description').textContent=d.description;$('section-note').textContent='No published reports yet. This is the editorial department’s opening page.'}tip.hidden=true}
+window.addEventListener('hashchange',route);route();
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){setDirectory(false);location.hash=''}});
 try {
+ const [THREE,{GLTFLoader},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/environments/RoomEnvironment.js')]);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.16;
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.shadowMap.autoUpdate=false;
- host.appendChild(renderer.domElement);
- renderer.domElement.style.visibility='hidden';
- const scene=new THREE.Scene();
- scene.background=new THREE.Color(0x101810);
- const pmrem=new THREE.PMREMGenerator(renderer), room=new RoomEnvironment();
- const env=pmrem.fromScene(room,0.06);scene.environment=env.texture;scene.environmentIntensity=.65;room.dispose();pmrem.dispose();
- const camera=new THREE.PerspectiveCamera(36,1,.1,100);
- const target=new THREE.Vector3(0,3.1,-.65);
- let angle=0, desired=0, pending=false, root=null, hovered=null, down=null;
- const limit=THREE.MathUtils.degToRad(14), distance=24, elevation=THREE.MathUtils.degToRad(13);
- const hemi=new THREE.HemisphereLight(0xffeed7,0x405044,1.25);scene.add(hemi);
- const key=new THREE.DirectionalLight(0xffdfb1,2.4);key.position.set(-7,12,9);key.castShadow=true;
- Object.assign(key.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:.5,far:36});
- key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.035;key.shadow.bias=-.00015;scene.add(key,key.target);
- const fill=new THREE.DirectionalLight(0xb7d8ff,1.2);fill.position.set(8,6,5);scene.add(fill);
- const rim=new THREE.DirectionalLight(0xbaf1bc,1.45);rim.position.set(0,9,-7);scene.add(rim);
- function frame(){pending=false;angle+=(desired-angle)*.18;if(Math.abs(desired-angle)<.00015)angle=desired;camera.position.set(target.x+Math.sin(angle)*distance*Math.cos(elevation),target.y+distance*Math.sin(elevation),target.z+Math.cos(angle)*distance*Math.cos(elevation));camera.lookAt(target);renderer.render(scene,camera);if(angle!==desired)requestRender();}
- function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);}}
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(6.3,10.4/camera.aspect)/distance));camera.updateProjectionMatrix();renderer.setSize(w,h,false);requestRender();}
- new ResizeObserver(resize).observe(host);resize();
- function sectionFor(name){
-  const n=name.toLowerCase();
-  if(n.includes('director_telephone'))return 5;
-  if(n.includes('monitor_director_editor_in_chief')||n.includes('director_monitor')||n.includes('bulletin_left'))return 0;
-  if(n.includes('employee_left'))return 1;
-  if(n.includes('right_shelf')||n.includes('archive_box_right')||n.includes('right_book'))return 2;
-  if(n.includes('bulletin_right'))return 3;
-  if(n.includes('left_shelf')||n.includes('archive_box_left')||n.includes('left_book'))return 4;
-  if(n.includes('employee_right'))return 5;
-  if(n.includes('director_editor_in_chief')||n.includes('chief_editor')||n.includes('newspaper_stack'))return 6;
-  return -1;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ renderer.domElement.style.visibility='hidden';stage.append(renderer.domElement);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x151f19);
+ const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();const env=pmrem.fromScene(room,.05);scene.environment=env.texture;scene.environmentIntensity=.75;room.dispose();pmrem.dispose();
+ const ambient=new THREE.HemisphereLight(0xe4eaff,0x423323,1.0);scene.add(ambient);
+ const key=new THREE.DirectionalLight(0xffdfb5,2.3);key.position.set(-6,11,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-12,right:12,top:11,bottom:-11,near:.5,far:36});key.shadow.normalBias=.035;key.shadow.bias=-.0002;scene.add(key);
+ const fill=new THREE.DirectionalLight(0xc5ddff,.85);fill.position.set(8,6,6);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0xbde6b2,.8);rim.position.set(1,8,-7);scene.add(rim);
+ const camera=new THREE.PerspectiveCamera(33,1,.1,100);
+ const target=new THREE.Vector3(0,2.8,-.4);let yaw=0,loaded=false;
+ const limit=14*Math.PI/180;
+ function render(){if(loaded)renderer.render(scene,camera)}
+ function position(){const radius=22.5;camera.position.set(target.x+Math.sin(yaw)*radius,target.y+5.0,target.z+Math.cos(yaw)*radius);camera.lookAt(target);render()}
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.fov=THREE.MathUtils.clamp(2*Math.atan(Math.tan(24*Math.PI/180)/camera.aspect)*180/Math.PI,32,72);camera.updateProjectionMatrix();renderer.setSize(w,h,false);position()}
+ function rotate(delta){yaw=THREE.MathUtils.clamp(yaw+delta,-limit,limit);position()}
+ $('left').onclick=()=>rotate(-limit/2);$('right').onclick=()=>rotate(limit/2);$('reset').onclick=()=>{yaw=0;position()};
+ new ResizeObserver(resize).observe(stage);resize();
+ const gltf=await new GLTFLoader().loadAsync('./assets/newsroom-with-chief.glb',e=>{if(e.total)loader.textContent='Opening the newsroom… '+Math.round(e.loaded/e.total*100)+'%'});
+ const root=gltf.scene;scene.add(root);
+ const meshes=[],groups=new Map(departments.map(d=>[d.id,[]]));
+ root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;meshes.push(o);
+  let d;for(let p=o;p&&p!==root&&!d;p=p.parent){d=departments.find(s=>s.patterns.some(rx=>rx.test(p.name)));if(p.userData.weird_asset_role==='chief_editor_character')d=departments[6]}
+  if(d){o.userData.department=d;groups.get(d.id).push(o)}
+ });
+ for(const d of departments)if(!groups.get(d.id).length)console.warn('Missing interactive mesh group:',d.id);
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let hover=null;const original=new Map();
+ function pick(e){const rect=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(meshes,false)[0];return hit?.object.userData.department||null}
+ function highlight(d){if(hover===d)return;for(const [mesh,mat] of original){for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])m.dispose();mesh.material=mat}original.clear();hover=d;
+  if(d)for(const mesh of groups.get(d.id)){original.set(mesh,mesh.material);const clone=m=>{const c=m.clone();if(c.emissive){c.emissive.lerp(new THREE.Color(0x9ec86a),.32);c.emissiveIntensity=Math.max(c.emissiveIntensity,.45)}return c};mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material)}
+  stage.classList.toggle('interactive',!!d);render();
  }
- const meshes=[], groups=sections.map(()=>[]);
- const ray=new THREE.Raycaster(), point=new THREE.Vector2();
- function pick(e){if(!root)return null;const b=renderer.domElement.getBoundingClientRect();point.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);ray.setFromCamera(point,camera);const hit=ray.intersectObjects(meshes,false)[0];return hit&&hit.object.userData.sectionIndex>=0?hit.object.userData.sectionIndex:null;}
- const originals=new Map();
- function hover(i){if(i===hovered)return;
-  if(hovered!==null)for(const m of groups[hovered]){const original=originals.get(m);if(original){const current=m.material;m.material=original;for(const mat of Array.isArray(current)?current:[current])mat.dispose();originals.delete(m);}}
-  hovered=i;host.style.cursor=i===null?'grab':'pointer';
-  if(i===null){discovery.innerHTML='<span>7 EDITORIAL SECTIONS</span><strong>THE ROOM IS THE MENU.</strong><small>CLICK AN OBJECT TO ENTER A SECTION.</small>';}
-  else {for(const mesh of groups[i]){originals.set(mesh,mesh.material);const tint=m=>{const c=m.clone();if(c.emissive){c.emissive.lerp(new THREE.Color(0xb6ff65),.23);c.emissiveIntensity=.30;}return c;};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material);}
-  discovery.innerHTML='<span>'+sections[i][3]+'</span><strong>'+sections[i][1]+'</strong><small>'+sections[i][2]+'</small>';}requestRender();
- }
- new GLTFLoader().load('./assets/newsroom-with-chief.glb',g=>{
-  root=g.scene;scene.add(root);
-  root.traverse(o=>{if(!o.isMesh)return;let n=o,idx=-1;while(n&&idx<0){idx=sectionFor(n.name);if(n.userData.weird_asset_role==='chief_editor_character')idx=6;n=n.parent;}o.userData.sectionIndex=idx;meshes.push(o);if(idx>=0)groups[idx].push(o);o.castShadow=true;o.receiveShadow=true;});
-  console.info('Newsroom section meshes:',groups.map(g=>g.length));renderer.shadowMap.needsUpdate=true;renderer.domElement.style.visibility='visible';status.querySelector('span').textContent='HEADQUARTERS ONLINE';loader.classList.add('hide');host.style.cursor='grab';requestRender();
- },undefined,fail);
- const canvas=renderer.domElement;
- canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;down={id:e.pointerId,x:e.clientX,y:e.clientY,start:desired,moved:false};canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>5)down.moved=true;if(down.moved){hover(null);host.style.cursor='grabbing';desired=THREE.MathUtils.clamp(down.start-dx*.002,-limit,limit);requestRender();}}else if(e.pointerType==='mouse')hover(pick(e));});
- canvas.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;const click=!down.moved;down=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);const i=pick(e);hover(e.pointerType==='mouse'?i:null);if(click&&i!==null)location.hash=sections[i][0];});
- canvas.addEventListener('pointercancel',()=>{down=null;hover(null);});
- canvas.addEventListener('pointerleave',()=>{if(!down)hover(null);});
- host.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();desired=THREE.MathUtils.clamp(desired+(e.key==='ArrowLeft'?-.05:.05),-limit,limit);requestRender();}});
-} catch(e){fail(e);}
+ function tooltip(e,d){tip.hidden=!d;if(d){tip.textContent=d.title;tip.style.left=Math.max(8,Math.min(e.clientX+14,stage.clientWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,Math.min(e.clientY+16,stage.clientHeight-tip.offsetHeight-8))+'px'}}
+ let pointer=null;
+ stage.addEventListener('pointerdown',e=>{if(e.button!==0||pointer)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,moved:false};stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(pointer&&pointer.id===e.pointerId){if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>5)pointer.moved=true;if(pointer.moved){stage.classList.add('dragging');highlight(null);tip.hidden=true;rotate(-(e.clientX-pointer.last)*.003)}pointer.last=e.clientX;return}const d=pick(e);highlight(d);tooltip(e,d)});
+ stage.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const moved=pointer.moved;pointer=null;stage.classList.remove('dragging');if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(!moved){const d=pick(e);if(d)location.hash=d.id}});
+ stage.addEventListener('pointercancel',()=>{pointer=null;stage.classList.remove('dragging');highlight(null);tip.hidden=true});
+ stage.addEventListener('pointerleave',()=>{if(!pointer){highlight(null);tip.hidden=true}});
+ loaded=true;renderer.shadowMap.needsUpdate=true;resize();renderer.domElement.style.visibility='visible';loader.hidden=true;
+} catch(error){console.error(error);loader.textContent='3D unavailable. Use the newsroom directory to explore.';setDirectory(true)}
 </script>
 </body>
 </html>
