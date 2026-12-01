@@ -31,7 +31,9 @@ Read docs/BRAND_VOICE.md for the full editorial guide.
 ## Technology
 
 - Next.js App Router, React and TypeScript.
-- Blender-generated public/assets/weird-trenches-gazette.glb.
+- Blender-generated, immersive newsroom GLB with embedded PBR material maps (albedo, roughness and normal).
+- Full-height side walls, exposed ceiling structure, practical pendants and a standing-height visitor camera.
+- Blender pipeline and material notes: docs/BLENDER_NEWSROOM.md.
 - model-viewer hotspots anchored to the Blender scene.
 - Static export for GitHub Pages at https://safherofficial.github.io/weird/.
 - No application database, visitor account system, wallet connection or market API.
