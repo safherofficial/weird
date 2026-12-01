@@ -1,86 +1,31 @@
 name: Build and publish the Blender newsroom preview
-
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "blender/**"
-      - "github-pages/**"
-      - "assets/chief-cat.glb"
-      - ".github/workflows/pages-preview.yml"
+    branches: [main]
+    paths: ["github-pages/**", "newsroom-runtime/**", ".github/workflows/pages-preview.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages-blender-build-v2
   cancel-in-progress: true
-
 jobs:
   build-and-deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          persist-credentials: false
-
-      - name: Install Blender and headless rendering dependencies
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          timeout 8m sudo apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
-          timeout 8m sudo apt-get install -y --no-install-recommends blender python3-numpy libegl1 libegl-mesa0 libgl1 libglx-mesa0 libxrender1 libxfixes3 libxi6
-          blender --version | head -n 3
-
-      - name: Build original newsroom and integrate the Chief Editor
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          EGL_PLATFORM: surfaceless
-          PYTHONPATH: /usr/lib/python3/dist-packages
-        run: blender --background --python-exit-code 1 --python blender/integrate_chief_editor.py
-
-      - name: Upload four-angle Chief Editor visual QA
-        uses: actions/upload-artifact@v4
-        with:
-          name: chief-editor-visual-qa
-          path: github-pages/assets/qa/chief-editor-*.png
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Assemble GitHub Pages site
-        run: |
-          test -s github-pages/assets/newsroom-with-chief.glb
-          test -s github-pages/assets/newsroom-preview.png
-          test -s github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
-          mkdir -p _site/assets
-          cp github-pages/index.html _site/index.html
-          for department in breaking-trenches kol-watch rug-report investigations archives community editorial; do
-            test -s "github-pages/$department/index.html"
-            mkdir -p "_site/$department"
-            cp "github-pages/$department/index.html" "_site/$department/index.html"
-            grep -q 'href="../"' "_site/$department/index.html"
-          done
-          grep -q 'location.assign(departmentURL(d))' _site/index.html
-          cp github-pages/assets/newsroom-with-chief.glb _site/assets/newsroom-with-chief.glb
-          cp github-pages/assets/newsroom-preview.png _site/assets/newsroom-preview.png
-          cp github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
-          touch _site/.nojekyll
-          du -h _site/assets/*
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          node-version: '22'
+      - run: npm --prefix newsroom-runtime install --no-audit --no-fund
+      - run: node newsroom-runtime/build.mjs _site && touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
-      - name: Publish to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
