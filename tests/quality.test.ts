@@ -2393,7 +2393,8 @@ test("U25.14 Case Atlas exposes collapsible source evidence for current and prev
 
 
 test("U47 preserves the 99% Club cross-chain identity in every shared department hand-off", () => {
-  const homePage = readFileSync("app/page.tsx", "utf8");
+  const homePage = readFileSync("app/components/newsroom-home.tsx", "utf8");
+  const clubPage = readFileSync("app/club/page.tsx", "utf8");
   const clubIdentity = departments.find((department) => department.section === "club");
   const routedClubDestinations = Object.values(departmentJourneys).flat()
     .filter((destination) => destination.href === "/club");
@@ -2416,7 +2417,10 @@ test("U47 preserves the 99% Club cross-chain identity in every shared department
     /SOLANA TRENCHES \/ 99% CLUB|fictional Solana trenches survivor registry/i,
     "Shared routing copy must not position Club membership as Solana-only.",
   );
-  assert.match(homePage, /Born in the Solana trenches\. Open to every chain and every cycle\./);
+  assert.ok(homePage.includes("href: department.href"));
+  assert.ok(homePage.includes("department.title"));
+  assert.ok(homePage.includes("department.pageTitle"));
+  assert.ok(clubPage.includes("CRYPTO MARKETS / ALL CHAINS / 99% SURVIVOR REGISTRY"));
 });
 
 test("U25 audit correction marks a viewing division clearly when it is outside today's three-office case route", () => {
@@ -2607,9 +2611,10 @@ test("U27.6 production experience keeps collection counts, filter semantics and 
   const museumPage = readFileSync("app/museum/page.tsx", "utf8");
   const archivesClient = readFileSync("app/archives/archives-client.tsx", "utf8");
   const museumClient = readFileSync("app/museum/museum-client.tsx", "utf8");
-  const homePage = readFileSync("app/page.tsx", "utf8");
+  const homePage = readFileSync("app/components/newsroom-home.tsx", "utf8");
   const header = readFileSync("app/components/department-header.tsx", "utf8");
   const css = readFileSync("app/globals.css", "utf8");
+  const homeStyles = readFileSync("app/components/newsroom-home.css", "utf8");
 
   assert.ok(archivePage.includes('description: archiveRecords.length + " fictional case records'));
   assert.doesNotMatch(archivePage, /Fifteen fictional case records|DDA-015/);
@@ -2627,11 +2632,16 @@ test("U27.6 production experience keeps collection counts, filter semantics and 
   assert.ok(archivesClient.includes('aria-live="polite"'));
   assert.ok(museumClient.includes('aria-live="polite"'));
 
-  assert.ok(homePage.includes('id="featured-desks"'), "homepage must expose its featured entry section");
-  assert.ok(homePage.includes('<h2 id="hq-featured-title">START <span>HERE.</span></h2>'), "featured section must retain its current heading");
-  assert.ok(homePage.includes("departmentGroups.slice(0, 1)"), "the first routing group must remain the featured entry group");
-  assert.ok(homePage.includes('id="departments"'), "the remaining division directory must remain reachable");
-  assert.ok(homePage.includes("departmentGroups.slice(1)"), "the directory must contain the groups after the featured entry group");
+  assert.ok(homePage.includes('id="newsroom-directory"'), "the homepage must expose its interactive division directory");
+  assert.ok(homePage.includes('aria-controls="newsroom-directory"'), "the directory must be operable from its visible toggle");
+  assert.ok(homePage.includes("departmentGroups.map((group) =>"), "all registry groups must remain reachable from the directory");
+  assert.ok(homePage.includes("group.items.map((department) =>"), "every registered division must have a directory destination");
+  assert.ok(homePage.includes("href: department.href"), "hotspots must use canonical division routes");
+  assert.ok(homePage.includes('"disable-pan": true'));
+  assert.ok(homePage.includes('"disable-zoom": true'));
+  assert.ok(homePage.includes('"min-camera-orbit": "10deg 73deg 26m"'));
+  assert.ok(homePage.includes('"max-camera-orbit": "38deg 73deg 26m"'));
+  assert.doesNotMatch(homePage, /auto-rotate|autoRotate|allow-zoom/i);
   assert.equal(departments.length, 13);
   assert.equal(departmentGroups.length, 3);
 
@@ -2642,10 +2652,9 @@ test("U27.6 production experience keeps collection counts, filter semantics and 
   assert.ok(header.includes('aria-label="Main navigation"'));
   assert.ok(header.includes('aria-label="Department directory"'));
 
-  assert.ok(css.includes("@media (max-width: 1120px)"));
-  assert.ok(css.includes("max-height: calc(100dvh - 112px)"));
-  assert.ok(css.includes(".mobile-nav__scroll"));
-  assert.ok(css.includes("overflow-y: auto"));
+  assert.ok(homeStyles.includes("@media (max-width: 620px)"));
+  assert.ok(homeStyles.includes(".newsroom-hotspot:focus-visible"));
+  assert.ok(homeStyles.includes(".newsroom-directory.is-open"));
   assert.ok(css.includes(":where(a, button, input, textarea, select):focus-visible"));
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
 });
@@ -2694,15 +2703,20 @@ test("U26 navigation labels and links match the exact destination pages and dire
     assert.equal(navItem.href, department.href);
   }
 
-  const home = readFileSync("app/page.tsx", "utf8");
+  const home = readFileSync("app/components/newsroom-home.tsx", "utf8");
   const header = readFileSync("app/components/department-header.tsx", "utf8");
   const css = readFileSync("app/globals.css", "utf8");
+  const homeStyles = readFileSync("app/components/newsroom-home.css", "utf8");
   const publicRoutes = [...routePages.map(([, path]) => path), "app/passport/page.tsx"];
   for (const path of publicRoutes) {
     const page = readFileSync(path, "utf8");
     assert.ok(page.includes('id="content-start"'), path + " must provide the navigation skip-link target");
   }
-  assert.ok(home.includes('id={"department-group-" + group.number}'));
+  assert.ok(home.includes("departmentGroups.map((group) =>"));
+  assert.ok(home.includes("group.items.map((department) =>"));
+  assert.ok(home.includes("href: department.href"));
+  assert.ok(home.includes('id="newsroom-directory"'));
+  assert.ok(home.includes('href="/passport"'));
   assert.ok(header.includes('href={"/#" + group.anchorId}'));
   assert.equal(header.split("navigationGroups.map(").length - 1, 2, "Desktop and mobile menus must render the same current route map");
   assert.ok(header.includes('label: "THE DEPARTMENT PASSPORT"'));
@@ -2713,10 +2727,10 @@ test("U26 navigation labels and links match the exact destination pages and dire
   assert.ok(header.includes('ctaHref = "/audit"'));
   assert.ok(header.includes('href={departmentsHref}'));
   assert.ok(header.includes('href={manifestoHref}'));
-  assert.ok(home.includes('id="departments"'));
-  assert.ok(home.includes('id="manifesto"'));
-  assert.ok(css.includes(".main-nav__panel-heading a"));
-  assert.ok(css.includes(".mobile-nav__section-heading a"));
+  assert.ok(homeStyles.includes(".newsroom-directory"));
+  assert.ok(homeStyles.includes(".newsroom-hotspot__marker"));
+  assert.ok(homeStyles.includes("@media (max-width: 620px)"));
+  assert.ok(css.includes(":where(a, button, input, textarea, select):focus-visible"));
 });
 
 
@@ -2924,33 +2938,31 @@ test("U28.2 faction identity, weekly challenges and individual badge sharing rem
 });
 
 
-test("U28.3 homepage gives the 99% Club a prominent and truthful public identity", () => {
-  const home = readFileSync("app/page.tsx", "utf8");
-  const styles = readFileSync("app/globals.css", "utf8");
-  const tickerPosition = home.indexOf('<section className="hq-ticker"');
-  const clubPosition = home.indexOf('<section className="hq-club hq-club--compact shell"');
-  const directoryPosition = home.indexOf('<section className="hq-directory shell" id="departments"');
+test("U28.3 the interactive newsroom routes the 99% Club through its cross-chain division identity", () => {
+  const home = readFileSync("app/components/newsroom-home.tsx", "utf8");
+  const clubPage = readFileSync("app/club/page.tsx", "utf8");
+  const clubIdentity = departments.find((department) => department.section === "club");
 
-  assert.ok(tickerPosition >= 0 && clubPosition > tickerPosition && directoryPosition > clubPosition,
-    "The Club front door must sit after the hero ticker and before the ten secondary offices");
-  assert.ok(home.includes('href="/club">APPLY FOR MEMBERSHIP'));
-  assert.ok(home.includes('href="/club#club-factions-title">MEET THE SIX FACTIONS'));
-  assert.ok(home.includes("MEET THE SIX FACTIONS"));
-  assert.doesNotMatch(home, /Object\.values\(factions\)\.map/);
-  assert.ok(home.includes("NOT A MEASURED STATISTIC"));
-  assert.ok(home.includes("A CLUB TOKEN IS CONFIRMED, BUT ITS DETAILS ARE NOT ANNOUNCED"));
-  assert.ok(home.includes("NO VERIFIED ROSTER OR FINANCIAL BENEFIT"));
-  assert.doesNotMatch(home, /NO TOKEN/i);
-  assert.doesNotMatch(home, /hq-status|hq-dispatch|hq-closing/);
-  assert.ok(styles.includes(".hq-club--compact"));
-  assert.ok(styles.includes("@media (max-width: 640px)"));
+  assert.ok(clubIdentity);
+  assert.equal(clubIdentity.href, "/club");
+  assert.equal(clubIdentity.title, "CROSS-CHAIN TRENCHES");
+  assert.equal(clubIdentity.pageTitle, "THE 99% CLUB");
+  assert.ok(home.includes("department.href"));
+  assert.ok(home.includes("department.title"));
+  assert.ok(home.includes("department.pageTitle"));
+  assert.ok(home.includes('href="/passport"'));
+  assert.ok(clubPage.includes("CRYPTO MARKETS / ALL CHAINS / 99% SURVIVOR REGISTRY"));
+  assert.ok(clubPage.includes("For the 99% of crypto culture"));
+  assert.ok(clubPage.includes("IT'S NEVER OUR FAULT WHEN WE LOSE."));
+  assert.ok(clubPage.includes('<ClubTokenNotice placement="club" />'));
+  assert.doesNotMatch(home, /hq-club|MEET THE SIX FACTIONS/);
 });
 
 
 test("U28.4 provides one canonical confirmed-token notice without invented launch details", () => {
   const config = readFileSync("app/club/club-token-config.ts", "utf8");
   const notice = readFileSync("app/club/club-token-notice.tsx", "utf8");
-  const home = readFileSync("app/page.tsx", "utf8");
+  const home = readFileSync("app/components/newsroom-home.tsx", "utf8");
   const clubPage = readFileSync("app/club/page.tsx", "utf8");
   const clubClient = readFileSync("app/club/club-client.tsx", "utf8");
   const memberFile = readFileSync("app/club/member/[code]/page.tsx", "utf8");
@@ -2976,8 +2988,7 @@ test("U28.4 provides one canonical confirmed-token notice without invented launc
   assert.match(memberFile, /confirmed but unannounced 99% Club token/i);
   assert.match(memberImage, /TOKEN DETAILS NOT ANNOUNCED/);
   assert.doesNotMatch(clubClient + memberFile + memberImage, /NO TOKEN|no benefits, token|benefits, token or financial product/i);
-  assert.ok(home.includes("TOKEN CONFIRMED. DETAILS NOT ANNOUNCED."));
-  assert.ok(home.includes('<ClubTokenNotice placement="home" />'));
+  assert.doesNotMatch(home, /TOKEN CONFIRMED|ClubTokenNotice/);
   assert.ok(clubPage.includes('<ClubTokenNotice placement="club" />'));
   const layout = readFileSync("app/layout.tsx", "utf8");
   const header = readFileSync("app/components/department-header.tsx", "utf8");
@@ -3033,7 +3044,7 @@ test("U28.5 all six 99% Club factions have stable public, shareable and indexabl
 
 test("U28.6 Club social identity uses one consistent cross-chain campaign voice and share templates", () => {
   const clubPage = readFileSync("app/club/page.tsx", "utf8");
-  const campaignDesk = readFileSync("app/club/club-campaign-desk.tsx", "utf8");
+  const campaignDesk = readFileSync("app/club/club-campaign-engine-desk.tsx", "utf8");
   const clubClient = readFileSync("app/club/club-client.tsx", "utf8");
   const memberPage = readFileSync("app/club/member/[code]/page.tsx", "utf8");
   const memberImage = readFileSync("app/club/member/[code]/opengraph-image.tsx", "utf8");
@@ -3071,10 +3082,11 @@ test("U28.6 Club social identity uses one consistent cross-chain campaign voice 
   assert.ok(nominationCopy.includes("I nominate you"));
   assert.ok(nominationCopy.includes(CLUB_SOCIAL_HASHTAGS));
 
-  assert.ok(clubPage.includes("<ClubCampaignDesk />"));
-  assert.ok(campaignDesk.includes("DepartmentPublicShare"));
-  assert.ok(campaignDesk.includes('casePath="/club"'));
-  assert.ok(campaignDesk.includes("TAKE THE FIVE-QUESTION INTERVIEW"));
+  assert.ok(clubPage.includes("<ClubCampaignEngineDesk />"));
+  assert.ok(campaignDesk.includes("getClubCampaignSchedule(new Date())"));
+  assert.ok(campaignDesk.includes("COPY FULL CAMPAIGN KIT"));
+  assert.ok(campaignDesk.includes("OPEN MAIN POST ON X"));
+  assert.ok(campaignDesk.includes("twitter.com/intent/tweet"));
   assert.ok(clubClient.includes("buildClubMemberShareText(result)"));
   assert.ok(clubClient.includes("buildClubNominationText(result)"));
   assert.ok(memberPage.includes("buildClubMemberShareText(result)"));
@@ -3252,15 +3264,16 @@ test("R3 Case Atlas leaves deep evidence unmounted until its disclosure is opene
 
 
 test("U29 homepage presents the 99% Club as cross-chain while retaining Solana as the Department's starting point", () => {
-  const home = readFileSync("app/page.tsx", "utf8");
+  const home = readFileSync("app/components/newsroom-home.tsx", "utf8");
+  const clubPage = readFileSync("app/club/page.tsx", "utf8");
   const layout = readFileSync("app/layout.tsx", "utf8");
   const division = departments.find((item) => item.section === "club");
 
-  assert.ok(home.includes("THE 99% CLUB / MEMBERSHIP / ALL CHAINS"));
-  assert.ok(home.includes("Born in the Solana trenches. Open to every chain and every cycle."));
-  assert.ok(home.includes("Find your fictional crypto archetype"));
-  assert.ok(home.includes("MEMBERSHIP / ALL CHAINS"));
-  assert.doesNotMatch(home, /fictional Solana trenches archetype/i);
+  assert.ok(home.includes("department.href"));
+  assert.ok(home.includes("department.title"));
+  assert.ok(home.includes("department.pageTitle"));
+  assert.ok(clubPage.includes("CRYPTO MARKETS / ALL CHAINS / 99% SURVIVOR REGISTRY"));
+  assert.ok(clubPage.includes("THE 99%"));
 
   assert.ok(division, "The 99% Club must retain its operational division");
   assert.equal(division.title, "CROSS-CHAIN TRENCHES");
@@ -3431,6 +3444,7 @@ test("U32 campaign continuity assigns a faction-specific editorial role to the l
 
   const page = readFileSync("app/club/page.tsx", "utf8");
   const component = readFileSync("app/club/club-campaign-continuity.tsx", "utf8");
+  const campaignDesk = readFileSync("app/club/club-campaign-engine-desk.tsx", "utf8");
   const provider = readFileSync("app/club/club-campaign-context.tsx", "utf8");
   const weeklyRitual = readFileSync("app/club/club-weekly-ritual.tsx", "utf8");
   const coreChallenges = readFileSync("app/club/club-challenges.tsx", "utf8");
@@ -3448,11 +3462,10 @@ test("U32 campaign continuity assigns a faction-specific editorial role to the l
   assert.ok(provider.includes("getClubCampaignContinuity(readPassport(), new Date())"));
   assert.ok(component.includes("useClubCampaignContext()"));
   assert.ok(component.includes("COPY MY FACTION ORDER"));
-  assert.ok(component.includes('href="#club-meme-studio"'));
-  assert.ok(component.includes('href="#club-challenge-board"'));
-  assert.ok(component.includes('href="#club-challenges"'));
+  assert.ok(campaignDesk.includes('href="#club-meme-studio"'));
+  assert.ok(campaignDesk.includes('href="#club-challenge-board"'));
   assert.ok(coreChallenges.includes('<section id="club-challenges"'), "the personal challenge desk must provide its route anchor");
-  assert.ok(component.includes('href="#club-weekly-ritual"'));
+  assert.ok(coreChallenges.includes("<ClubWeeklyRitual />"));
   assert.equal((weeklyRitual.match(/id="club-weekly-ritual"/g) || []).length, 2, "both weekly ritual render states must provide the route anchor");
   assert.ok(component.includes("{continuity.weeklyRitual.title}"));
   assert.ok(component.includes("{continuity.weeklyRitual.prompt}"));
@@ -3493,8 +3506,8 @@ test("U33 Contribution Studio builds editable faction-aware public drafts withou
   const readme = readFileSync("README.md", "utf8");
 
   assert.ok(page.includes("<ClubContributionStudio />"));
-  assert.ok(page.indexOf("<ClubCultureDesk />") < page.indexOf("<ClubContributionStudio />"));
   assert.ok(page.indexOf("<ClubContributionStudio />") < page.indexOf("<ClubWarRoomLazy />"));
+  assert.ok(page.indexOf("<ClubWarRoomLazy />") < page.indexOf("<ClubCultureDesk />"));
   assert.ok(component.includes("key={continuity.weekKey"));
   assert.ok(component.includes("useClubCampaignContext()"));
   assert.ok(context.includes("PASSPORT_UPDATED_EVENT"));
