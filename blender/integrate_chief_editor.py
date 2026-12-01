@@ -259,6 +259,31 @@ def main() -> None:
     anchor.empty_display_size = 0.28
     anchor["description"] = "Placement origin for the chief editor cat, seated at the director's original desk."
 
+    # Refine export-compatible PBR surfaces without touching the chief model.
+    character_materials = {m for obj in imported_meshes for m in obj.data.materials if m}
+    for mat in bpy.data.materials:
+        if mat in character_materials or not mat.use_nodes:
+            continue
+        name = mat.name.lower()
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not bsdf:
+            continue
+        if any(k in name for k in ("wood", "walnut", "oak")):
+            roughness, metallic = 0.38, 0.0
+        elif any(k in name for k in ("steel", "metal", "chrome", "aluminum")):
+            roughness, metallic = 0.29, 0.75
+        elif any(k in name for k in ("fabric", "cloth", "carpet", "concrete", "plaster")):
+            roughness, metallic = 0.83, 0.0
+        elif any(k in name for k in ("plastic", "monitor", "rubber")):
+            roughness, metallic = 0.48, 0.0
+        else:
+            continue
+        for key, value in (("Roughness", roughness), ("Metallic", metallic)):
+            socket = bsdf.inputs.get(key)
+            if socket and not socket.is_linked:
+                socket.default_value = value
+        print(f"[WEIRD PBR] Refined {mat.name}")
+
     # Keep the original editorial set as an editable Blender scene.
     scene.render.filepath = str(PREVIEW_PNG)
     scene.render.resolution_x = 1920
