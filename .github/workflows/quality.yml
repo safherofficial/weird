@@ -1,9 +1,6 @@
 name: Manual quality checks
 
 on:
-  push:
-    branches:
-      - feat/weird-trenches-gazette
   workflow_dispatch:
 
 permissions:
