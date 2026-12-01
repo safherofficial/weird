@@ -38,7 +38,7 @@ export default async function StoryOpenGraphImage({ params }: OpenGraphProps) {
           fontFamily: "Arial, sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", paddingBottom: 20, borderBottom: "4px double #526149" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", paddingBottom: 20, borderBottom: "4px solid #526149" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ color: "#b6ff65", fontSize: 64, lineHeight: 0.9, fontWeight: 900, letterSpacing: -5 }}>WEIRD</span>
             <span style={{ color: "#aebaa3", fontSize: 13, letterSpacing: 4, marginTop: 7 }}>THE TRENCHES GAZETTE</span>
