@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-import math
-import runpy
 import sys
 from pathlib import Path
 
 import bpy
+# Ubuntu's Blender package uses the system dist-packages for optional exporter deps.
+SYSTEM_DIST_PACKAGES = Path('/usr/lib/python3/dist-packages')
+if SYSTEM_DIST_PACKAGES.is_dir() and str(SYSTEM_DIST_PACKAGES) not in sys.path:
+    sys.path.insert(0, str(SYSTEM_DIST_PACKAGES))
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,11 +43,17 @@ def main() -> None:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Build the actual modular Blender newsroom from its original source.
-    builder = runpy.run_path(str(BUILDER))
-    builder["RENDER_PREVIEW"] = False
-    builder["EXPORT_GLB"] = False
-    builder["build_environment"]()
+    # Execute the original builder in a dedicated namespace, then disable its
+    # standalone preview/export. The merged newsroom gets one final render/export.
+    builder_globals = {
+        "__file__": str(BUILDER),
+        "__name__": "_weird_original_newsroom_builder",
+    }
+    source = BUILDER.read_text(encoding="utf-8")
+    exec(compile(source, str(BUILDER), "exec"), builder_globals, builder_globals)
+    builder_globals["RENDER_PREVIEW"] = False
+    builder_globals["EXPORT_GLB"] = False
+    builder_globals["build_environment"]()
 
     scene = bpy.context.scene
     office_collection = bpy.data.collections.get("02A_INDIVIDUAL_WORKSTATIONS")
