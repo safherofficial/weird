@@ -46,68 +46,33 @@ export default function Home() {
         ctaLabel="READ THE DISPATCH"
       />
 
-      <section className="gazette-edition gazette-shell" id="content-start" tabIndex={-1}>
-        <div className="gazette-edition__meta">
-          <span>INDEPENDENT CRYPTO CULTURE / SOLANA TRENCHES / EST. IN THE CHAOS</span>
-          <span>NO PAID CALLS · NO BORROWED CONVICTION · NO FINANCIAL ADVICE</span>
-        </div>
-
-        <div className="gazette-masthead" aria-label="WEIRD — The Trenches Gazette">
-          <div className="gazette-masthead__identity">
-            <span className="gazette-masthead__word">WEIRD</span>
-            <span className="gazette-masthead__descriptor">THE<br />TRENCHES<br />GAZETTE</span>
+      <section className="gazette-office-home" id="content-start" tabIndex={-1} aria-labelledby="gazette-office-title">
+        <div className="gazette-office-home__heading">
+          <div>
+            <span className="gazette-office-home__eyebrow">WEIRD PRESS / HEAD OFFICE / EST. IN THE CHAOS</span>
+            <h1 id="gazette-office-title">THE MARKET IS A JOKE.<br /><em>WE JUST REPORT IT.</em></h1>
           </div>
-          <div className="gazette-masthead__edition">
-            <strong>THE MARKET IS A JOKE.</strong>
-            <span>WE JUST REPORT IT.</span>
-            <span>VOL. 01 / THE PEOPLE'S PRESS</span>
+          <div className="gazette-office-home__instructions">
+            <strong>13 LOCATIONS. 13 DESTINATIONS.</strong>
+            <span>Click the glowing markers placed around the newsroom to enter a department.</span>
           </div>
         </div>
 
-        <section className="gazette-hero" aria-labelledby="gazette-main-title">
-          <div className="gazette-hero__copy">
-            <span className="gazette-kicker">THE TRENCHES FINALLY HAVE A PRESS</span>
-            <h1 id="gazette-main-title">
-              <span>THE TRENCHES</span>
-              <span>HAVE A</span>
-              <em>VOICE.</em>
-            </h1>
-            <p className="gazette-hero__lead">
-              KOLs sold the dream. Launchpads sold the opportunity. Celebrities sold the hype.
-              <strong> The trenches paid the bill.</strong> WEIRD is the independent paper covering the circus
-              from the inside — with receipts, satire and absolutely questionable cats.
-            </p>
-            <div className="gazette-hero__actions">
-              <Link className="button button--primary" href="/daily-office">READ THE LATEST DISPATCH <span>↗</span></Link>
-              <Link className="button button--quiet" href="#newsroom">MEET THE NEWSROOM <span>↓</span></Link>
-            </div>
-            <p className="gazette-hero__note">INDEPENDENT BY ATTITUDE. SATIRICAL BY DESIGN. THE JOKE INCLUDES US.</p>
+        <div className="gazette-office-home__scene" aria-label="Interactive three-dimensional WEIRD newsroom. Each glowing marker opens a different website section.">
+          <div className="gazette-office-home__scene-hud" aria-hidden="true">
+            <span>01 / THE MAIN FLOOR</span>
+            <span>4 WORKSTATIONS · 13 DEPARTMENTS</span>
           </div>
-
-          <div className="gazette-hero__art gazette-hero__art--3d" aria-label="Three-dimensional WEIRD newsroom with four workstations and an empty central cat stage">
-            <div className="gazette-art__topline">
-              <span>WEIRD PRESS / THE NEWSROOM</span>
-              <span>FOUR DESKS / ZERO ORDER</span>
-            </div>
-            <GazetteNewsroom3D />
-            <span className="gazette-cat-label">THE TRENCHES / HEAD OFFICE</span>
-            <div className="gazette-art__footline">
-              <span>EDITORIAL INTEGRITY</span>
-              <strong>UNDER CONSTRUCTION</strong>
-            </div>
+          <GazetteNewsroom3D />
+          <div className="gazette-office-home__scene-footer" aria-hidden="true">
+            <span><i /> CLICK A MARKER TO ENTER A DEPARTMENT</span>
+            <span>DRAG TO LOOK AROUND</span>
           </div>
-        </section>
+        </div>
 
-        <div className="gazette-strip" role="note">
+        <div className="gazette-office-home__policy">
           <strong>EDITORIAL POLICY / 001</strong>
           <span>Facts are sourced. Satire is labelled. Fictional characters stay fictional. We don't sell alpha or pretend to predict the market.</span>
-        </div>
-
-        <div className="gazette-edition__stats" aria-label="Gazette overview">
-          <div><strong>{departments.length}</strong><span>DIVISIONS</span></div>
-          <div><strong>{departments.length}</strong><span>PUBLIC DESTINATIONS</span></div>
-          <div><strong>0</strong><span>PAID CALLS ACCEPTED</span></div>
-          <p>THE TRENCHES DESERVE A VOICE.</p>
         </div>
       </section>
 
