@@ -23,7 +23,7 @@ function makeCaseUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/club";
-  return absolutePublicUrl("/club?challenge=" + encodeURIComponent(encodeClubCode(answers));
+  return absolutePublicUrl("/club?challenge=" + encodeURIComponent(encodeClubCode(answers)));
 }
 
 function escapeXml(value: string) {
