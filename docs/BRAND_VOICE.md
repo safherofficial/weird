@@ -77,7 +77,8 @@ WEIRD speaks like a serious newsroom documenting unserious behaviour:
 
 ## Visual and product direction
 
-- The Blender newsroom is the site's main navigation environment.
+- The Blender newsroom is a full-bleed, viewport-sized homepage experience and the site's main navigation environment.
+- The homepage contains no conventional header, content grid, card directory or footer below the scene; only quiet overlays for brand, theme, the seven-desk index and interaction hints.
 - Seven spatial hotspots map one-to-one to the seven editorial desks.
 - Keep the newsroom visually dominant; do not rebuild the old thirteen-division directory or old interactive department tools.
 - Each desk page should feel like a distinct editorial department within the same newspaper.

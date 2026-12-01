@@ -27,10 +27,10 @@ for (const route of ["/", ...deskRoutes, "/privacy/", "/terms/"]) {
   });
 }
 
-test("expanded mobile editorial directory has no axe violations", async ({ page }) => {
+test("expanded mobile editorial index has no axe violations", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await page.getByRole("button", { name: "Open editorial index" }).click();
   const scan = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(scan.violations, formatViolations(scan.violations)).toEqual([]);
 });

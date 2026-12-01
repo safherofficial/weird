@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 
 const storageKey = "dyor-department-theme-v1";
 
-test("the three themes switch accessibly, persist, and preserve header geometry", async ({ page }) => {
+test("the three themes switch accessibly, persist, and preserve the immersive control bar geometry", async ({ page }) => {
   await page.goto("/");
-  const header = page.locator(".site-header");
+  const header = page.locator(".gazette-immersive-topbar");
   const trigger = page.locator(".theme-switcher__trigger");
   await expect(header).toBeVisible();
   await expect(trigger).toBeVisible();

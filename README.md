@@ -1,6 +1,6 @@
 # WEIRD — The Trenches Gazette
 
-WEIRD is an independent satirical newspaper about crypto culture. Its homepage is an interactive 3D newsroom built in Blender: seven physical hotspots open seven editorial desks.
+WEIRD is an independent satirical newspaper about crypto culture. Its homepage is a full-bleed, viewport-sized 3D newsroom built in Blender: seven physical hotspots open seven editorial desks. The scene occupies the complete first screen with only discreet brand, theme and editorial-index controls.
 
 **The market is a joke. We just report it.**
 

@@ -45,7 +45,7 @@ export default function GazetteNewsroom3D() {
     exposure: "1.08",
     "tone-mapping": "aces",
     "environment-image": "neutral",
-    "touch-action": "pan-y",
+    "touch-action": "none",
     "disable-zoom": "",
     loading: "eager",
     reveal: "auto",

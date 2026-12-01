@@ -50,7 +50,7 @@ export default async function DeskPage({ params }: DeskPageProps) {
         </div>
         <aside className="desk-page__index">
           <span>WEIRD PRESS / DESK FILE</span><strong>{desk.number}</strong><b>{desk.name}</b>
-          <small>THE TRENCHES GAZETTE</small><Link href="/#office">BACK TO THE NEWSROOM ↗</Link>
+          <small>THE TRENCHES GAZETTE</small><Link href="/#newsroom-scene">BACK TO THE NEWSROOM ↗</Link>
         </aside>
       </section>
 

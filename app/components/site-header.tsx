@@ -47,7 +47,7 @@ export default function SiteHeader() {
         </nav>
         <div className="site-header__actions">
           <ThemeSwitcher />
-          <Link className="header-cta" href="/#office" onClick={closeMenu}>THE OFFICE <span aria-hidden="true">↗</span></Link>
+          <Link className="header-cta" href="/#newsroom-scene" onClick={closeMenu}>THE OFFICE <span aria-hidden="true">↗</span></Link>
           <button ref={buttonRef} className={"menu-toggle" + (menuOpen ? " is-open" : "")} type="button" aria-controls={menuId} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} onClick={() => setMenuOpen((open) => !open)}>
             <span className="menu-toggle__label">{menuOpen ? "CLOSE" : "MENU"}</span>
             <span className="menu-toggle__icon" aria-hidden="true"><i /><i /></span>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
             </Link>;
           })}
           <div className="mobile-nav__utility">
-            <Link href="/#about" onClick={closeMenu}>ABOUT WEIRD <span aria-hidden="true">↗</span></Link>
+            <Link href="/#newsroom-scene" onClick={closeMenu}>THE NEWSROOM <span aria-hidden="true">↗</span></Link>
             <Link href="/privacy" onClick={closeMenu}>PRIVACY <span aria-hidden="true">↗</span></Link>
             <Link href="/terms" onClick={closeMenu}>TERMS <span aria-hidden="true">↗</span></Link>
           </div>

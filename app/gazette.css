@@ -351,3 +351,503 @@
   .gazette-desk-card, .gazette-office-hotspot__number, .gazette-office-hotspot__label { transition: none; }
   .gazette-page *, .gazette-page *::before, .gazette-page *::after { scroll-behavior: auto !important; }
 }
+
+
+/* FULL-BLEED HOMEPAGE — the Blender newsroom is the entire first and only viewport. */
+html:has(.gazette-home-immersive),
+body:has(.gazette-home-immersive) {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:has(.gazette-home-immersive) {
+  margin: 0;
+  background: #080c09;
+}
+
+.gazette-home-immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #080c09;
+}
+
+.gazette-immersive-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(92,132,71,.13), transparent 58%),
+    linear-gradient(145deg, #182219 0%, #0c130d 66%, #080c09 100%);
+}
+
+.gazette-immersive-scene .gazette-newsroom-model {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gazette-home-immersive .gazette-newsroom-model__viewer {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  --poster-color: transparent;
+  --min-hotspot-opacity: .92;
+  --max-hotspot-opacity: 1;
+}
+
+.gazette-home-immersive .gazette-newsroom-model__viewer:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -6px;
+}
+
+.gazette-immersive-vignette {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4,8,5,.62) 0%, rgba(4,8,5,.17) 17%, transparent 36%, transparent 64%, rgba(4,8,5,.67) 100%),
+    linear-gradient(90deg, rgba(4,8,5,.22), transparent 28%, transparent 72%, rgba(4,8,5,.16));
+}
+
+.gazette-immersive-overlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.gazette-immersive-topbar,
+.gazette-immersive-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+}
+
+.gazette-immersive-brand,
+.gazette-immersive-edition,
+.gazette-immersive-actions,
+.gazette-immersive-signature,
+.gazette-immersive-instructions {
+  pointer-events: auto;
+}
+
+.gazette-immersive-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #f0f0e9;
+  text-decoration: none;
+  filter: drop-shadow(0 2px 12px rgba(0,0,0,.4));
+}
+
+.gazette-immersive-brand__mark {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  place-items: center;
+  border: 1px solid rgba(182,255,101,.84);
+  border-radius: 13px 13px 13px 4px;
+  background: rgba(8,15,9,.76);
+  box-shadow: 0 0 24px rgba(182,255,101,.14), inset 0 1px rgba(255,255,255,.12);
+  color: var(--green);
+  font: 800 18px/1 var(--sans);
+  backdrop-filter: blur(12px);
+}
+
+.gazette-immersive-brand__copy {
+  display: grid;
+  gap: 4px;
+  line-height: 1;
+}
+
+.gazette-immersive-brand__copy strong {
+  color: #f0f0e9;
+  font: 800 14px/1 var(--sans);
+  letter-spacing: .12em;
+}
+
+.gazette-immersive-brand__copy small {
+  color: #b6c0ac;
+  font: 7px/1 var(--mono);
+  letter-spacing: .13em;
+  white-space: nowrap;
+}
+
+.gazette-immersive-edition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid rgba(225,238,215,.15);
+  background: rgba(8,13,9,.4);
+  color: #c3cfba;
+  font: 7px/1 var(--mono);
+  letter-spacing: .13em;
+  backdrop-filter: blur(12px);
+}
+
+.gazette-immersive-edition i,
+.gazette-immersive-instructions > span i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 13px var(--green);
+}
+
+.gazette-immersive-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.gazette-home-immersive .theme-switcher {
+  z-index: 31;
+}
+
+.gazette-home-immersive .theme-switcher__trigger {
+  min-height: 40px;
+  padding-inline: 12px;
+  border-color: rgba(225,238,215,.22);
+  background: rgba(8,13,9,.64);
+  color: #e2eadb;
+  backdrop-filter: blur(12px);
+}
+
+.gazette-home-immersive .theme-switcher__current {
+  color: #f0f0e9;
+}
+
+.gazette-home-immersive .theme-switcher__menu {
+  border-color: rgba(182,255,101,.32);
+  background: rgba(9,15,10,.96);
+  backdrop-filter: blur(18px);
+}
+
+.gazette-immersive-index-trigger {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border: 1px solid rgba(182,255,101,.54);
+  background: rgba(8,13,9,.68);
+  color: #eaf3e3;
+  cursor: pointer;
+  font: 700 8px/1 var(--mono);
+  letter-spacing: .1em;
+  backdrop-filter: blur(12px);
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.gazette-immersive-index-trigger:hover,
+.gazette-immersive-index-trigger.is-open {
+  border-color: var(--green);
+  background: rgba(182,255,101,.13);
+}
+
+.gazette-immersive-index-trigger__count {
+  color: var(--green);
+  font-size: 9px;
+}
+
+.gazette-immersive-index-trigger__icon {
+  color: var(--green);
+  font-size: 15px;
+  line-height: .8;
+}
+
+.gazette-immersive-index {
+  position: absolute;
+  z-index: 32;
+  top: calc(max(20px, env(safe-area-inset-top)) + 54px);
+  right: max(24px, env(safe-area-inset-right));
+  width: min(390px, calc(100vw - 32px));
+  padding: 15px;
+  border: 1px solid rgba(182,255,101,.38);
+  background: rgba(7,12,8,.95);
+  box-shadow: 0 24px 70px rgba(0,0,0,.56), 0 0 28px rgba(182,255,101,.07);
+  backdrop-filter: blur(20px);
+  pointer-events: auto;
+}
+
+.gazette-immersive-index[hidden] {
+  display: none;
+}
+
+.gazette-immersive-index__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 3px 12px;
+  border-bottom: 1px solid rgba(182,255,101,.24);
+  color: var(--green);
+  font: 8px/1.4 var(--mono);
+  letter-spacing: .13em;
+}
+
+.gazette-immersive-index__heading small {
+  color: #84917c;
+  font-size: 7px;
+}
+
+.gazette-immersive-index__link {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 0 5px;
+  border-bottom: 1px solid rgba(220,235,211,.1);
+  color: #dce5d5;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease, padding .16s ease;
+}
+
+.gazette-immersive-index__link > span {
+  color: #728367;
+  font: 8px/1 var(--mono);
+}
+
+.gazette-immersive-index__link strong {
+  font: 700 9px/1.25 var(--mono);
+  letter-spacing: .045em;
+}
+
+.gazette-immersive-index__link b {
+  color: var(--green);
+  font: 13px/1 var(--mono);
+  text-align: right;
+}
+
+.gazette-immersive-index__link:hover {
+  padding-inline: 10px;
+  background: rgba(182,255,101,.07);
+  color: #f4f8ef;
+}
+
+.gazette-immersive-index__legal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding: 12px 3px 2px;
+}
+
+.gazette-immersive-index__legal a {
+  color: #91a087;
+  font: 7px/1.3 var(--mono);
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+
+.gazette-immersive-index__legal a:hover {
+  color: var(--green);
+}
+
+.gazette-immersive-bottom {
+  align-items: end;
+}
+
+.gazette-immersive-signature {
+  display: grid;
+  gap: 6px;
+  text-shadow: 0 2px 18px rgba(0,0,0,.75);
+}
+
+.gazette-immersive-signature__eyebrow {
+  color: #b7c5ad;
+  font: 7px/1.4 var(--mono);
+  letter-spacing: .16em;
+}
+
+.gazette-immersive-signature h1 {
+  margin: 0;
+  color: #f2f3e9;
+  font: 850 clamp(18px, 2.25vw, 29px)/.98 var(--sans);
+  letter-spacing: -.055em;
+}
+
+.gazette-immersive-signature p {
+  margin: 0;
+  color: var(--green);
+  font: 7px/1.5 var(--mono);
+  letter-spacing: .12em;
+}
+
+.gazette-immersive-instructions {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  color: #d3ddc9;
+  text-align: right;
+  text-shadow: 0 2px 12px rgba(0,0,0,.7);
+}
+
+.gazette-immersive-instructions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 7px/1.4 var(--mono);
+  letter-spacing: .12em;
+}
+
+.gazette-immersive-instructions strong {
+  color: #b4c1aa;
+  font: 7px/1.5 var(--mono);
+  letter-spacing: .1em;
+}
+
+.gazette-immersive-instructions strong b {
+  padding-inline: 4px;
+  color: var(--green);
+}
+
+.gazette-home-immersive .gazette-office-hotspot {
+  z-index: 5;
+}
+
+@media (max-width: 760px) {
+  .gazette-immersive-overlay {
+    padding:
+      max(13px, env(safe-area-inset-top))
+      max(13px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(13px, env(safe-area-inset-left));
+  }
+
+  .gazette-immersive-topbar,
+  .gazette-immersive-bottom {
+    gap: 10px;
+  }
+
+  .gazette-immersive-brand__mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 11px 11px 11px 4px;
+    font-size: 15px;
+  }
+
+  .gazette-immersive-brand__copy strong {
+    font-size: 12px;
+  }
+
+  .gazette-immersive-brand__copy small {
+    font-size: 6px;
+  }
+
+  .gazette-immersive-edition {
+    display: none;
+  }
+
+  .gazette-immersive-actions {
+    gap: 6px;
+  }
+
+  .gazette-home-immersive .theme-switcher__trigger {
+    min-height: 38px;
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+  }
+
+  .gazette-immersive-index-trigger {
+    min-height: 38px;
+    gap: 7px;
+    padding-inline: 9px;
+    font-size: 7px;
+  }
+
+  .gazette-immersive-index {
+    top: calc(max(13px, env(safe-area-inset-top)) + 48px);
+    right: max(13px, env(safe-area-inset-right));
+    width: min(360px, calc(100vw - 26px));
+  }
+
+  .gazette-immersive-signature h1 {
+    max-width: 250px;
+    font-size: clamp(17px, 4vw, 23px);
+  }
+
+  .gazette-immersive-signature p {
+    max-width: 230px;
+    font-size: 6px;
+    letter-spacing: .07em;
+  }
+
+  .gazette-immersive-instructions {
+    max-width: 46%;
+    gap: 6px;
+  }
+
+  .gazette-immersive-instructions > span,
+  .gazette-immersive-instructions strong {
+    font-size: 6px;
+    letter-spacing: .04em;
+  }
+
+  .gazette-immersive-index__link {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .gazette-immersive-instructions > span {
+    display: none;
+  }
+
+  .gazette-immersive-instructions strong {
+    max-width: 145px;
+    line-height: 1.65;
+  }
+
+  .gazette-immersive-signature__eyebrow {
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gazette-immersive-index-trigger,
+  .gazette-immersive-index__link {
+    transition: none;
+  }
+}

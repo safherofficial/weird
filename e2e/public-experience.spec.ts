@@ -31,7 +31,7 @@ test("all seven new editorial desks resolve to complete, distinct pages", async 
     await expect(page.locator(".desk-page__format")).toHaveCount(3);
     await expect(page.locator(".desk-page__specimen-paper")).toBeVisible();
     await expect(page.locator(".desk-page__standard")).toHaveCount(3);
-    await expect(page.getByRole("link", { name: /BACK TO THE NEWSROOM/i })).toHaveAttribute("href", "/#office");
+    await expect(page.getByRole("link", { name: /BACK TO THE NEWSROOM/i })).toHaveAttribute("href", "/#newsroom-scene");
   }
 });
 
