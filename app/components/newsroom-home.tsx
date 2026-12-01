@@ -4,6 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { createElement, useEffect, useRef, useState } from "react";
 import { departments, departmentGroups } from "../divisions";
+import ThemeSwitcher from "./theme-switcher";
 import "./newsroom-home.css";
 
 const MODEL_URL = "https://safherofficial.github.io/weird/assets/newsroom-with-chief.glb";
@@ -28,6 +29,7 @@ const HOTSPOTS: Record<string, { position: string; normal: string }> = {
 
 export default function NewsroomHome() {
   const viewerRef = useRef<HTMLElement | null>(null);
+  const directoryButtonRef = useRef<HTMLButtonElement | null>(null);
   const [status, setStatus] = useState("BUILDING THE NEWSROOM");
   const [failed, setFailed] = useState(false);
   const [activeOffice, setActiveOffice] = useState<string | null>(null);
@@ -53,6 +55,17 @@ export default function NewsroomHome() {
       viewer.removeEventListener("error", handleError);
     };
   }, []);
+
+  useEffect(() => {
+    if (!directoryOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setDirectoryOpen(false);
+      directoryButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [directoryOpen]);
 
   const hotspots = departments.map((department) => {
     const point = HOTSPOTS[department.number];
@@ -158,7 +171,9 @@ export default function NewsroomHome() {
         </div>
 
         <div className="newsroom-actions">
+          <ThemeSwitcher />
           <button
+            ref={directoryButtonRef}
             className="newsroom-action newsroom-action--directory"
             type="button"
             aria-expanded={directoryOpen}
