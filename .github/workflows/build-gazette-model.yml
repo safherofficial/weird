@@ -31,16 +31,17 @@ jobs:
         run: |
           set -euo pipefail
           blender --version
-          rm -f public/assets/weird-trenches-gazette.glb
+          rm -f public/assets/weird-trenches-gazette.glb public/assets/weird-chief-cat.glb
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-exit-code 1 --python tools/blender/build_weird_gazette_environment.py
           test -s public/assets/weird-trenches-gazette.glb
-          ls -lh public/assets/weird-trenches-gazette.glb
+          test -s public/assets/weird-chief-cat.glb
+          ls -lh public/assets/weird-trenches-gazette.glb public/assets/weird-chief-cat.glb
 
       - name: Commit exported model
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/weird-trenches-gazette.glb
+          git add public/assets/weird-trenches-gazette.glb public/assets/weird-chief-cat.glb
           if git diff --cached --quiet; then
             echo "GLB is unchanged."
           else

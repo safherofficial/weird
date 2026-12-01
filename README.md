@@ -31,7 +31,7 @@ Read docs/BRAND_VOICE.md for the full editorial guide.
 ## Technology
 
 - Next.js App Router, React and TypeScript.
-- Blender-generated, immersive newsroom GLB with embedded PBR material maps (albedo, roughness and normal).
+- Blender-generated, immersive newsroom GLB with embedded PBR material maps (albedo, roughness and normal).\n- Reusable `public/assets/weird-chief-cat.glb`, also integrated at the Editor-in-Chief desk.
 - Full-height side walls, exposed ceiling structure, practical pendants and a standing-height visitor camera.
 - Blender pipeline and material notes: docs/BLENDER_NEWSROOM.md.
 - model-viewer hotspots anchored to the Blender scene.

@@ -1,9 +1,9 @@
-"""Build the WEIRD Trenches Gazette newsroom and export its public GLB.
+"""Build the WEIRD Trenches Gazette newsroom and export its public GLBs.
 
 Run from repository root with Blender 3.6+ / 4.x:
   blender --background --python tools/blender/build_weird_gazette_environment.py
 
-The scene intentionally contains no characters. The central stage remains clear.
+The Editor-in-Chief cat is seated at the central workstation; the seven editorial hotspots remain clear.
 """
 from pathlib import Path
 import math
@@ -17,6 +17,7 @@ from mathutils import Vector
 random.seed(27)
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "public" / "assets" / "weird-trenches-gazette.glb"
+CHIEF_CAT_OUTPUT = ROOT / "public" / "assets" / "weird-chief-cat.glb"
 
 def clear_scene():
     bpy.ops.object.select_all(action="SELECT")
@@ -624,6 +625,11 @@ def build():
         marker=bpy.data.objects.new(name,None)
         markers.objects.link(marker)
         marker.location=loc
+
+    # Integrate the supplied cat design at the Editor-in-Chief workstation.
+    from weird_chief_cat import create_editor_in_chief_cat
+    chief_cat_root, chief_cat_collection = create_editor_in_chief_cat(scene)
+
     # Scene and export settings.
     world=bpy.data.worlds.new("WEIRD_Newsroom_World") if not bpy.data.worlds else bpy.data.worlds[0]
     scene.world=world
@@ -665,8 +671,20 @@ def build():
     scene.render.image_settings.file_format="PNG"
     scene.view_settings.view_transform="AgX"
     scene.camera.data.lens=45
-    # Export all actual geometry and PBR materials, omitting cameras/lights/empties.
+    # Export a reusable standalone character with its root at the seated-pose origin.
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
+    saved_cat_location = chief_cat_root.location.copy()
+    chief_cat_root.location = (0.0, 0.0, 0.0)
+    bpy.ops.object.select_all(action="DESELECT")
+    for character_object in chief_cat_collection.objects:
+        character_object.select_set(True)
+    bpy.context.view_layer.objects.active = chief_cat_root
+    bpy.ops.export_scene.gltf(filepath=str(CHIEF_CAT_OUTPUT),export_format="GLB",
+        export_apply=True,export_materials="EXPORT",export_cameras=False,export_lights=False,
+        export_yup=True,use_selection=True)
+    chief_cat_root.location = saved_cat_location
+
+    # Export all actual geometry and PBR materials, omitting cameras/lights/empties.
     if not hasattr(bpy.ops.export_scene,"gltf"):
         try:
             bpy.ops.preferences.addon_enable(module="io_scene_gltf2")
@@ -677,7 +695,8 @@ def build():
         export_apply=True,export_materials="EXPORT",export_cameras=False,export_lights=False,
         export_yup=True)
     print("EXPORTED:",OUTPUT)
-    print("FOUR WORKSTATIONS / SIX MONITORS / CENTRAL STAGE EMPTY / NO CHARACTERS")
+    print("FOUR WORKSTATIONS / SIX MONITORS / EDITOR-IN-CHIEF CAT INCLUDED")
+    print("EXPORTED CHARACTER:",CHIEF_CAT_OUTPUT)
 
 if __name__=="__main__":
     build()

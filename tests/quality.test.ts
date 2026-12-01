@@ -19,7 +19,7 @@ test("the seven editorial pages are static and the homepage is an immersive Blen
   assert.match(overlay, /sections\.map/);
   assert.match(model, /weird-trenches-gazette\.glb/);
   assert.match(sitemap, /sections\.map/);
-  assert.ok(existsSync("public/assets/weird-trenches-gazette.glb"));
+  assert.ok(existsSync("public/assets/weird-trenches-gazette.glb"));\n  assert.ok(existsSync("public/assets/weird-chief-cat.glb"));
   assert.ok(existsSync("app/privacy/page.tsx"));
   assert.ok(existsSync("app/terms/page.tsx"));
 });

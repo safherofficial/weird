@@ -34,7 +34,7 @@ export default function GazetteNewsroom3D() {
   const viewer = createElement("model-viewer" as any, {
     className: "gazette-newsroom-model__viewer",
     src: withBasePath("/assets/weird-trenches-gazette.glb"),
-    alt: "The three-dimensional WEIRD newsroom. Seven glowing, clickable markers lead to the seven editorial desks.",
+    alt: "The three-dimensional WEIRD newsroom with the turquoise Editor-in-Chief cat seated at the central desk. Seven glowing, clickable markers lead to the seven editorial desks.",
     "camera-controls": "",
     "camera-orbit": "4deg 88deg 18m",
     "camera-target": "0m 2.7m -0.3m",
