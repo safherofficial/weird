@@ -165,7 +165,7 @@ export default function NewsroomHome() {
             aria-controls="newsroom-directory"
             onClick={() => setDirectoryOpen((open) => !open)}
           >
-            {directoryOpen ? "CLOSE OFFICES" : "13 OFFICES"} <span aria-hidden="true">⌄</span>
+            {directoryOpen ? "CLOSE OFFICES" : `${departments.length} OFFICES`} <span aria-hidden="true">⌄</span>
           </button>
           <Link className="newsroom-action newsroom-action--passport" href="/passport">
             PASSPORT <span aria-hidden="true">↗</span>
@@ -181,7 +181,7 @@ export default function NewsroomHome() {
       >
         <div className="newsroom-directory__heading">
           <span>DEPARTMENT DIRECTORY</span>
-          <small>13 ROUTES / ALL OFFICES OPEN</small>
+          <small>{departments.length} ROUTES / ALL OFFICES OPEN</small>
         </div>
         {departmentGroups.map((group) => (
           <section className="newsroom-directory__group" key={group.number}>
@@ -213,7 +213,7 @@ export default function NewsroomHome() {
             </>
           ) : (
             <>
-              <span>13 DIVISIONS / 13 DESTINATIONS</span>
+              <span>{departments.length} DIVISIONS / {departments.length} DESTINATIONS</span>
               <strong>THE ROOM IS THE MENU.</strong>
               <small>SELECT A MARKER TO ENTER AN OFFICE.</small>
             </>
@@ -222,7 +222,7 @@ export default function NewsroomHome() {
 
         <div className="newsroom-controls">
           <span className="newsroom-controls__instruction">
-            <b>DRAG ↔</b> ROTATE GENTLY / 14° MAX
+            <b>DRAG ↔</b> ROTATE GENTLY / ±14° MAX
           </span>
           <span className="newsroom-controls__instruction">
             <b>CLICK A SIGNAL</b> OPEN A DEPARTMENT
