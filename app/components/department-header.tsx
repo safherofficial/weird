@@ -45,8 +45,6 @@ export default function DepartmentHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const departmentsHref = isHomePage ? "#departments" : "/#departments";
-  const manifestoHref = isHomePage ? "#manifesto" : "/#manifesto";
   const activeDivision = activeSection ? divisionIdentityBySection[activeSection] : undefined;
   const toplineLabel = activeSection === "club"
     ? "THE CROSS-CHAIN SURVIVOR REGISTRY / ALL CHAINS & CYCLES"
@@ -136,7 +134,7 @@ export default function DepartmentHeader({
                 <div className="main-nav__panel">
                   <div className="main-nav__panel-heading">
                     <span>{group.descriptor}</span>
-                    <Link href={"/#" + group.anchorId} onClick={closeMenu}>OPEN SECTION ↗</Link>
+                    <Link href="/" onClick={closeMenu}>RETURN TO HQ ↗</Link>
                   </div>
                   {group.items.map((item) => renderDepartmentLink(item))}
                 </div>
@@ -152,8 +150,7 @@ export default function DepartmentHeader({
             {passportItem.label} <span aria-hidden="true">↗</span>
           </Link>
           <span className="main-nav__divider" aria-hidden="true" />
-          <Link className="main-nav__utility-link" href={departmentsHref} onClick={closeMenu}>DIRECTORY</Link>
-          <Link className="main-nav__utility-link" href={manifestoHref} onClick={closeMenu}>MANIFESTO</Link>
+          <Link className="main-nav__utility-link" href="/" onClick={closeMenu}>HQ SCENE ↗</Link>
         </nav>
 
         <div className="site-header__actions">
@@ -188,7 +185,7 @@ export default function DepartmentHeader({
             {navigationGroups.map((group) => (
               <div role="group" className="mobile-nav__section" aria-label={group.label} key={group.number}>
                 <div className="mobile-nav__section-heading">
-                  <Link href={"/#" + group.anchorId} onClick={closeMenu}>{group.number} / {group.label} ↗</Link>
+                  <span>{group.number} / {group.label}</span>
                   <span>{String(group.items.length).padStart(2, "0")} UNITS</span>
                 </div>
                 {group.items.map((item) => renderDepartmentLink(item, true))}
@@ -204,8 +201,7 @@ export default function DepartmentHeader({
             </div>
 
             <div className="mobile-nav__utility">
-              <Link href={departmentsHref} onClick={closeMenu}>DIRECTORY <span aria-hidden="true">↗</span></Link>
-              <Link href={manifestoHref} onClick={closeMenu}>MANIFESTO <span aria-hidden="true">↗</span></Link>
+              <Link href="/" onClick={closeMenu}>HQ SCENE <span aria-hidden="true">↗</span></Link>
             </div>
             <div className="mobile-nav__foot">TOKEN CONFIRMED. DETAILS NOT ANNOUNCED. NO LIVE MARKET DATA.</div>
           </div>
