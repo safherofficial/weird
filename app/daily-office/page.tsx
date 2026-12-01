@@ -8,8 +8,6 @@ import OnchainDailyTeaser from "./onchain-teaser";
 import DailyOfficeRelatedLinks from "./daily-office-related-links";
 import { buildDailyOfficeDispatch } from "./daily-engine";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   alternates: { canonical: "/daily-office" },
   title: "The Trenches Desk | WEIRD Daily Satire",
