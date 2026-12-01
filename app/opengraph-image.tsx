@@ -27,7 +27,7 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
             alignItems: "center",
             paddingBottom: 20,
-            borderBottom: "4px double #526149",
+            borderBottom: "4px solid #526149",
           }}
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
