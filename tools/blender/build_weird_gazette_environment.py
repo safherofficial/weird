@@ -451,7 +451,8 @@ def build():
         scene.collection.objects.link(obj)
         obj.location=loc
         obj.rotation_euler=(Vector(target_loc)-obj.location).to_track_quat("-Z","Y").to_euler()
-    scene.render.engine="BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "SceneEEVEE") else "BLENDER_EEVEE"
+    engine_ids = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in engine_ids else "CYCLES"
     scene.render.resolution_x=1440
     scene.render.resolution_y=900
     scene.render.resolution_percentage=100
