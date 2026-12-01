@@ -25,16 +25,12 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
-
-      - name: Install Blender Python exporter dependency
-        run: |
-          blender --background --python-expr "import sys, ensurepip, subprocess; print('Blender Python:', sys.version); ensurepip.bootstrap(upgrade=True); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', 'numpy'])"
+          sudo apt-get install -y blender python3-numpy
 
       - name: Export newsroom GLB in Blender
         run: |
           blender --version
-          blender --background --python tools/blender/build_weird_gazette_environment.py
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/blender/build_weird_gazette_environment.py
           test -s public/assets/weird-trenches-gazette.glb
           ls -lh public/assets/weird-trenches-gazette.glb
 
