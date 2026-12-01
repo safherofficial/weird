@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PassportResultReceipt from "../components/passport-result-receipt";
 import { questions } from "./audit-data";
+import { absolutePublicUrl } from "../lib/site-path";
 import { recordPassportActivity } from "../passport/passport-store";
 import {
   AUDIT_QUESTION_COUNT,
@@ -111,7 +112,7 @@ function makeCardSvg(result: AuditResult, reportUrl: string) {
 
 function makeShareUrl(answers: number[]) {
   if (typeof window === "undefined") return "/audit";
-  return window.location.origin + "/audit/case/" + encodeURIComponent(encodeCaseCode(answers));
+  return absolutePublicUrl("/audit?case=" + encodeURIComponent(encodeCaseCode(answers)));
 }
 
 function makeChallengeUrl(answers: number[]) {
