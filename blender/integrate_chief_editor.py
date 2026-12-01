@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -73,18 +74,28 @@ def main() -> None:
     if source_height <= 1e-5:
         fail(f"Invalid chief editor model height: {source_height}")
 
-    # The chair is the director's seat: put the cat on the seat, facing the room.
-    # This preserves the complete desk, monitors, props, room architecture and lighting.
-    target_height = 1.62
+    # Use the actual chair geometry as the placement anchor, so later furniture
+    # edits cannot silently offset the Chief Editor from the director's seat.
+    # The original character faces -Y; the director's workstation faces +Y.
+    chair = bpy.data.objects.get("DIRECTOR_EDITOR_IN_CHIEF_Seat")
+    if chair is None:
+        fail("The director's original chair seat is missing.")
+    chair_corners = [chair.matrix_world @ Vector(corner) for corner in chair.bound_box]
+    seat_top = max(point.z for point in chair_corners)
+    seat_center = chair.matrix_world.translation.copy()
+    target = Vector((seat_center.x, seat_center.y, seat_top))
+
+    # Scale relative to the chair rather than the whole room. The 1.48 m model
+    # height keeps the cat visually dominant but proportionate to the furniture.
+    target_height = 1.48
     scale = target_height / source_height
     pivot = Vector(((minimum.x + maximum.x) * 0.5,
                     (minimum.y + maximum.y) * 0.5,
                     minimum.z))
-    seat_top = 0.80
-    seat_center_y = 1.45 - (2.05 * 0.5) - 0.62
-    target = Vector((0.0, seat_center_y, seat_top))
+    face_desk = Matrix.Rotation(math.pi, 4, "Z")
     transform = (
         Matrix.Translation(target)
+        @ face_desk
         @ Matrix.Diagonal((scale, scale, scale, 1.0))
         @ Matrix.Translation(-pivot)
     )
@@ -169,7 +180,7 @@ def main() -> None:
     print("[WEIRD BUILD] COMPLETE")
     print(f"[WEIRD BUILD] Imported chief editor objects: {len(imported)}")
     print(f"[WEIRD BUILD] Character height: {target_height:.2f} m (scale {scale:.5f})")
-    print(f"[WEIRD BUILD] Chair seat target: (0.00, {seat_center_y:.3f}, {seat_top:.2f})")
+    print(f"[WEIRD BUILD] Chair seat target: ({target.x:.3f}, {target.y:.3f}, {target.z:.2f})")
     print(f"[WEIRD BUILD] Final GLB: {FINAL_GLB} ({FINAL_GLB.stat().st_size} bytes)")
     print(f"[WEIRD BUILD] Final BLEND: {FINAL_BLEND} ({FINAL_BLEND.stat().st_size} bytes)")
     print(f"[WEIRD BUILD] Preview: {PREVIEW_PNG} ({PREVIEW_PNG.stat().st_size} bytes)")
