@@ -22,7 +22,7 @@ function makeCaseUrl(answers: number[]) {
 
 function makeChallengeUrl(answers: number[]) {
   if (typeof window === "undefined") return "/utility-inspector";
-  return absolutePublicUrl("/utility-inspector?challenge=" + encodeURIComponent(encodeUtilityCode(answers));
+  return absolutePublicUrl("/utility-inspector?challenge=" + encodeURIComponent(encodeUtilityCode(answers)));
 }
 
 function escapeXml(value: string) {
