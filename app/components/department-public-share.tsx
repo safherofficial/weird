@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withBasePath } from "../lib/site-path";
 
 type DepartmentPublicShareProps = {
   title: string;
@@ -48,7 +49,7 @@ export default function DepartmentPublicShare({
   const label = resourceLabel.trim() || "CASE";
 
   function getPublicUrl() {
-    return new URL(casePath, window.location.origin).toString();
+    return new URL(withBasePath(casePath), window.location.origin).toString();
   }
 
   async function copyShareText() {
