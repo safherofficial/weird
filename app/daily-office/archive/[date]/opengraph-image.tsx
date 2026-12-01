@@ -8,6 +8,16 @@ export const alt = "A date-specific fictional Trenches Desk daily dispatch from 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+export function generateStaticParams() {
+  const today = new Date();
+  return Array.from({ length: 366 }, (_, offset) => {
+    const date = new Date(today);
+    date.setUTCDate(date.getUTCDate() - offset);
+    return { date: date.toISOString().slice(0, 10) };
+  });
+}
+
+
 function wrapText(value: string, maxLength: number): string[] {
   const words = value.split(/\s+/);
   const lines: string[] = [];
