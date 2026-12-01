@@ -52,7 +52,7 @@ body:has(.newsroom-home) {
   outline: none;
   background: transparent;
   --poster-color: #0a110b;
-  --progress-bar-color: #b6ff65;
+  --progress-bar-color: var(--green);
   --progress-mask: #0a110b;
 }
 
@@ -101,11 +101,11 @@ body:has(.newsroom-home) {
   height: 43px;
   flex: 0 0 43px;
   place-items: center;
-  border: 1px solid rgb(182 255 101 / 76%);
+  border: 1px solid rgb(var(--green-rgb) / 76%);
   background: rgb(9 15 9 / 82%);
-  color: #b6ff65;
+  color: var(--green);
   font: 700 20px/1 var(--font-dm-mono), monospace;
-  box-shadow: 0 0 26px rgb(182 255 101 / 9%), inset 0 0 16px rgb(182 255 101 / 5%);
+  box-shadow: 0 0 26px rgb(var(--green-rgb) / 9%), inset 0 0 16px rgb(var(--green-rgb) / 5%);
 }
 
 .newsroom-brand__copy {
@@ -132,7 +132,7 @@ body:has(.newsroom-home) {
   padding: 9px 12px;
   border: 1px solid rgb(104 132 87 / 48%);
   background: rgb(8 14 9 / 78%);
-  color: #b6ff65;
+  color: var(--green);
   font: 7px/1 var(--font-dm-mono), monospace;
   letter-spacing: .09em;
   backdrop-filter: blur(12px);
@@ -143,8 +143,8 @@ body:has(.newsroom-home) {
   height: 6px;
   flex: 0 0 6px;
   border-radius: 50%;
-  background: #b6ff65;
-  box-shadow: 0 0 12px rgb(182 255 101 / 70%);
+  background: var(--green);
+  box-shadow: 0 0 12px rgb(var(--green-rgb) / 70%);
 }
 
 .newsroom-status.is-error {
@@ -183,15 +183,15 @@ body:has(.newsroom-home) {
 
 .newsroom-action:hover,
 .newsroom-action:focus-visible {
-  border-color: #b6ff65;
-  background: rgb(182 255 101 / 9%);
-  color: #b6ff65;
+  border-color: var(--green);
+  background: rgb(var(--green-rgb) / 9%);
+  color: var(--green);
   outline: none;
 }
 
 .newsroom-action--passport {
-  border-color: rgb(182 255 101 / 66%);
-  color: #b6ff65;
+  border-color: rgb(var(--green-rgb) / 66%);
+  color: var(--green);
 }
 
 .newsroom-directory {
@@ -205,7 +205,7 @@ body:has(.newsroom-home) {
   padding: 16px;
   border: 1px solid rgb(111 139 93 / 62%);
   background: rgb(7 12 8 / 96%);
-  box-shadow: 0 28px 80px rgb(0 0 0 / 52%), inset 0 0 38px rgb(182 255 101 / 3%);
+  box-shadow: 0 28px 80px rgb(0 0 0 / 52%), inset 0 0 38px rgb(var(--green-rgb) / 3%);
   backdrop-filter: blur(18px);
   opacity: 0;
   visibility: hidden;
@@ -227,7 +227,7 @@ body:has(.newsroom-home) {
   gap: 5px;
   padding-bottom: 12px;
   border-bottom: 1px solid #293528;
-  color: #b6ff65;
+  color: var(--green);
   font: 8px/1.3 var(--font-dm-mono), monospace;
   letter-spacing: .1em;
 }
@@ -271,14 +271,14 @@ body:has(.newsroom-home) {
 
 .newsroom-directory__group a:hover,
 .newsroom-directory__group a:focus-visible {
-  border-color: rgb(182 255 101 / 72%);
-  background: rgb(182 255 101 / 8%);
-  color: #b6ff65;
+  border-color: rgb(var(--green-rgb) / 72%);
+  background: rgb(var(--green-rgb) / 8%);
+  color: var(--green);
   outline: none;
 }
 
 .newsroom-directory__group a > span {
-  color: #b6ff65;
+  color: var(--green);
   font: 7px/1 var(--font-dm-mono), monospace;
 }
 
@@ -311,7 +311,7 @@ body:has(.newsroom-home) {
 }
 
 .newsroom-discovery > span {
-  color: #b6ff65;
+  color: var(--green);
   font: 6px/1.4 var(--font-dm-mono), monospace;
   letter-spacing: .1em;
 }
@@ -357,15 +357,15 @@ body:has(.newsroom-home) {
 }
 
 .newsroom-controls__lock {
-  color: #b6ff65;
+  color: var(--green);
 }
 
 .newsroom-controls__lock i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b6ff65;
-  box-shadow: 0 0 9px rgb(182 255 101 / 55%);
+  background: var(--green);
+  box-shadow: 0 0 9px rgb(var(--green-rgb) / 55%);
 }
 
 .newsroom-hotspot {
@@ -387,10 +387,10 @@ body:has(.newsroom-home) {
   height: 31px;
   flex: 0 0 31px;
   place-items: center;
-  border: 1px solid rgb(182 255 101 / 92%);
+  border: 1px solid rgb(var(--green-rgb) / 92%);
   border-radius: 50%;
   background: rgb(8 16 8 / 91%);
-  box-shadow: 0 0 0 4px rgb(182 255 101 / 10%), 0 0 22px rgb(182 255 101 / 26%);
+  box-shadow: 0 0 0 4px rgb(var(--green-rgb) / 10%), 0 0 22px rgb(var(--green-rgb) / 26%);
   color: #c6ff8c;
   font: 7px/1 var(--font-dm-mono), monospace;
   transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
@@ -399,7 +399,7 @@ body:has(.newsroom-home) {
 .newsroom-hotspot__marker::after {
   position: absolute;
   inset: -5px;
-  border: 1px solid rgb(182 255 101 / 42%);
+  border: 1px solid rgb(var(--green-rgb) / 42%);
   border-radius: 50%;
   content: "";
   animation: newsroom-beacon 2.8s ease-out infinite;
@@ -438,8 +438,8 @@ body:has(.newsroom-home) {
 .newsroom-hotspot:focus-visible .newsroom-hotspot__marker,
 .newsroom-hotspot.is-active .newsroom-hotspot__marker {
   transform: scale(1.13);
-  background: rgb(182 255 101 / 19%);
-  box-shadow: 0 0 0 5px rgb(182 255 101 / 13%), 0 0 30px rgb(182 255 101 / 46%);
+  background: rgb(var(--green-rgb) / 19%);
+  box-shadow: 0 0 0 5px rgb(var(--green-rgb) / 13%), 0 0 30px rgb(var(--green-rgb) / 46%);
 }
 
 .newsroom-hotspot:hover .newsroom-hotspot__label,
