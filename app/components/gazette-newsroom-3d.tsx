@@ -1,5 +1,6 @@
 import { createElement, Fragment } from "react";
 import Script from "next/script";
+import { withBasePath } from "../lib/site-path";
 
 const MODEL_VIEWER_SRC =
   "https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js";
@@ -7,7 +8,7 @@ const MODEL_VIEWER_SRC =
 export default function GazetteNewsroom3D() {
   const viewer = createElement("model-viewer" as any, {
     className: "gazette-newsroom-model__viewer",
-    src: "/assets/weird-trenches-gazette.glb",
+    src: withBasePath("/assets/weird-trenches-gazette.glb"),
     alt: "The WEIRD Trenches Gazette newsroom in 3D, with four workstations and an empty central cat stage.",
     "camera-controls": "",
     "camera-orbit": "0deg 70deg 25m",
