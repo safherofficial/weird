@@ -25,6 +25,8 @@ The site has seven editorial desks. Each desk has a distinct purpose and must no
 
 ## Editorial standards
 
+**Facts need sources. Claims need attribution. Satire needs a label.**
+
 ### Evidence labels
 
 Keep these categories distinct in article structure, copy and visual treatment:

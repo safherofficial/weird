@@ -13,5 +13,5 @@ test("the editorial site does not reintroduce wallets, token actions or visitor 
   assert.doesNotMatch(layout, /AchievementToastHost|passport-store/);
   assert.match(privacy, /not used to create an identity or behavioural profile/i);
   assert.match(privacy, /does not operate a separate visitor analytics database/i);
-  assert.match(terms, /not financial, investment, legal, tax, accounting or technical-security advice/i);
+  assert.match(terms, /Nothing on the site is financial, investment, legal, tax, accounting or technical-security advice/i);
 });

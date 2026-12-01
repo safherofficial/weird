@@ -58,7 +58,7 @@ test("alternate palettes override the shared design tokens, not page-specific ac
     assert.match(block[1], new RegExp("--panel:\\s*" + theme.panel.replace("#", "\\#")));
     assert.match(block[1], new RegExp("--green:\\s*" + theme.accent.replace("#", "\\#")));
   }
-  assert.match(themeCss, /Per-division accents remain independent by design/);
+  assert.match(themeCss, /Shared theme tokens for the seven WEIRD editorial desks/);
 });
 
 test("the switcher is keyboard-operable and persists only an allow-listed theme", () => {

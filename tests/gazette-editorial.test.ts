@@ -38,6 +38,6 @@ test("each desk has its own editorial territory and explicit evidence boundaries
   assert.ok(getDesk("the-rug-report")?.standards.some((rule) => /fraud|theft|rug pull/i.test(rule.description)));
   assert.ok(getDesk("launchpad-confessional")?.coverage.some((line) => /bonding curves/i.test(line)));
   assert.ok(getDesk("bagholder-diaries")?.standards.some((rule) => /permission/i.test(rule.description)));
-  assert.ok(getDesk("market-circus")?.standards.some((rule) => /trading signals/i.test(rule.description)));
+  assert.ok(getDesk("market-circus")?.standards.some((rule) => /NO SIGNALS/i.test(rule.title)));
   assert.ok(getDesk("the-degen-files")?.standards.some((rule) => /wallets are not people/i.test(rule.title)));
 });
