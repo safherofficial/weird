@@ -93,9 +93,11 @@ export class OnchainDataUnavailableError extends Error {
 async function fetchPublicJson<T>(url: string, fresh = false): Promise<T | null> {
   let response: Response;
   try {
-    const requestInit = (fresh
-      ? { headers: { accept: "application/json" }, cache: "no-store" }
-      : { headers: { accept: "application/json" }, next: { revalidate: 300 } }) as RequestInit;
+    const requestInit = (process.env.GITHUB_PAGES === "true"
+      ? { headers: { accept: "application/json" }, cache: "force-cache" }
+      : fresh
+        ? { headers: { accept: "application/json" }, cache: "no-store" }
+        : { headers: { accept: "application/json" }, next: { revalidate: 300 } }) as RequestInit;
     response = await fetch(url, requestInit);
   } catch (error) {
     throw new OnchainDataUnavailableError("The public Onchain archive could not be reached.", { cause: error });
