@@ -2717,7 +2717,7 @@ test("U26 navigation labels and links match the exact destination pages and dire
   assert.ok(home.includes("href: department.href"));
   assert.ok(home.includes('id="newsroom-directory"'));
   assert.ok(home.includes('href="/passport"'));
-  assert.ok(header.includes('href={"/#" + group.anchorId}'));
+  assert.ok(header.includes('href="/" onClick={closeMenu}>RETURN TO HQ ↗</Link>'));
   assert.equal(header.split("navigationGroups.map(").length - 1, 2, "Desktop and mobile menus must render the same current route map");
   assert.ok(header.includes('label: "THE DEPARTMENT PASSPORT"'));
   assert.ok(header.includes("{passportItem.label}"), "Desktop Passport navigation text must match the destination identity");
@@ -2725,8 +2725,8 @@ test("U26 navigation labels and links match the exact destination pages and dire
   assert.ok(header.includes('href: "/passport"'));
   assert.ok(header.includes('ctaLabel = "START DYOR AUDIT 2.0"'));
   assert.ok(header.includes('ctaHref = "/audit"'));
-  assert.ok(header.includes('href={departmentsHref}'));
-  assert.ok(header.includes('href={manifestoHref}'));
+  assert.ok(header.includes('href="/" onClick={closeMenu}>HQ SCENE ↗</Link>'));
+  assert.doesNotMatch(header, /\/#department-group-|\/#departments|\/#manifesto|departmentsHref|manifestoHref/);
   assert.ok(homeStyles.includes(".newsroom-directory"));
   assert.ok(homeStyles.includes(".newsroom-hotspot__marker"));
   assert.ok(homeStyles.includes("@media (max-width: 620px)"));
@@ -3233,15 +3233,14 @@ test("U28.9 weekly campaign engine coordinates real Club assets on a determinist
 
 
 
-test("site-wide header keeps home-directory shortcuts valid off-home and does not record legal pages as home visits", () => {
+test("site-wide header returns to the interactive newsroom and does not invent home-section anchors", () => {
   const header = readFileSync("app/components/department-header.tsx", "utf8");
   const privacy = readFileSync("app/privacy/page.tsx", "utf8");
   const terms = readFileSync("app/terms/page.tsx", "utf8");
-  assert.ok(header.includes('import { usePathname } from "next/navigation"'));
-  assert.ok(header.includes('const isHomePage = pathname === "/"'));
-  assert.ok(header.includes('isHomePage ? "#departments" : "/#departments"'));
-  assert.ok(header.includes('isHomePage ? "#manifesto" : "/#manifesto"'));
+  assert.ok(header.includes('href="/" onClick={closeMenu}>RETURN TO HQ ↗</Link>'));
+  assert.ok(header.includes('href="/" onClick={closeMenu}>HQ SCENE ↗</Link>'));
   assert.ok(header.includes("if (activeSection) recordDepartmentVisit(activeSection)"));
+  assert.doesNotMatch(header, /usePathname|#department-group-|#departments|#manifesto/);
   assert.ok(privacy.includes("<DepartmentHeader statusMessage="));
   assert.ok(terms.includes("<DepartmentHeader statusMessage="));
   assert.doesNotMatch(header, /activeSection = "home"/);
