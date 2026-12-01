@@ -6,8 +6,6 @@ import { buildDepartmentShareText } from "../../lib/department-share-copy";
 import DepartmentCaseAtlasClient from "../department-case-atlas-client";
 import { buildDepartmentCaseAtlas } from "../case-atlas";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Department Case Atlas",
   description: "An interactive index of 21 fictional case threads, their assigned offices, archive precedents, Museum exhibits and date-seeded recurrence intervals and matched-period comparisons across selectable 14-to-120-day windows.",
