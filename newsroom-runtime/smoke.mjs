@@ -2,12 +2,14 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
+page.setDefaultTimeout(20000);
 page.on('pageerror',err=>console.error('Browser error:',err.message));
 try {
   await page.goto('http://127.0.0.1:4173/');
   await page.waitForFunction(()=>document.querySelector('#loader').hidden,{},{timeout:90000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const canvas=await page.locator('canvas').boundingBox();
   assert.equal(canvas.width,1280);assert.equal(canvas.height,720);
   await page.mouse.click(670,345);

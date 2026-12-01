@@ -27,9 +27,8 @@ jobs:
       - name: Type-check the Three.js runtime
         run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
       - name: Test full-screen navigation in Chromium
-        run: |
-          newsroom-runtime/node_modules/.bin/playwright install chromium --with-deps
-          node newsroom-runtime/smoke.mjs
+        timeout-minutes: 4
+        run: node newsroom-runtime/smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
