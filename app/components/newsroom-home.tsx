@@ -21,7 +21,7 @@ const HOTSPOTS: Record<string, { position: string; normal: string }> = {
   "08": { position: "-6.55m 2.70m 1.85m", normal: "0m 0m 1m" },
   "09": { position: "7.12m 4.18m -3.48m", normal: "0m 0m 1m" },
   "10": { position: "-5.85m 5.55m -4.13m", normal: "0m 0m 1m" },
-  "11": { position: "-5.72m 2.62m 1.90m", normal: "0m 0m 1m" },
+  "11": { position: "-7.12m 1.95m -3.48m", normal: "0m 0m 1m" },
   "12": { position: "8.18m 1.55m -0.55m", normal: "0m 0m 1m" },
   "13": { position: "4.65m 3.96m -4.12m", normal: "0m 0m 1m" },
 };
