@@ -34,6 +34,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Type check and editorial regression tests
+        run: |
+          npm run typecheck
+          npm run test:quality
+
       - name: Build static Next.js site
         run: npm run build
         env:
@@ -45,8 +50,15 @@ jobs:
           test -s out/index.html
           test -s out/404.html
           test -s out/assets/weird-trenches-gazette.glb
-          test -s out/audit/index.html
-          test -s out/daily-office/index.html
+          test -s out/sections/breaking-trenches/index.html
+          test -s out/sections/kol-watch/index.html
+          test -s out/sections/the-rug-report/index.html
+          test -s out/sections/launchpad-confessional/index.html
+          test -s out/sections/bagholder-diaries/index.html
+          test -s out/sections/market-circus/index.html
+          test -s out/sections/the-degen-files/index.html
+          test -s out/privacy/index.html
+          test -s out/terms/index.html
           ls -lh out/assets/weird-trenches-gazette.glb
 
       - name: Configure GitHub Pages
