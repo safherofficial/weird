@@ -38,12 +38,24 @@ test("R2 archived daily dispatches expose a valid heading outline without changi
   assert.ok(styles.includes(".daily-office-section h2"));
 });
 
-test("R2 compact homepage Club teaser avoids repeating the full membership card", () => {
-  const home = readFileSync("app/page.tsx", "utf8");
+test("R2 homepage uses the Blender newsroom as an accessible, bounded interactive directory", () => {
+  const home = readFileSync("app/components/newsroom-home.tsx", "utf8");
   const clubCampaign = readFileSync("app/club/club-campaign-engine-desk.tsx", "utf8");
-  assert.ok(home.includes('className="hq-club hq-club--compact shell"'));
-  assert.ok(home.includes('href="/club">APPLY FOR MEMBERSHIP'));
-  assert.ok(!home.includes('hq-club__membership'));
+
+  assert.ok(home.includes('import { departments, departmentGroups } from "../divisions";'));
+  assert.ok(home.includes('slot: `hotspot-office-${department.number}`'));
+  assert.ok(home.includes("href: department.href"));
+  assert.ok(home.includes("departmentGroups.map((group) =>"));
+  assert.ok(home.includes("group.items.map((department) =>"));
+  assert.ok(home.includes('"camera-controls": true'));
+  assert.ok(home.includes('"disable-pan": true'));
+  assert.ok(home.includes('"disable-zoom": true'));
+  assert.ok(home.includes('"min-camera-orbit": "10deg 73deg 26m"'));
+  assert.ok(home.includes('"max-camera-orbit": "38deg 73deg 26m"'));
+  assert.doesNotMatch(home, /auto-rotate|autoRotate|allow-zoom/i);
+  assert.equal((home.match(/position: "-?[^\n]+", normal:/g) || []).length, 13,
+    "all thirteen offices must have an explicit scene hotspot");
+
   assert.ok(clubCampaign.includes('<div className="club-campaign-engine__next" role="group" aria-label="Next week campaign preview">'));
   assert.ok(!clubCampaign.includes('<aside className="club-campaign-engine__next">'));
   const accessibilityStyles = readFileSync("app/accessibility-refinements.css", "utf8");
