@@ -12,7 +12,14 @@ type InstitutionalMemoryRecordPageProps = {
   params: Promise<{ date: string }>;
 };
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  const today = new Date();
+  return Array.from({ length: 366 }, (_, offset) => {
+    const date = new Date(today);
+    date.setUTCDate(date.getUTCDate() - offset);
+    return { date: date.toISOString().slice(0, 10) };
+  });
+}
 
 export async function generateMetadata({ params }: InstitutionalMemoryRecordPageProps): Promise<Metadata> {
   const { date } = await params;
@@ -25,7 +32,7 @@ export async function generateMetadata({ params }: InstitutionalMemoryRecordPage
 
   const dispatch = buildDailyOfficeDispatch(date);
   const route = "/daily-office/archive/" + date;
-  const image = route + "/opengraph-image";
+  const image = "/opengraph-image";
   const imageAlt = "THE DYOR DEPARTMENT / " + dispatch.reference + " — " + dispatch.headline + " Fictional daily Trenches Desk dispatch dated " + date + " UTC.";
   const socialTitle = dispatch.headline + " | THE DYOR DEPARTMENT";
   return {
