@@ -68,7 +68,7 @@ test("the switcher is keyboard-operable and persists only an allow-listed theme"
   assert.equal(THEME_STORAGE_KEY, "dyor-department-theme-v1");
   assert.match(initializer, /allowedThemes = \["terminal", "amber", "signal"\]/);
   assert.match(initializer, /localStorage/);
-  assert.match(layout, /<Script src="\/theme-init\.js" strategy="beforeInteractive" \/>/);
+  assert.match(layout, /<Script src=\{withBasePath\("\/theme-init\.js"\)\} strategy="beforeInteractive" \/>/);
   assert.match(layout, /data-theme="terminal"/);
   assert.match(layout, /suppressHydrationWarning/);
 });

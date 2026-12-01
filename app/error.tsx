@@ -1,90 +1,28 @@
 "use client";
-
 import { useEffect } from "react";
 import Link from "next/link";
-import DepartmentHeader from "./components/department-header";
-import DepartmentFooter from "./components/department-footer";
-import SectionLabel from "./components/section-label";
-import styles from "./not-found.module.css";
+import SiteFooter from "./components/site-footer";
+import SiteHeader from "./components/site-header";
 
-type DepartmentErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
+type SiteErrorProps = { error: Error & { digest?: string }; reset: () => void };
 
-export default function DepartmentError({ error, reset }: DepartmentErrorProps) {
-  useEffect(() => {
-    console.error("THE DYOR DEPARTMENT / PAGE ERROR", error);
-  }, [error]);
-
+export default function SiteError({ error, reset }: SiteErrorProps) {
+  useEffect(() => { console.error("WEIRD PRESS / PAGE ERROR", error); }, [error]);
   return (
-    <>
-      <DepartmentHeader
-        statusMessage="SYSTEM INTERRUPTION / ERROR FILE OPEN"
-        ctaHref="/"
-        ctaLabel="RETURN TO HQ"
-      />
-
-      <main id="main-content" className={styles.page}>
-        <section
-          className={styles.file + " shell"}
-          id="content-start"
-          aria-labelledby="department-error-title"
-          tabIndex={-1}
-        >
-          <div className={styles.meta}>
-            <SectionLabel>OPERATIONS / INCIDENT REPORT</SectionLabel>
-            <span>DEPARTMENT FORM / ERR-500</span>
-          </div>
-
-          <div className={styles.layout}>
-            <div className={styles.signal} role="img" aria-label="Error 500: page interrupted">
-              <span aria-hidden="true">500</span>
-              <small>RECORD STATUS / INTERRUPTED</small>
-            </div>
-
-            <div className={styles.copy}>
-              <p className={styles.eyebrow}>THE DEPARTMENT HAS ENCOUNTERED AN INTERRUPTION.</p>
-              <h1 id="department-error-title">
-                THIS FILE COULD NOT BE OPENED.
-                <br />
-                <em>THE CASE IS UNDER REVIEW.</em>
-              </h1>
-              <p className={styles.description}>
-                Something interrupted this page. Retry the request or return to headquarters.
-                No case answers or local Passport records are displayed in this notice.
-              </p>
-
-              {error.digest && (
-                <p className={styles.disclaimer}>
-                  INCIDENT REFERENCE / {error.digest}
-                </p>
-              )}
-
-              <div className={styles.actions}>
-                <button className="button button--primary" type="button" onClick={reset}>
-                  RETRY THIS FILE <span aria-hidden="true">↻</span>
-                </button>
-                <Link className="button button--quiet" href="/">
-                  RETURN TO HEADQUARTERS <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.bottom}>
-            <span>FILE ERR-500 / STATUS OPEN</span>
-            <Link href="/#departments">BROWSE ALL DIVISIONS ↗</Link>
-          </div>
-        </section>
-      </main>
-
-      <DepartmentFooter
-        message={[
-          "THE INTERRUPTION HAS BEEN FILED.",
-          "YOUR WAY BACK TO HQ REMAINS AVAILABLE.",
-        ]}
-      />
-    </>
+    <main className="gazette-page" id="main-content">
+      <SiteHeader />
+      <section className="not-found-page shell" id="content-start">
+        <div className="not-found-page__code">500</div>
+        <p className="eyebrow">WEIRD PRESS / SYSTEM INTERRUPTION</p>
+        <h1>THE PRINTING PRESS<br /><em>HAS JAMMED.</em></h1>
+        <p>Something interrupted this page. The newsroom has recorded the incident, although the incident has not yet written a statement.</p>
+        {error.digest && <p className="not-found-page__digest">INCIDENT REFERENCE / {error.digest}</p>}
+        <div className="not-found-page__actions">
+          <button className="button button--primary" type="button" onClick={reset}>TRY AGAIN ↻</button>
+          <Link className="button button--quiet" href="/">RETURN TO THE NEWSROOM ↗</Link>
+        </div>
+      </section>
+      <SiteFooter />
+    </main>
   );
 }

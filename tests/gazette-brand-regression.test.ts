@@ -1,51 +1,29 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("WEIRD homepage is the Trenches Gazette and keeps the existing editorial routes", () => {
+test("WEIRD homepage makes the Blender newsroom the seven-desk navigation", () => {
   const home = read("app/page.tsx");
-  const header = read("app/components/department-header.tsx");
-  const footer = read("app/components/department-footer.tsx");
-  const layout = read("app/layout.tsx");
-  const cat = read("app/components/gazette-cat.tsx");
-  const styles = read("app/gazette.css");
-  const divisions = read("app/divisions.ts");
-
-  assert.match(home, /THE TRENCHES/);
-  assert.match(home, /HAVE A/);
-  assert.match(home, /WEIRD/);
-  assert.match(home, /departmentGroups\.map/);
-  assert.match(home, /<strong>{departments\.length}<\/strong><span>DIVISIONS<\/span>/);
-  assert.match(home, /<strong>{departments\.length}<\/strong><span>PUBLIC DESTINATIONS<\/span>/);
-
-  assert.match(header, /THE TRENCHES GAZETTE/);
-  assert.match(header, /THE READER PASS/);
-  assert.match(footer, /WEIRD PRESS/);
-  assert.match(layout, /WEIRD — THE TRENCHES GAZETTE/);
-  assert.match(layout, /gazette\.css/);
-  assert.doesNotMatch(layout, /token is confirmed/i);
-
-  for (const role of ["editor", "shill", "professor", "bagholder"]) {
-    assert.ok(cat.includes('"' + role + '"'), "The newsroom cast must include " + role);
+  const model = read("app/components/gazette-newsroom-3d.tsx");
+  const header = read("app/components/site-header.tsx");
+  const footer = read("app/components/site-footer.tsx");
+  const css = read("app/gazette.css");
+  assert.match(home, /GazetteNewsroom3D/);
+  assert.match(home, /A NEWSROOM FOR THE THINGS/);
+  assert.match(home, /SEVEN DESKS/);
+  assert.match(home, /sections\.map/);
+  assert.match(home, /id="office"/);
+  assert.match(model, /weird-trenches-gazette\.glb/);
+  assert.match(model, /slot: "hotspot-" \+ destination\.number/);
+  assert.equal((model.match(/slug: "/g) ?? []).length, 7);
+  assert.match(header, /sections\.map/);
+  assert.match(footer, /sections\.map/);
+  assert.match(css, /\.gazette-office-hotspot/);
+  assert.match(css, /\.gazette-desk-grid/);
+  assert.match(css, /prefers-reduced-motion/);
+  for (const slug of ["breaking-trenches", "kol-watch", "the-rug-report", "launchpad-confessional", "bagholder-diaries", "market-circus", "the-degen-files"]) {
+    assert.ok(model.includes('slug: "' + slug + '"'), "3D model must route to " + slug);
   }
-  assert.match(cat, /radialGradient/);
-  assert.match(styles, /gazette-staff-grid/);
-  assert.match(styles, /prefers-reduced-motion/);
-
-  for (const route of [
-    "/daily-office",
-    "/stories",
-    "/daily-office/onchain",
-    "/archives",
-    "/club",
-    "/passport",
-  ]) {
-    assert.ok(home.includes('href="' + route + '"'), "The front page must retain " + route);
-  }
-  assert.ok(existsSync("app/daily-office/page.tsx"));
-  assert.ok(existsSync("app/daily-office/onchain/page.tsx"));
-  assert.ok(existsSync("app/archives/page.tsx"));
-  assert.ok(divisions.includes("GOVERNANCE ACCOUNTABILITY OFFICE"));
 });

@@ -1,4 +1,4 @@
-/* Shared theme tokens. Per-division accents remain independent by design. */
+/* Shared theme tokens for the seven WEIRD editorial desks. */
 :root {
   --green-rgb: 182, 255, 101;
   --green-soft: rgba(var(--green-rgb), 0.12);
