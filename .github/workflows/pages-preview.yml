@@ -63,6 +63,13 @@ jobs:
           test -s github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
           mkdir -p _site/assets
           cp github-pages/index.html _site/index.html
+          for department in breaking-trenches kol-watch rug-report investigations archives community editorial; do
+            test -s "github-pages/$department/index.html"
+            mkdir -p "_site/$department"
+            cp "github-pages/$department/index.html" "_site/$department/index.html"
+            grep -q 'href="../"' "_site/$department/index.html"
+          done
+          grep -q 'location.assign(departmentURL(d))' _site/index.html
           cp github-pages/assets/newsroom-with-chief.glb _site/assets/newsroom-with-chief.glb
           cp github-pages/assets/newsroom-preview.png _site/assets/newsroom-preview.png
           cp github-pages/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend

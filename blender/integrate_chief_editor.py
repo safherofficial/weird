@@ -411,6 +411,7 @@ def main() -> None:
         export_cameras=False,
         export_lights=False,
         export_materials="EXPORT",
+        export_extras=True,
     )
     if not FINAL_GLB.is_file() or FINAL_GLB.stat().st_size < 1000000:
         fail("The integrated newsroom GLB export is missing or unexpectedly small.")

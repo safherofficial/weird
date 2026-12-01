@@ -28,9 +28,8 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 <div id="stage" role="region" aria-label="Interactive three-dimensional newsroom"></div>
 <div class="shade"></div>
 <header><a class="brand" href="./"><span class="mark">W.</span><span><strong>THE TRENCHES GAZETTE</strong><small>WEIRD / INDEPENDENT TRENCHES NEWSROOM</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false">NEWSROOM ▾</button></header>
-<footer><div id="hint" aria-live="polite"><strong>The room is your navigation.</strong>Explore the objects · drag gently to look left or right.</div><div class="controls"><button class="btn" id="left" aria-label="Look left">←</button><button class="btn reset" id="reset" aria-label="Reset camera">CENTER</button><button class="btn" id="right" aria-label="Look right">→</button></div></footer>
+<footer><div id="hint" aria-live="polite"><strong>The room is your navigation.</strong>Click an object to enter its department · drag gently to look left or right.</div><div class="controls"><button class="btn" id="left" aria-label="Look left">←</button><button class="btn reset" id="reset" aria-label="Reset camera">CENTER</button><button class="btn" id="right" aria-label="Look right">→</button></div></footer>
 <aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h1>Departments</h1><nav id="routes"></nav></aside>
-<article id="section" class="panel" hidden aria-live="polite"><button class="btn close" id="close-section" aria-label="Return to newsroom">×</button><span class="eyebrow">THE TRENCHES GAZETTE</span><h1 id="section-title"></h1><p id="section-description"></p><p id="section-note" class="note"></p></article>
 <div id="tooltip" hidden></div><div id="loader" role="status">Opening the newsroom…</div>
 </main>
 <script type="module">
@@ -45,15 +44,13 @@ const departments=[
 ];
 const $=id=>document.getElementById(id);
 const stage=$('stage'),tip=$('tooltip'),loader=$('loader');
-const directory=$('directory'),panel=$('section'),toggle=$('directory-toggle');
-for(const d of departments){const a=document.createElement('a');a.className='route';a.href='#'+d.id;a.textContent=d.title+' — '+d.object;$('routes').append(a)}
+const directory=$('directory'),toggle=$('directory-toggle');
+const departmentURL=d=>new URL('./'+d.id+'/',location.href).href;
+for(const d of departments){const a=document.createElement('a');a.className='route';a.href=departmentURL(d);a.textContent=d.title+' — '+d.object;$('routes').append(a)}
 function setDirectory(open){directory.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 toggle.onclick=()=>setDirectory(directory.hidden);
 $('close-directory').onclick=()=>setDirectory(false);
-$('close-section').onclick=()=>{location.hash=''};
-function route(){const d=departments.find(x=>location.hash==='#'+x.id);panel.hidden=!d;if(d){setDirectory(false);$('section-title').textContent=d.title;$('section-description').textContent=d.description;$('section-note').textContent='No published reports yet. This is the editorial department’s opening page.'}tip.hidden=true}
-window.addEventListener('hashchange',route);route();
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){setDirectory(false);location.hash=''}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')setDirectory(false)});
 try {
  const [THREE,{GLTFLoader},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/environments/RoomEnvironment.js')]);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -94,7 +91,7 @@ try {
  let pointer=null;
  stage.addEventListener('pointerdown',e=>{if(e.button!==0||pointer)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,moved:false};stage.setPointerCapture(e.pointerId)});
  stage.addEventListener('pointermove',e=>{if(pointer&&pointer.id===e.pointerId){if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>5)pointer.moved=true;if(pointer.moved){stage.classList.add('dragging');highlight(null);tip.hidden=true;rotate(-(e.clientX-pointer.last)*.003)}pointer.last=e.clientX;return}const d=pick(e);highlight(d);tooltip(e,d)});
- stage.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const moved=pointer.moved;pointer=null;stage.classList.remove('dragging');if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(!moved){const d=pick(e);if(d)location.hash=d.id}});
+ stage.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const moved=pointer.moved;pointer=null;stage.classList.remove('dragging');if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(!moved){const d=pick(e);if(d)location.assign(departmentURL(d))}});
  stage.addEventListener('pointercancel',()=>{pointer=null;stage.classList.remove('dragging');highlight(null);tip.hidden=true});
  stage.addEventListener('pointerleave',()=>{if(!pointer){highlight(null);tip.hidden=true}});
  loaded=true;renderer.shadowMap.needsUpdate=true;resize();renderer.domElement.style.visibility='visible';loader.hidden=true;
