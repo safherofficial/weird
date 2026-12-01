@@ -627,6 +627,7 @@ def build():
         marker.location=loc
 
     # Integrate the supplied cat design at the Editor-in-Chief workstation.
+    import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from weird_chief_cat import create_editor_in_chief_cat
     chief_cat_root, chief_cat_collection = create_editor_in_chief_cat(scene)
