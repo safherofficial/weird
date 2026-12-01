@@ -33,13 +33,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Blender
+      - name: Install Blender and headless rendering dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1 libglx-mesa0 libxrender1 libxfixes3 libxi6 python3-numpy
+          timeout 8m sudo apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          timeout 8m sudo apt-get install -y --no-install-recommends blender python3-numpy libegl1 libegl-mesa0 libgl1 libglx-mesa0 libxrender1 libxfixes3 libxi6
           blender --version | head -n 3
 
       - name: Build original newsroom and integrate the Chief Editor
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: surfaceless
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --python-exit-code 1 --python blender/integrate_chief_editor.py
 
       - name: Assemble GitHub Pages site
