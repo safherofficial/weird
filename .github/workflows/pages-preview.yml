@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -35,3 +35,18 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the public GitHub Pages release
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -eu
+          base="${SITE%/}"
+          for attempt in {1..12}; do
+            if curl -fsSL "$base/assets/newsroom-with-chief.glb?rev=$GITHUB_SHA" -o /tmp/live.glb && cmp -s /tmp/live.glb _site/assets/newsroom-with-chief.glb; then break; fi
+            sleep 5
+          done
+          cmp /tmp/live.glb _site/assets/newsroom-with-chief.glb
+          for route in '' breaking-trenches kol-watch rug-report investigations archives community editorial; do
+            curl -fsSL "$base/${route:+$route/}" -o /tmp/page.html
+            test -s /tmp/page.html
+          done
