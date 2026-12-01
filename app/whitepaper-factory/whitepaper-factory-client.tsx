@@ -19,8 +19,8 @@ import {
 
 function makeCaseUrl(answers: number[], projectName: string) {
   if (typeof window === "undefined") return "/whitepaper-factory";
-  return window.location.origin + "/whitepaper-factory/case/" +
-    encodeURIComponent(encodeWhitepaperCode(answers, projectName));
+  return absolutePublicUrl("/whitepaper-factory?case=" +
+    encodeURIComponent(encodeWhitepaperCode(answers, projectName)));
 }
 
 function makeChallengeUrl(answers: number[], projectName: string) {
@@ -59,7 +59,15 @@ export default function WhitepaperFactoryClient() {
 
   useEffect(() => {
     try {
-      const challengeCode = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedCase = decodeWhitepaperCode(params.get("case"));
+      if (sharedCase) {
+        setAnswers(sharedCase.answers);
+        setProjectName(sharedCase.projectSlug);
+        setResult(buildWhitepaperResult(sharedCase.answers, sharedCase.projectSlug));
+        return;
+      }
+      const challengeCode = params.get("challenge");
       const nomination = decodeWhitepaperCode(challengeCode);
       if (nomination) {
         const nominated = buildWhitepaperResult(nomination.answers, nomination.projectSlug);
