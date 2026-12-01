@@ -16,7 +16,7 @@ import {
 
 function makeCaseUrl(answers: number[]) {
   if (typeof window === "undefined") return "/utility-inspector";
-  return window.location.origin + "/utility-inspector/case/" + encodeURIComponent(encodeUtilityCode(answers));
+  return absolutePublicUrl("/utility-inspector?case=" + encodeURIComponent(encodeUtilityCode(answers)));
 }
 
 function makeChallengeUrl(answers: number[]) {
@@ -94,7 +94,14 @@ export default function UtilityInspectorClient() {
 
   useEffect(() => {
     try {
-      const code = new URLSearchParams(window.location.search).get("challenge");
+      const params = new URLSearchParams(window.location.search);
+      const sharedAnswers = decodeUtilityCode(params.get("case"));
+      if (sharedAnswers) {
+        setAnswers(sharedAnswers);
+        setResult(buildUtilityResult(sharedAnswers));
+        return;
+      }
+      const code = params.get("challenge");
       const nominatedAnswers = decodeUtilityCode(code);
       if (nominatedAnswers) {
         const nominated = buildUtilityResult(nominatedAnswers);
