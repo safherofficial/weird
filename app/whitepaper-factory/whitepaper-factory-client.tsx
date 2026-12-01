@@ -27,7 +27,7 @@ function makeCaseUrl(answers: number[], projectName: string) {
 function makeChallengeUrl(answers: number[], projectName: string) {
   if (typeof window === "undefined") return "/whitepaper-factory";
   return absolutePublicUrl("/whitepaper-factory?challenge=" +
-    encodeURIComponent(encodeWhitepaperCode(answers, projectName));
+    encodeURIComponent(encodeWhitepaperCode(answers, projectName)));
 }
 
 function safeXCopy(value: string, limit = 64) {
