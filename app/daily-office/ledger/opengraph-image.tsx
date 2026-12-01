@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { buildInstitutionalMemory } from "../institutional-memory";
 
-export const dynamic = "force-dynamic";
+
 export const alt = "THE DYOR DEPARTMENT / INSTITUTIONAL MEMORY LEDGER — fourteen consecutive fictional Trenches Desk dispatches connected by a date-based paper trail.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
