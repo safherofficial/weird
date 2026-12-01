@@ -4,6 +4,7 @@ import DepartmentFooter from "./components/department-footer";
 import SectionLabel from "./components/section-label";
 import { departmentGroups, departments } from "./divisions";
 import ClubTokenNotice from "./club/club-token-notice";
+import ChiefCatScene from "./components/chief-cat-scene";
 
 
 
@@ -42,45 +43,7 @@ export default function Home() {
             </div>
           </div>
 
-          <aside className="hq-casefile" aria-label="Illustrative departmental case file">
-            <div className="hq-casefile__header">
-              <span>DEPARTMENTAL CASE FILE</span>
-              <span className="hq-casefile__seal">FILED</span>
-            </div>
-            <div className="hq-casefile__identity">
-              <div>
-                <span>CASE REFERENCE</span>
-                <strong>PF-000001—YOU</strong>
-              </div>
-              <span className="hq-casefile__classification">PUMP.FUN / FICTIONAL</span>
-            </div>
-            <div className="hq-casefile__chart">
-              <div className="hq-casefile__chart-grid" aria-hidden="true" />
-              <svg viewBox="0 0 440 200" role="img" aria-label="Illustrative chart with a sharp downward trend">
-                <defs>
-                  <linearGradient id="hqChartArea" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#ff6b62" stopOpacity=".22" />
-                    <stop offset="100%" stopColor="#ff6b62" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d="M0 34 L28 28 L56 42 L83 25 L110 40 L137 48 L166 43 L194 67 L220 61 L247 87 L274 81 L303 109 L331 100 L357 132 L385 125 L411 161 L440 174 L440 200 L0 200 Z" fill="url(#hqChartArea)" />
-                <path d="M0 34 L28 28 L56 42 L83 25 L110 40 L137 48 L166 43 L194 67 L220 61 L247 87 L274 81 L303 109 L331 100 L357 132 L385 125 L411 161 L440 174" fill="none" stroke="#ff6b62" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
-                <path d="M0 178 H440" stroke="#53604d" strokeDasharray="3 7" />
-              </svg>
-              <span className="hq-casefile__loss">−97.4%<small>HYPOTHETICAL</small></span>
-              <span className="hq-casefile__chart-label">FICTIONAL BAG PERFORMANCE / NOT MARKET DATA</span>
-            </div>
-            <div className="hq-casefile__findings">
-              <div><span>RESEARCH EFFORT</span><strong className="is-positive">OVERCOOKED</strong></div>
-              <div><span>ENTRY TIMING</span><strong className="is-negative">POST-GRADUATION</strong></div>
-              <div><span>KOL DEPENDENCY</span><strong>CRITICAL</strong></div>
-              <div><span>EXIT STRATEGY</span><strong>NOT DETECTED</strong></div>
-            </div>
-            <div className="hq-casefile__footer">
-              <span>BONDING CURVE GRADUATED. SO DID YOUR LIQUIDITY.</span>
-              <span><i aria-hidden="true" /> OPEN CASE</span>
-            </div>
-          </aside>
+          <ChiefCatScene />
         </div>
 
         <div className="hq-hero__register" aria-label="Department overview">
