@@ -75,7 +75,7 @@ EXPORT_GLB = True
 RENDER_PREVIEW = True
 RENDER_WIDTH = 1920
 RENDER_HEIGHT = 1080
-RENDER_SAMPLES = 64
+RENDER_SAMPLES = 96
 
 # Coordinates: front of set is -Y, backdrop is +Y, Z is up.
 # The centre foreground remains open for later character placement.
@@ -247,7 +247,40 @@ def add_procedural_finish(mat, kind, base_color):
         bump.inputs["Strength"].default_value = 0.10
         bump.inputs["Distance"].default_value = 0.008
         bsdf.inputs["Roughness"].default_value = 0.64
-    else:  # painted wood / enamel / leather-like painted surfaces
+    elif kind == "fabric":
+        noise.inputs["Scale"].default_value = 112.0
+        noise.inputs["Detail"].default_value = 3.0
+        bump.inputs["Strength"].default_value = 0.24
+        bump.inputs["Distance"].default_value = 0.009
+        bsdf.inputs["Roughness"].default_value = 0.91
+        if "Sheen Weight" in bsdf.inputs:
+            bsdf.inputs["Sheen Weight"].default_value = 0.32
+    elif kind == "plastic":
+        noise.inputs["Scale"].default_value = 86.0
+        bump.inputs["Strength"].default_value = 0.07
+        bump.inputs["Distance"].default_value = 0.004
+        bsdf.inputs["Roughness"].default_value = 0.34
+        bsdf.inputs["Metallic"].default_value = 0.06
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.22
+            bsdf.inputs["Coat Roughness"].default_value = 0.22
+    elif kind == "leather":
+        noise.inputs["Scale"].default_value = 58.0
+        noise.inputs["Detail"].default_value = 3.0
+        bump.inputs["Strength"].default_value = 0.15
+        bump.inputs["Distance"].default_value = 0.006
+        bsdf.inputs["Roughness"].default_value = 0.76
+        if "Sheen Weight" in bsdf.inputs:
+            bsdf.inputs["Sheen Weight"].default_value = 0.08
+    elif kind == "paint":
+        noise.inputs["Scale"].default_value = 46.0
+        bump.inputs["Strength"].default_value = 0.075
+        bump.inputs["Distance"].default_value = 0.004
+        bsdf.inputs["Roughness"].default_value = 0.52
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.08
+            bsdf.inputs["Coat Roughness"].default_value = 0.38
+    else:  # fallback for any unclassified surface
         noise.inputs["Scale"].default_value = 22.0
         bump.inputs["Strength"].default_value = 0.08
         bump.inputs["Distance"].default_value = 0.008
@@ -352,6 +385,10 @@ def area_light(name, loc, target, power, color, size, col, shape="DISK"):
     data.color = color
     data.shape = shape
     data.size = size
+    if hasattr(data, "use_shadow"):
+        data.use_shadow = True
+    if hasattr(data, "use_shadow_jitter"):
+        data.use_shadow_jitter = True
     obj = bpy.data.objects.new(name, data)
     col.objects.link(obj)
     obj.location = loc
@@ -432,7 +469,7 @@ def add_monitor(x, y, z, col, mats, index, yaw=0.0):
 
     bx, by = p(0.0, 0.0)
     body = bevelled_box(f"Monitor_{index}_Body", (bx, by, z),
-                        (1.35, 0.18, 0.88), mats["metal"], col, 0.08)
+                        (1.35, 0.18, 0.88), mats["hardware_plastic"], col, 0.08)
     body.rotation_euler.z = yaw
     gx, gy = p(0.0, -0.098)
     glass = bevelled_box(f"Monitor_{index}_Glass", (gx, gy, z + 0.015),
@@ -443,10 +480,10 @@ def add_monitor(x, y, z, col, mats, index, yaw=0.0):
 
     nx, ny = p(0.0, 0.03)
     cylinder(f"Monitor_{index}_Neck", (nx, ny, z - 0.57), 0.07, 0.32,
-             mats["metal"], col)
+             mats["hardware_plastic"], col)
     fx, fy = p(0.0, 0.0)
     foot = bevelled_box(f"Monitor_{index}_Foot", (fx, fy, z - 0.75),
-                        (0.52, 0.32, 0.08), mats["metal"], col, 0.035)
+                        (0.52, 0.32, 0.08), mats["hardware_plastic"], col, 0.035)
     foot.rotation_euler.z = yaw
 
     # The chart is drawn in monitor-local coordinates, then rotated toward the cat.
@@ -475,11 +512,11 @@ def add_office_chair(name, cx, cy, yaw, col, mats, desk_depth):
     cylinder(f"{name}_Gas_Lift", (seat_lx, seat_ly, 0.43), 0.075, 0.46,
              mats["metal"], col)
     seat = bevelled_box(f"{name}_Seat", (seat_lx, seat_ly, 0.70),
-                        (0.82, 0.72, 0.20), mats["deep_green"], col, 0.14, 5)
+                        (0.82, 0.72, 0.20), mats["upholstery"], col, 0.14, 5)
     seat.rotation_euler.z = yaw
     back_x, back_y = local_xy(cx, cy, 0.0, -desk_depth * 0.5 - 0.99, yaw)
     back = bevelled_box(f"{name}_Backrest", (back_x, back_y, 1.13),
-                        (0.82, 0.18, 0.88), mats["green"], col, 0.13, 5)
+                        (0.82, 0.18, 0.88), mats["upholstery"], col, 0.13, 5)
     back.rotation_euler.z = yaw
     # Simple five-spoke caster base, deliberately robust and easy to edit.
     hub_x, hub_y = seat_lx, seat_ly
@@ -536,12 +573,12 @@ def add_workstation(name, cx, cy, yaw, width, depth, monitor_count, role, col, m
 
     # A desk mat, keyboard, mouse, and one or three individually oriented displays.
     local_box(f"{name}_Desk_Mat", 0.0, -0.34, 1.515,
-              (min(width * 0.60, 2.15), 0.58, 0.025), mats["ink"], 0.035)
+              (min(width * 0.60, 2.15), 0.58, 0.025), mats["desk_mat"], 0.035)
     local_box(f"{name}_Keyboard", 0.0, -0.37, 1.555,
-              (0.88, 0.25, 0.045), mats["metal"], 0.035)
+              (0.88, 0.25, 0.045), mats["hardware_plastic"], 0.035)
     wx, wy = p(0.62, -0.36)
     mouse = sphere(f"{name}_Mouse", (wx, wy, 1.57), (0.10, 0.14, 0.055),
-                   mats["metal"], col)
+                   mats["hardware_plastic"], col)
     mouse.rotation_euler.z = yaw
 
     if monitor_count == 3:
@@ -987,7 +1024,10 @@ def build_environment():
         "wood_light": material("MAT_Walnut_Edge", COLORS["wood_light"], 0.45),
         "brass": material("MAT_Aged_Brass", COLORS["brass"], 0.34, 0.72),
         "metal": material("MAT_Gunmetal", COLORS["metal"], 0.4, 0.58),
-        "screen": material("MAT_Monitor_Glass", COLORS["screen"], 0.2, 0.12),
+        "screen": material("MAT_Monitor_Glass", COLORS["screen"], 0.18, 0.10, COLORS["screen"], 0.16),
+        "upholstery": material("MAT_Worn_Olive_Upholstery", (0.025, 0.135, 0.098, 1), 0.91),
+        "hardware_plastic": material("MAT_Satin_Gunmetal_Polymer", (0.022, 0.034, 0.030, 1), 0.36, 0.06),
+        "desk_mat": material("MAT_Deep_Green_Desk_Leather", (0.028, 0.065, 0.052, 1), 0.76),
         "red": material("MAT_Editorial_Red", COLORS["red"], 0.54),
         "warm_glow": material("MAT_Warm_Bulb", COLORS["warm_glow"], 0.28, 0.0, COLORS["warm_glow"], 1.2),
         "cardboard": material("MAT_Worn_Cardboard", (0.31, 0.205, 0.115, 1), 0.94),
@@ -1031,6 +1071,8 @@ def build_environment():
     add_procedural_finish(mats["floor"], "concrete", mats["floor"].diffuse_color)
     # Physically based procedural finishes: no downloaded textures or missing links.
     for key, kind in (("ink", "plaster"), ("deep_green", "plaster"), ("green", "paint"),
+                      ("upholstery", "fabric"), ("hardware_plastic", "plastic"),
+                      ("desk_mat", "leather"),
                       ("lime", "paint"), ("paper", "paper"), ("paper_light", "paper"),
                       ("muted_paper", "paper"), ("wood", "wood"), ("wood_light", "wood"),
                       ("brass", "metal"), ("metal", "metal"), ("screen", "metal"),
@@ -1238,6 +1280,9 @@ def build_environment():
     area_light("Top_Light_Broad", (0.0, -0.2, 12.8), (0, 0.6, 0), 850, (1.0, 0.91, 0.76), 8.0, lights)
     area_light("Desk_Practical_Warm", (-2.6, 0.55, 3.3), (-1.4, 0.7, 1.5), 170, (1.0, 0.56, 0.24), 1.8, lights)
     area_light("Archive_Corner_Fill", (5.0, 2.0, 5.0), (5.5, 1.5, 0.7), 260, (0.78, 0.86, 0.72), 3.0, lights)
+    area_light("Shelf_Left_Warm_Bounce", (-8.0, -0.8, 5.8), (-7.0, 3.2, 2.7), 310, (1.0, 0.72, 0.48), 3.2, lights)
+    area_light("Shelf_Right_Cool_Bounce", (8.2, -0.7, 5.6), (7.0, 3.0, 2.8), 285, (0.70, 0.84, 1.0), 3.2, lights)
+    area_light("Front_Desk_Soft_Fill", (0.0, -8.8, 5.2), (0.0, 0.8, 1.4), 390, (0.82, 1.0, 0.72), 5.0, lights)
 
     world = bpy.data.worlds.new("WEIRD_Newsroom_World") if not bpy.data.worlds else bpy.data.worlds[0]
     scene.world = world
