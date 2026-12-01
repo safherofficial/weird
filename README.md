@@ -56,4 +56,4 @@ npm run build
 npm run test:browser
 \`\`\`
 
-The GitHub Pages workflow builds out/, verifies the generated pages and GLB model, then publishes the artifact. The Blender asset workflow rebuilds the GLB whenever tools/blender/ changes.
+The GitHub Pages workflow builds out/, verifies the generated pages and both GLB assets, then publishes the artifact. The Blender asset workflow rebuilds the standalone Editor-in-Chief cat and the complete newsroom GLB whenever tools/blender/ changes.
