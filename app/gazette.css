@@ -365,7 +365,7 @@ body:has(.gazette-home-immersive) {
 
 body:has(.gazette-home-immersive) {
   margin: 0;
-  background: #080c09;
+  background: var(--bg);
 }
 
 .gazette-home-immersive {
