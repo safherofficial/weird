@@ -105,9 +105,11 @@ These commands are intended for manual use before a release. GitHub Actions does
 
 ## Deployment
 
-The project is configured for the Vercel Next.js framework. Automatic Git deployments are disabled for every branch in `vercel.json`; pushes and pull requests do not deploy the site. GitHub Actions has no deployment job and cannot publish to Production.
+Development and visual review use GitHub only. The **Publish GitHub Pages visual preview** workflow publishes the focused static headquarters preview from `github-pages/`, including the chief editor model copied from `assets/chief-cat.glb`. It runs when the preview files, model asset, or workflow change, and can also be started manually from GitHub Actions.
 
-Releases are deliberately manual: review the intended commit, run the checks locally when appropriate (or start **Actions → Manual quality checks**), inspect the result, and deploy to Production only after an explicit release decision. Use the Vercel dashboard or an explicitly requested deployment action for that release. Preview deployments are not part of the routine release flow.
+This GitHub Pages site is a static visual QA surface for the homepage/3D scene, not a full export of the Next.js application. Server-backed API routes, dynamic case pages, and other request-time features remain part of the main Next.js app and are not represented by this static preview.
+
+Do not deploy to Vercel during development. Vercel is reserved for the final release, only after the project is complete and an explicit release decision has been made. The `vercel.json` Git deployment restrictions remain in place.
 
 ## Technology
 
