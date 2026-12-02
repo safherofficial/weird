@@ -16,6 +16,7 @@ export async function testEditorialPages(browser) {
       if(dir!=='assets')await cp(join('_site',dir,'index.html'),join(temp,dir,'index.html'));
     }
     await cp('_site/assets/gazette-desks.css',join(temp,'assets','gazette-desks.css'));
+    await cp('_site/assets/portraits',join(temp,'assets','portraits'),{recursive:true});
     await cp('_site/assets/artwork',join(temp,'assets','artwork'),{recursive:true});
     await cp('_site/assets/share.js',join(temp,'assets','share.js'));
     await cp('_site/assets/archive.js',join(temp,'assets','archive.js'));

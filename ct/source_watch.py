@@ -74,7 +74,9 @@ def render(rows):
         cat=BY_ID[r["author_id"]]["name"]
         platforms=", ".join(r["platforms"])
         cards.append(f'<article class="watch-card" id="watch-{e(r["event_id"])}" data-watch-due="{due}"><div class="wire-lead-meta">{e(r["topic"].upper())} · EVENT <time datetime="{date}">{date}</time></div><div class="watch-state" data-watch-state>{label}</div><h3>{e(r["title"])}</h3>{art}<p>{e(r["summary"])}</p><div class="watch-dates"><span>Sources checked <time datetime="{checked}">{checked}</time></span><span>Review due <time datetime="{due}">{due}</time></span>{follow}</div><p class="watch-refresh" data-watch-refresh{" hidden" if not r["needs_refresh"] else ""}>This snapshot needs a fresh check. Do not treat it as current status.</p><div class="watch-coverage"><span>{r["inspected"]} inspected links</span><span>{r["origin_groups"]} declared origin groups</span><span>Attention: unknown</span></div><p class="watch-platforms">Inspected platforms: {e(platforms)}. Repeated coverage is not independent confirmation.</p><p class="watch-question"><strong>Question for the desk:</strong> {e(r["question"])}</p><details class="watch-sources"><summary>SOURCE LINKS · {len(r["sources"])}</summary><ul>{links}</ul></details><div class="watch-reporter">Assigned to <a href="#author-{e(r["author_id"])}">{e(cat)}</a> · Research lead, not a published article.</div></article>')
-    return '<div class="watch-summary"><span>'+str(len(cards))+' CURATED LEADS</span><span>NO LIVE ENGAGEMENT DATA</span></div><div class="wire-leads">'+"".join(cards)+'</div>'
+    items = "".join(f'<a href="#watch-{e(r["event_id"])}"><time>{e(r["event_date"])}</time>{e(r["title"])}</a>' for r in rows)
+    tape = '<nav class="wire-tape" aria-label="Dated source watch headlines">'+items+'</nav>'
+    return tape+'<div class="watch-summary"><span>'+str(len(cards))+' CURATED LEADS</span><span>NO LIVE ENGAGEMENT DATA</span></div><div class="wire-leads">'+"".join(cards)+'</div>'
 
 def queue(rows,narratives):
     """Match exact selected source links only. Discovery does not refresh checked_on."""

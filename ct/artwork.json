@@ -1,27 +1,27 @@
 [
   {
     "id": "block0-toll",
-    "alt": "Byte, the lavender cat, studies a miniature rocket halted by a fictional toll gate while turquoise Boss supervises.",
+    "alt": "A miniature rocket at a fictional toll gate, with newsroom portraits of Byte and Boss.",
     "caption": "Editorial illustration — a launch block imagined as a toll booth. Not a reconstruction of actual trades."
   },
   {
     "id": "orderbook-circus",
-    "alt": "Byte examines an exaggerated order-book machine while orange Wick holds an empty coffee cup.",
+    "alt": "A mechanical order book with portraits of Byte and Wick.",
     "caption": "Editorial illustration — market depth as a machine, not a guarantee of execution. This is not a real trading interface."
   },
   {
     "id": "etf-green-arrow",
-    "alt": "Orange Wick in an olive cap points at a single green arrow on a red market board while turquoise Boss turns the board sideways.",
+    "alt": "A green arrow on a red market board between portraits of Wick and Boss.",
     "caption": "Editorial illustration — one green flow reading does not define the entire market. The arrows are fictional symbols, not a financial chart."
   },
   {
     "id": "plato-three-doors",
-    "alt": "Cream-colored Cope with pink headphones examines three identical PLATO nameplates on distinct doors with different geometric symbols.",
+    "alt": "Three PLATO nameplates on separate doors with different symbols.",
     "caption": "Editorial illustration — identical names, distinct identifiers. The doors are fictional and do not represent actual tokens or mint addresses."
   },
   {
     "id": "wet-calendar-desk",
-    "alt": "Turquoise Boss wearing dark glasses and a red tie examines two incompatible paper calendars under a desk lamp.",
+    "alt": "Two conflicting paper calendars on the desk beside a portrait of Boss.",
     "caption": "Editorial illustration — conflicting tracker schedules imagined as calendars. No displayed date or symbol establishes an actual unlock or transfer."
   }
 ]

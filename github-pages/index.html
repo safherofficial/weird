@@ -31,6 +31,7 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 #enter-editorial{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;border-color:#a1ae80;background:#25321fe8}
 @media(max-width:600px){footer>div:first-child{width:100%}footer .controls{width:100%}#enter-editorial{font-size:12px;margin-right:auto}}
 @media(max-width:420px){#enter-editorial,.controls button{padding-inline:8px}}
+@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -54,7 +55,7 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
     <button disabled class="btn" id="right" aria-label="Look right">→</button>
   </div>
 </footer>
-<aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><button class="btn" id="social-x" type="button" aria-describedby="social-status" style="margin-top:14px;min-height:44px">X / COMING SOON</button><p id="social-status" class="note" role="status">Official social profile not yet configured.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
+<aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><button class="btn" id="social-x" type="button" aria-describedby="social-status" style="margin-top:14px;min-height:44px">X / COMING SOON</button><button type="button" class="btn" aria-pressed="false" id="audio-toggle">Room sound: off</button><p id="social-status" class="note" role="status">Official social profile not yet configured.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
 <noscript><nav aria-label="Newsroom navigation without JavaScript" style="position:absolute;z-index:5;inset:auto 12px 110px;background:#111c16;padding:12px;border:1px solid #81936a"><a class="route" href="./breaking-trenches/">Breaking Trenches</a> · <a class="route" href="./rug-report/">Rug Report</a> · <a class="route" href="./community/">Community</a> · <a class="route" href="./manifest/">Manifest</a></nav></noscript><div id="tooltip" hidden></div><div id="loader"><p id="load-status" role="status">Opening the newsroom…</p><a href="./breaking-trenches/">Skip 3D and read the Gazette ↗</a></div>
 </main>
-<script defer src="./assets/home-shell.js"></script><script type="module" src="./assets/newsroom.js"></script></body></html>
+<script defer src="./assets/home-shell.js"></script></body></html>

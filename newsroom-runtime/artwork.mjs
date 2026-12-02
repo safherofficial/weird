@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, readFile, cp } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 export async function buildArtwork(root,source,assets){
@@ -16,8 +16,14 @@ export async function buildArtwork(root,source,assets){
       const svg=join(source,'assets','artwork',name+'.svg');
       const content=await readFile(svg,'utf8');
       if(!content.startsWith('<svg ')||!content.includes('viewBox="0 0 1200 630"')||/<script|<foreignObject|\bon[a-z]+\s*=|(?:href|src)\s*=/i.test(content))throw Error('Unsafe or invalid local artwork '+name);
-      await cp(svg,join(dest,name+'.svg'));
-      await page.goto(pathToFileURL(svg).href);
+      let rendered = content;
+      for (const match of content.matchAll(/<rect data-portrait="(boss|byte|wick)" ([^>]*)\/>/g)) {
+        const portrait = await readFile(join(source,'assets/portraits',match[1]+'.webp'));
+        rendered = rendered.replace(match[0], '<image '+match[2]+' href="data:image/webp;base64,'+portrait.toString('base64')+'"/>');
+      }
+      const output = join(dest,name+'.svg');
+      await writeFile(output,rendered);
+      await page.goto(pathToFileURL(output).href);
       await page.screenshot({path:join(dest,name+'.png'),type:'png'});
       const png=await readFile(join(dest,name+'.png'));
       if(png.readUInt32BE(16)!==1200||png.readUInt32BE(20)!==630||png.length>1500000)throw Error('Invalid social artwork dimensions or size '+name);

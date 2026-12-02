@@ -40,29 +40,21 @@ def author_for(a):
         raise ValueError("A fictional persona cannot approve an article")
     return author
 
-def avatar(a):
-    # All geometry is local; values come only from the validated registry.
-    f=a["fur"]; bg=a["background"]
-    face='<circle cx="63" cy="54" r="4" fill="#191919"/><circle cx="97" cy="54" r="4" fill="#191919"/>'
-    if a["accessory"]=="tie":
-        face='<rect x="47" y="46" width="28" height="17" rx="5" fill="#141414"/><rect x="85" y="46" width="28" height="17" rx="5" fill="#141414"/><path d="M75 51H85" stroke="#141414" stroke-width="4"/><path d="M75 82H85L88 96L80 104L72 96Z" fill="#d74e4f"/>'
-    elif a["accessory"]=="glasses":
-        face='<circle cx="63" cy="55" r="13" fill="#a2c6e7" fill-opacity=".3" stroke="#252437" stroke-width="4"/><circle cx="97" cy="55" r="13" fill="#a2c6e7" fill-opacity=".3" stroke="#252437" stroke-width="4"/><path d="M76 55H84" stroke="#252437" stroke-width="3"/>'+face
-    elif a["accessory"]=="cap":
-        face+='<path d="M45 40Q52 11 92 19L110 42Z" fill="#384335"/><path d="M58 42L119 42" stroke="#263125" stroke-width="7" stroke-linecap="round"/>'
-    else:
-        face+='<path d="M39 54Q40 17 80 17Q120 17 121 54" fill="none" stroke="#cf739a" stroke-width="7"/><rect x="31" y="50" width="13" height="28" rx="5" fill="#cf739a"/><rect x="116" y="50" width="13" height="28" rx="5" fill="#cf739a"/>'
-    return f'<svg class="cat-avatar" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect width="160" height="110" rx="8" fill="{bg}"/><path d="M118 86Q146 80 140 53" fill="none" stroke="{f}" stroke-width="10" stroke-linecap="round"/><circle cx="140" cy="51" r="8" fill="{f}"/><path d="M41 49V13L68 32H92L119 13V49" fill="{f}" stroke="#141414" stroke-width="2"/><path d="M48 22V39L61 33ZM112 22V39L99 33Z" fill="#c76468"/><ellipse cx="80" cy="66" rx="43" ry="38" fill="{f}" stroke="#141414" stroke-width="2"/>{face}<path d="M76 69H84L80 73Z" fill="#262323"/><path d="M80 73Q76 80 72 76M80 73Q84 80 88 76" fill="none" stroke="#262323" stroke-width="1.7" stroke-linecap="round"/></svg>'
+def avatar(a, base=""):
+    ident = a["id"]
+    if ident == "cope":
+        return '<span class="cat-avatar signature" aria-hidden="true">Cope</span>'
+    return f'<img class="cat-avatar" src="{base}../assets/portraits/{ident}.webp" width="480" height="420" alt="" loading="lazy" decoding="async">'
 
 def byline(a,base=""):
     p=author_for(a)
     e=html.escape
-    return f'<a class="cat-byline" href="{base}#author-{p["id"]}">{avatar(p)}<span><strong>{e(p["name"])}</strong><small>{e(p["role"])}</small></span></a>'
+    return f'<a class="cat-byline" href="{base}#author-{p["id"]}">{avatar(p,base)}<span><strong>{e(p["name"])}</strong><small>{e(p["role"])}</small></span></a>'
 
 def author_bio(a,base=""):
     p=author_for(a)
     e=html.escape
-    return f'<aside class="cat-author-bio">{avatar(p)}<div><span class="eyebrow">ABOUT THE FICTIONAL AUTHOR</span><h2>{e(p["name"])} · {e(p["role"])}</h2><p>{e(p["bio"])}</p><a href="{base}#author-{p["id"]}">Meet the newsroom ↗</a></div></aside>'
+    return f'<aside class="cat-author-bio">{avatar(p,base)}<div><span class="eyebrow">ABOUT THE FICTIONAL AUTHOR</span><h2>{e(p["name"])} · {e(p["role"])}</h2><p>{e(p["bio"])}</p><a href="{base}#author-{p["id"]}">Meet the newsroom ↗</a></div></aside>'
 
 def roster(articles):
     e=html.escape

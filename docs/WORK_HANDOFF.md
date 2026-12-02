@@ -34,3 +34,15 @@ P1–P8 infrastructure is integrated. P6 has bounded research adapters, dated ev
 Latest integrated PR: https://github.com/safherofficial/weird/pull/109
 Branch verification and review artifact: https://github.com/safherofficial/weird/actions/runs/46978741368
 Public desk: https://safherofficial.github.io/weird/breaking-trenches/
+
+## Newsroom design checkpoint
+
+The four desks now share editorial controls and reduced-motion-aware page transitions. Breaking Trenches has a browsable, dated headline strip generated from the curated Source Watch selection. Rug Report opens with a chronology linked to the archived Ansem case. Community features Wick and private postmortem prompts. Boss introduces Manifest.
+
+The three WebP portraits in github-pages/assets/portraits are crops of the corresponding live close-ups from newsroom-with-chief.glb. Byline, staff and article images use the same portraits. The artwork build embeds these local portraits into the topical compositions before exporting standalone SVG and PNG. Cope has a typographic signature pending an official mesh. The home directory includes an opt-in sound control.
+
+Visual comparison: docs/visual-qa/desk-comparison.webp. Browser QA covered eight public pages at desktop and mobile widths, all internal HTML link targets, the article fixtures, camera selection, touch, keyboard and reduced motion. Build, asset and SEO audit, TypeScript, 54 editorial tests and browser smoke passed locally. No approved dispatches at this checkpoint.
+
+Local mobile Lighthouse 12, software Chromium, Performance / Accessibility / Best Practices / SEO: Breaking Trenches 100 / 100 / 100 / 100 (LCP 1.6 s, CLS 0); homepage 50 / 100 / 100 / 100 (LCP 7.1 s, CLS 0.009). The newsroom remains above the mobile loading target. Field INP and physical-device frame rates require representative device measurements.
+
+SwiftShader interaction sample at 1280 and 390 CSS pixels: 3 and 10 requestAnimationFrame callbacks per second respectively. Longest sampled interaction durations were 1936 and 624 ms. These software-renderer samples are not field INP.

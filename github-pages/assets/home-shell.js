@@ -26,5 +26,8 @@
     ready=false;picker.hidden=true;byId('enter-editorial').hidden=true;controls.forEach(b=>b.disabled=true);byId('loader').hidden=false;fail();
   });
   const timer=setTimeout(fail,15000);
-  document.querySelector('script[type="module"]').addEventListener('error',fail);
+  // Let the directory, room poster and title paint before initializing WebGL.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    import('./newsroom.js').catch(fail);
+  }));
 })();
