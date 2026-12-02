@@ -1,4 +1,5 @@
 import * as esbuild from 'esbuild';
+import {execFileSync} from 'node:child_process';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,6 +17,7 @@ for(const key of Object.keys(config.sections)){
  if(JSON.stringify(links)!==JSON.stringify(Object.keys(config.sections)))throw Error('Non-canonical directory: '+key);
  await mkdir(join(out,key),{recursive:true});await writeFile(join(out,key,'index.html'),page);
 }
+execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
 for(const [old,target] of Object.entries(config.redirects)){
  await mkdir(join(out,old),{recursive:true});
  await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');

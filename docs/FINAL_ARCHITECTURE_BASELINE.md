@@ -9,3 +9,6 @@ Baseline: 1fc8debb68d56cb961dd3f044a6fd48787171347. This branch is a deliberatel
 - `vercel.json` declares Git deployments disabled for main and **. Live Vercel integration was not independently checked. Do not deploy Vercel.
 - X logo placement requires inspecting the scene geometry. The canonical config has a null social URL only; no physical X object yet.
 - Browser, TypeScript, build, source verification, complete legacy dependency audit and deployment remain outstanding. Do not merge or publish until those gates pass.
+
+## Second migration
+CT discovery now writes unapproved candidate briefs into ignored cache storage. A separate validated approved ledger feeds the Pages build. Hourly light discovery and three-hour full refresh have read-only permissions. Legacy static desk source pages are removed; the build generates compatibility redirects from the canonical route map. Legacy Next.js app and its tests are not yet purged. Do not merge before the new CI succeeds and the remaining acceptance gates are checked.

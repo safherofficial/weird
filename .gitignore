@@ -16,3 +16,7 @@ npm-debug.log*
 !.env.example
 .vercel
 .quality-tests/
+
+.ct-cache/
+_site/
+__pycache__/

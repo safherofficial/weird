@@ -1,5 +1,8 @@
 """CT-first evidence desk. Run from repository root with Python 3.11+."""
+import argparse
 import datetime as dt
+import os
+import tempfile
 import hashlib
 import html
 import json
@@ -21,11 +24,54 @@ NICHE = re.compile(r"memecoin|meme coin|pump\.fun|pumpdotfun|rug pull|creator co
 INCIDENT = re.compile(r"launch|hack|compromis|rug|controvers|alleg|dump|insider|investigat|deni|denial|wallet|takeover|sell.off|celebrity", re.I)
 BLOCKED=set()
 
+def atomic_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            json.dump(value, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+ALLOWED_HOSTS = {"public.api.bsky.app", "api.dexscreener.com", "hn.algolia.com", "publish.twitter.com"}
+ALLOWED_HOSTS.update(urlsplit(u).hostname for u in list(CFG["feeds"].values()) + list(CFG["publications"].values()))
+
+def allowed_request(url):
+    try:
+        p = urlsplit(url)
+        return p.scheme == "https" and p.hostname in ALLOWED_HOSTS and p.port in (None, 443) and p.username is None and p.password is None
+    except ValueError:
+        return False
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not allowed_request(newurl):
+            raise urllib.error.URLError("Redirect outside configured public hosts")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+OPENER = urllib.request.build_opener(SafeRedirect())
+
+def read_cache(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
 def get(url, ttl):
+    if not allowed_request(url): return ""
     host=urlsplit(url).hostname
     if host in BLOCKED:return ""
     path = CACHE / hashlib.sha256(url.encode()).hexdigest()
-    item = json.loads(path.read_text()) if path.exists() else {}
+    item = read_cache(path, {})
+    if not isinstance(item, dict): item = {}
     if NOW-item.get("checked",0)<ttl:
         return item.get("body","")
     headers={"User-Agent":"WEIRD-editorial/1.0 (public metadata; github.com/safherofficial/weird)"}
@@ -33,7 +79,7 @@ def get(url, ttl):
         if item.get(key): headers[header]=item[key]
     try:
         time.sleep(.35)
-        with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=7) as res:
+        with OPENER.open(urllib.request.Request(url,headers=headers),timeout=7) as res:
             data=res.read(3000001)
             if len(data)>3000000: raise ValueError("response too large")
             item=dict(body=data.decode("utf8"),etag=res.headers.get("ETag"),modified=res.headers.get("Last-Modified"))
@@ -41,14 +87,14 @@ def get(url, ttl):
         if e.code!=304:
             print(host,e.code)
             if e.code in (403,429):BLOCKED.add(host)
-            if e.code in (403,404,429):path.write_text(json.dumps({"checked":NOW,"body":""}))
+            if e.code in (403,404,429):atomic_json(path, {"checked":NOW,"body":""})
             return ""
     except (OSError,ValueError) as e:
         print(host,type(e).__name__)
         BLOCKED.add(host)
         return ""
     item["checked"]=NOW
-    path.write_text(json.dumps(item))
+    atomic_json(path, item)
     return item.get("body","")
 
 def jsonget(url,ttl):
@@ -66,7 +112,8 @@ def refs(text,now):
 def discovery():
     seeds={}
     learned=CACHE / "entities.json"
-    entities=json.loads(learned.read_text()) if learned.exists() else {}
+    entities=read_cache(learned, {})
+    if not isinstance(entities, dict): entities = {}
     for query in CFG["queries"]+["@"+h for h in list(dict.fromkeys(CFG["handles"]+list(entities)))[:16]]:
         url="https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?limit=30&sort=latest&q="+quote(query)
         for post in jsonget(url,3500).get("posts",[]):
@@ -125,11 +172,12 @@ def reporting(seeds=None):
     return list({r["url"]:r for r in rows}.values())
 
 def assess(rows,now,watch):
+    if not rows: return {"eligible":False}
     posts={k:v for row in rows for k,v in row["posts"].items()}
     accounts=set(posts.values())
     sources={r["source"] for r in rows}
     if all("title" in r for r in rows):
-        unique_titles={re.sub(r"\\W+"," ",r["title"].lower()).strip() for r in rows}
+        unique_titles={re.sub(r"\W+"," ",r["title"].lower()).strip() for r in rows}
         if len(unique_titles)<2:sources=set(list(sources)[:1])
     hours=(now-min(r["stamp"] for r in rows))/3600
     relevant=bool(accounts & set(watch))
@@ -148,13 +196,18 @@ def social(components):
     return (round(sum(w*x for w,x in zip(weights,components))/100) if coverage==100 else None,coverage)
 
 def clean(text):return html.unescape(re.sub("<[^>]+>"," ",text)).strip()
-def run():
+def run(mode="full"):
     seeds=discovery()
+    atomic_json(CACHE / "seeds.json", seeds)
+    if mode == "discovery":
+        print("CT discovery links:", len(seeds))
+        return
     rows=reporting(seeds)
     entities={actor:r["stamp"] for r in rows for actor in r["posts"].values()}
-    if entities:(CACHE / "entities.json").write_text(json.dumps(dict(sorted(entities.items(),key=lambda x:-x[1])[:16])))
-    archive=Path("ct/editions.json")
-    ledger=json.loads(archive.read_text())
+    if entities:atomic_json(CACHE / "entities.json", dict(sorted(entities.items(),key=lambda x:-x[1])[:16]))
+    archive=CACHE / "drafts.json"
+    ledger=read_cache(archive, [])
+    if not isinstance(ledger, list): ledger=[]
     changed=False
     seen={k for e in ledger for k in e["posts"]}
     # A specific original status shared by independent reporting binds a case.
@@ -167,7 +220,7 @@ def run():
         info["discovery_path"]="public cross-post" if id in seeds else "reported X original"
         if info["eligible"]:candidates.append((info["score"],id,info,group))
     for score,id,info,group in sorted(candidates,reverse=True,key=lambda v:(v[0],v[1] in seeds,v[1])):
-        if sum(e["published"]>NOW-86400 for e in ledger)>=3:continue
+        if len(ledger)>=500:break
         prior=seen.intersection(info["posts"])
         novel=set(info["posts"])-seen
         response_rows=[r for r in group if set(r["posts"]) & novel and re.search(r"response|responds|confirms|denies|retracts|corrects|discloses",r["title"],re.I)]
@@ -181,46 +234,18 @@ def run():
                 statements.append(dict(actor=actor,url=link,excerpt=" ".join(clean(text[1]).split()[:20])))
         if len({s["actor"] for s in statements})<2:continue
         if prior and not any(s["url"].split("/")[-1] in novel for s in statements):continue
-        ledger.insert(0,dict(**info,anchor="ct-"+id+"-"+str(NOW),follow_up=bool(prior),published=NOW,statements=statements,reports=group))
+        topic=" ".join(r["title"] for r in group)
+        section="rug-report" if re.search(r"hack|wallet|compromis|rug|insider|investigat|alleg|fraud|theft", topic, re.I) else "community" if re.search(r"community|takeover|culture",topic,re.I) else "breaking-trenches"
+        fingerprint=hashlib.sha256("|".join(sorted(info["posts"])).encode()).hexdigest()
+        ledger.insert(0,dict(**info,event_id=fingerprint,section=section,status="UNDER REVIEW",follow_up=bool(prior),discovered_at=NOW,statements=statements,reports=group))
         seen.update(info["posts"]);changed=True
     print("CT discovery links:",len(seeds),"reporting records:",len(rows),"candidate clusters:",len(candidates),"changed:",changed)
     if changed:
-        archive.write_text(json.dumps(ledger,indent=2)+"\n")
-        render(ledger)
+        atomic_json(archive, ledger)
     for p in CACHE.iterdir():
-        if time.time()-p.stat().st_mtime>604800:p.unlink()
+        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
 
-def render(ledger):
-    esc=html.escape
-    articles=[]
-    for e in ledger:
-        posts=sorted(e["statements"],key=lambda s:int(s["url"].split("/")[-1]))
-        anchor=e.get("anchor","ct-"+min(e["posts"]))
-        subject=esc(e["reports"][0]["title"])
-        date=dt.datetime.fromtimestamp(e["published"],dt.timezone.utc).date()
-        people=" and ".join("@"+s["actor"] for s in posts[:2])
-        paragraphs="".join('<p><a href="'+esc(s["url"],quote=True)+'">@'+esc(s["actor"])+'</a> · “'+esc(s["excerpt"])+'…”</p>' for s in posts)
-        reports="".join('<li><a href="'+esc(r["url"],quote=True)+'">'+dt.datetime.fromtimestamp(r['stamp'],dt.timezone.utc).strftime('%d %b %H:%M UTC')+' · '+esc(r["source"])+' — '+esc(r["title"])+'</a></li>' for r in sorted(e["reports"],key=lambda r:r["stamp"]))
-        topic=" ".join(r["title"] for r in e["reports"])
-        if re.search(r"hack|wallet|compromis",topic,re.I):
-            angle="The ledger can timestamp a transfer to the second. Its customer service department remains spectacularly unhelpful on the question of who had the keys. A wallet label is the beginning of that inquiry."
-        elif re.search(r"celebrity|influencer|creator",topic,re.I):
-            angle="Buying the name is easy. Asking which obligations came bundled with the name is the part the launch party tends to schedule for the morning after."
-        elif re.search(r"takeover|community",topic,re.I):
-            angle="A community can inherit the group chat in a minute. Ownership of the contracts, the treasury and yesterday’s promises takes rather more paperwork."
-        else:
-            angle="In the trenches, a position comes with two entry prices: what the exchange charged and what changing your mind will cost in the group chat."
-        articles.append(f'<article id="{anchor}"><small>CT DESK · {date} UTC</small><h3>{esc(people)} on the record</h3><p>{esc(e["reports"][0]["source"])} reported: “{subject}”.</p><p>{angle}</p><h4>On the record</h4>{paragraphs}<p>CT Attention Proxy {e["proxy"]}/100 · indirect evidence from {len(e["posts"])} linked originals and {len(set(r["source"] for r in e["reports"]))} publishers. Direct engagement unavailable.</p><details><summary>Reporting and chronology</summary><ul>{reports}</ul></details></article>')
-    path=Path("github-pages/editorial/index.html")
-    page=path.read_text()
-    page=re.sub(r"<!--CT-START-->.*?<!--CT-END-->",lambda _: "<!--CT-START-->"+"".join(articles)+"<!--CT-END-->",page,flags=re.S)
-    if ledger:
-        e=ledger[0]
-        room="".join('<p><a href="'+esc(s["url"],quote=True)+'">@'+esc(s["actor"])+'</a> · “'+esc(s["excerpt"])+'…”</p>' for s in e["statements"])
-        page=re.sub(r"<!--ROOM-->.*?<!--/ROOM-->",lambda _:"<!--ROOM-->"+room+"<!--/ROOM-->",page,flags=re.S)
-        anchor="ct-"+min(e["posts"])
-        heading=esc(e["reports"][0]["title"])
-        page=re.sub(r"<!--PICK-->.*?<!--/PICK-->",lambda _:f'<!--PICK--><h3><a href="#{anchor}">{heading}</a></h3><!--/PICK-->',page,flags=re.S)
-        page=re.sub(r"<!--HOT-->.*?<!--/HOT-->",lambda _:f'<!--HOT--><p>Latest qualifying discussion · <a href="#{anchor}">{heading}</a></p><p>CT Attention Proxy {e["proxy"]}/100 · inferred from linked evidence.</p><!--/HOT-->',page,flags=re.S)
-    path.write_text(page)
-if __name__=="__main__":run()
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description="Discover CT evidence; never publish automatically.")
+    parser.add_argument("--mode",choices=("discovery","full"),default="full")
+    run(parser.parse_args().mode)
