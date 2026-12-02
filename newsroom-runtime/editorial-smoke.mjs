@@ -41,6 +41,8 @@ ledger.unlink()
       await page.setViewportSize({width,height:844});
       await page.goto(base+'breaking-trenches/');
       assert.equal(await page.locator('.wire-card-lead').count(),1);
+      assert.equal(await page.locator('.cat-profile').count(),4);
+      assert.equal(await page.locator('#author-byte .cat-stories li').count(),2);
       assert.equal(await page.locator('.wire-secondary .wire-card').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'front page overflow '+width);
       await page.locator('.wire-card-lead .wire-read').click();
@@ -48,13 +50,18 @@ ledger.unlink()
       assert.equal(await page.locator('h1').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'article overflow '+width);
       assert.equal(await page.locator('.wire-receipts li').count(),2);
-      const share=new URL(await page.locator('.wire-article-byline a').getAttribute('href'));
+      const share=new URL(await page.locator('.wire-article-byline a.control').getAttribute('href'));
       assert.equal(share.searchParams.get('url'),'https://safherofficial.github.io/weird/breaking-trenches/articles/second-dispatch/');
       await page.locator('.wire-citations a').first().click();
       assert.equal(new URL(page.url()).hash,'#source-1');
       await page.locator('.wire-related a').first().click();
       await page.waitForURL('**/articles/test-dispatch/');
       assert.equal(await page.locator('.wire-verdict').count(),1);
+      assert.equal(await page.locator('.cat-author-bio').count(),1);
+      await page.locator('.cat-author-bio a').click();
+      await page.waitForURL('**/breaking-trenches/#author-byte');
+      assert.equal(await page.locator('#author-byte:target').count(),1);
+      await page.locator('.wire-card-lead .wire-read').click();
       await page.locator('.wire-breadcrumb a').last().click();
       await page.waitForURL('**/breaking-trenches/');
     }

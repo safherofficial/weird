@@ -55,6 +55,9 @@ try {
   await page.goto(origin+'breaking-trenches/');
   assert.equal(await page.locator('.wire-masthead h1').count(),1);
   assert.equal(await page.locator('.wire-leads article').count(),2);
+  assert.equal(await page.locator('.cat-profile').count(),4);
+  assert.equal(await page.locator('.cat-profile .cat-avatar').count(),4);
+  assert.equal(await page.locator('#author-boss').count(),1);
   assert.equal(await page.locator('#market-confidence, #early-entry').count(),0);
   assert.equal(await page.locator('.wire-leads a[href^="https://x.com/"]').count(),2);
   assert.equal((await page.request.get(origin+'ct/review/breaking-trenches-2026-12-02.md')).status(),404);

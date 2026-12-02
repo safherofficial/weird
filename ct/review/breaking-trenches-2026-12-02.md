@@ -4,6 +4,8 @@
 
 ## Pump.fun introduces a tax on being suspiciously early
 
+**Proposed fictional byline: Byte (Protocol Correspondent).**
+
 **Launchpad dispatch · Announced 25 November · Scheduled 4 December 2026**
 
 *The first block of a memecoin's life is getting a new admission fee. Apparently, even being early has operating expenses now.*
@@ -24,6 +26,8 @@ Sources:
 3. Terminalpedia, checked 1 December (contains affiliate links; use only for its dated statement about the rate): https://terminalpedia.com/guides/fees/pump-fun-block0-fee
 
 ## The trenches get an order book. Emotional liquidity remains unavailable.
+
+**Proposed fictional byline: Byte (Protocol Correspondent).**
 
 **Platform dispatch · Announced 29 November 2026**
 
