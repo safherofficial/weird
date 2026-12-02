@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "buildCommand": "npm --prefix newsroom-runtime install --no-fund --no-audit && node newsroom-runtime/build.mjs public next && npm run build",
-  "installCommand": "npm ci --no-audit --no-fund",
-  "outputDirectory": null,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "installCommand": "npm --prefix newsroom-runtime install --no-audit --no-fund",
+  "outputDirectory": "_site",
   "headers": [
     {
       "source": "/(.*)",

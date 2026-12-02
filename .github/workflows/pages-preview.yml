@@ -2,7 +2,7 @@ name: Build and publish the Blender newsroom preview
 on:
   push:
     branches: [main]
-    paths: ["github-pages/**", "newsroom-runtime/**", ".github/workflows/pages-preview.yml"]
+    paths: ["github-pages/**", "newsroom-runtime/**", "ct/approved.json", "ct/publish.py", "package.json", ".github/workflows/pages-preview.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,8 @@ jobs:
       - run: node newsroom-runtime/build.mjs _site && touch _site/.nojekyll
       - name: Type-check the Three.js runtime
         run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
+      - name: Editorial validation tests
+        run: python3 -m unittest discover -s ct -v
       - name: Test full-screen navigation in Chromium
         timeout-minutes: 4
         run: node newsroom-runtime/smoke.mjs
@@ -45,7 +47,7 @@ jobs:
             sleep 5
           done
           cmp /tmp/live.glb _site/assets/newsroom-with-chief.glb
-          for route in '' breaking-trenches kol-watch rug-report investigations archives community editorial; do
+          for route in '' breaking-trenches rug-report community manifest privacy terms; do
             curl -fsSL "$base/${route:+$route/}" -o /tmp/page.html
             test -s /tmp/page.html
           done

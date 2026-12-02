@@ -6,11 +6,20 @@ import { DRACOLoader, type OrbitControls as Controls } from 'three-stdlib';
 import * as THREE from 'three';
 import gsap from 'gsap';
 
-const departments = {
-  'breaking-trenches':'Breaking Trenches', 'kol-watch':'KOL Watch', 'rug-report':'The Rug Report',
-  investigations:'Investigations', archives:'Archives', community:'Community', editorial:'Editorial',
-};
+import config from './sections.json';
+const departments = config.sections;
+const aliases = config.sceneAliases as Record<string, Route>;
 type Route = keyof typeof departments;
+type Hotspot = Route | 'social-x';
+const configuredX:unknown=config.socialXUrl;
+function socialURL():string|null {
+  if(typeof configuredX!=='string')return null;
+  try{
+    const url=new URL(configuredX);
+    if(url.protocol==='https:' && url.hostname==='x.com' && !url.username && !url.password && !url.port && /^\/[A-Za-z0-9_]{1,15}\/?$/.test(url.pathname) && !url.search && !url.hash)return url.href;
+  }catch{}
+  return null;
+}
 const el = (id:string) => document.getElementById(id)!;
 const routeURL = (id:Route) => new URL('./'+id+'/', location.href).href;
 const panel = el('directory'), menu = el('directory-toggle');
@@ -18,9 +27,20 @@ function directory(open:boolean) {
   panel.hidden = !open; menu.setAttribute('aria-expanded', String(open));
   if(open) el('close-directory').focus(); else menu.focus();
 }
+// Static directory remains available before WebGL or JavaScript loads.
 for (const [id,label] of Object.entries(departments)) {
-  const link=document.createElement('a'); link.className='route'; link.href=routeURL(id as Route); link.textContent=label; el('routes').append(link);
+  const link=el('routes').querySelector<HTMLAnchorElement>('a[href="./'+id+'/"]');
+  if(link) { link.href=routeURL(id as Route); link.textContent=label; }
 }
+const socialButton=el('social-x');
+const xUrl=socialURL();
+socialButton.textContent=xUrl?'X / OFFICIAL PROFILE':'X / COMING SOON';
+function activateSocial(){
+  if(xUrl){window.open(xUrl,'_blank','noopener,noreferrer');return}
+  el('social-status').textContent='Official X profile coming soon.';
+  el('hint').textContent='X — official profile coming soon.';
+}
+socialButton.onclick=activateSocial;
 menu.onclick=()=>directory(panel.hidden); el('close-directory').onclick=()=>directory(false);
 window.addEventListener('keydown', e=>{if(e.key==='Escape' && !panel.hidden)directory(false)});
 declare const NATIVE_DRACO: boolean;
@@ -32,6 +52,36 @@ const homeOffset = homePosition.clone().sub(homeTarget);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const locationOf = (o:THREE.Object3D) => new THREE.Box3().setFromObject(o);
 
+// Wall-mounted sign. The Blender upper inset occupies y=2.55..6.55,
+ // with its front face at glTF z=-4.41. The gap beside the masthead
+ // and above the right bulletin board is clear in the source scene.
+export function makeSocialSign(){
+  const group=new THREE.Group();
+  group.name='WEIRD_X_WALL_SIGN';
+  group.position.set(4.90,5.63,-4.35);
+  const plate=new THREE.Mesh(
+    new THREE.BoxGeometry(.94,.94,.12),
+    new THREE.MeshStandardMaterial({color:0x111311,roughness:.48,metalness:.48})
+  );
+  plate.name='WEIRD_X_MOUNT';group.add(plate);
+  const outline=new THREE.Shape();
+  const hole=new THREE.Path();
+  const point=(path:THREE.Path,coords:number[][])=>{
+    coords.forEach(([x,y],i)=>{
+      const px=(x-12)*.030,py=(12-y)*.030;
+      if(i===0)path.moveTo(px,py);else path.lineTo(px,py);
+    });
+    path.closePath();
+  };
+  point(outline,[[18.901,1.153],[22.581,1.153],[14.541,10.343],[24,22.846],[16.594,22.846],[10.794,15.262],[4.154,22.846],[.47,22.846],[9.07,13.011],[0,1.154],[7.594,1.154],[12.837,8.086]]);
+  point(hole,[[17.611,20.645],[19.65,20.645],[6.488,3.24],[4.3,3.24]]);
+  outline.holes.push(hole);
+  const mark=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.035,bevelEnabled:false}),
+    new THREE.MeshStandardMaterial({color:0xf0f0eb,roughness:.32,metalness:.22,emissive:0x151815}));
+  mark.name='WEIRD_X_EXTRUDED_MARK';mark.position.z=.061;group.add(mark);
+  group.traverse(o=>{o.userData.socialX=true});
+  return group;
+}
 function prepare(source:THREE.Object3D) {
   const scene=source.clone(true);
   const parts:Record<string,THREE.Object3D>={};
@@ -44,7 +94,7 @@ function prepare(source:THREE.Object3D) {
   scene.traverse(node=>{
     if(!(node instanceof THREE.Mesh))return;
     let parent:THREE.Object3D|null=node,route:Route|undefined,boss=false;
-    while(parent){route ||= parent.userData.web_route?.replace(/\/$/,'');boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
+    while(parent){const raw=parent.userData.web_route?.replace(/\/$/,'');if(typeof raw==='string'){const target=aliases[raw]??raw;if(Object.hasOwnProperty.call(departments,target))route ||= target as Route;}boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
     if(!route || !(route in departments))return;
     node.userData.route=route;node.userData.boss=boss;
     const mats=byRoute.get(route)??new Set();byRoute.set(route,mats);
@@ -69,7 +119,8 @@ function prepare(source:THREE.Object3D) {
   const accents=[parts.glasses,parts.hat].filter(Boolean).map(o=>pivot(o,locationOf(o).getCenter(new THREE.Vector3())));
   let tail:THREE.Group|undefined;
   if(parts.tail){const bounds=locationOf(parts.tail),p=bounds.getCenter(new THREE.Vector3());p.lerp(focus,.5);p.clamp(bounds.min,bounds.max);tail=pivot(parts.tail,p)}
-  return {scene,boss,breath,accents,tail,focus,owned,byRoute};
+  const social=makeSocialSign();scene.add(social);
+  return {scene,boss,breath,accents,tail,focus,owned,byRoute,social};
 }
 
 function Room(){
@@ -81,7 +132,7 @@ function Room(){
   const controls=useRef<Controls>(null),context=useRef<gsap.Context|null>(null);
   const timeline=useRef<gsap.core.Timeline|null>(null),cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
-  const [hover,setHover]=useState<Route|null>(null);
+  const [hover,setHover]=useState<Hotspot|null>(null);
   useCursor(Boolean(hover),'pointer','grab',el('stage'));
   useEffect(()=>{
     const ctx=gsap.context(()=>{});context.current=ctx;
@@ -96,10 +147,11 @@ function Room(){
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
       model.owned.forEach(m=>m.dispose());
+      model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
     };
   },[model,actions,camera]);
   useEffect(()=>{
-    const materials=hover&&model.byRoute.get(hover);if(!materials)return;
+    const materials=hover&&hover!=='social-x'&&model.byRoute.get(hover);if(!materials)return;
     const tint=new THREE.Color(0x5d7141);materials.forEach(m=>m.emissive.lerp(tint,.22));
     return ()=>{materials.forEach(m=>m.emissive.copy(m.userData.restGlow))};
   },[hover,model]);
@@ -114,6 +166,7 @@ function Room(){
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
+    if(e.object.userData.socialX){activateSocial();return}
     const {route,boss}=e.object.userData;if(!route)return;
     if(!boss){location.assign(routeURL(route));return}
     const control=controls.current!;el('enter-editorial').hidden=false;
@@ -137,7 +190,7 @@ function Room(){
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
     <primitive object={model.scene} dispose={null} onClick={click}
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
-      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();setHover(e.object.userData.route??null)}}
+      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();setHover(e.object.userData.socialX?'social-x':e.object.userData.route??null)}}
       onPointerOut={()=>setHover(null)}/>
     <OrbitControls ref={controls} makeDefault target={homeTarget} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
       minDistance={5} maxDistance={homeOffset.length()+.01} minPolarAngle={1.24} maxPolarAngle={1.51} minAzimuthAngle={-.48} maxAzimuthAngle={.48}/>

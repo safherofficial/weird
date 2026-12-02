@@ -1,29 +1,57 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { spawn } from 'node:child_process';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
-page.on('pageerror',err=>console.error('Browser error:',err.message));
+const errors=[];page.on('pageerror',err=>errors.push(err.message));
 try {
   await page.goto('http://127.0.0.1:4173/');
   await page.waitForFunction(()=>document.querySelector('#loader').hidden,{},{timeout:90000});
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const canvas=await page.locator('canvas').boundingBox();
   assert.equal(canvas.width,1280);assert.equal(canvas.height,720);
+  const camera=new THREE.PerspectiveCamera(44.5793,1280/720,.05,100);
+  camera.position.set(0,5.65,16.8);camera.lookAt(0,2.52,-.17);camera.updateMatrixWorld(true);
+  const sign=new THREE.Vector3(4.90,5.63,-4.24).project(camera);
+  await page.mouse.click((sign.x+1)*640,(1-sign.y)*360);
+  await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('official profile coming soon'));
+  assert.equal(page.url(),'http://127.0.0.1:4173/');
   await page.mouse.click(670,345);
   await page.locator('#enter-editorial:visible').waitFor();
+  assert.equal(await page.locator('#enter-editorial').getAttribute('href'),'./manifest/');
   await page.waitForTimeout(1000);
   await page.locator('#reset').click();
   assert.equal(await page.locator('#enter-editorial').isVisible(),false);
   await page.mouse.click(376,431);
-  await page.waitForURL('**/kol-watch/');
+  await page.waitForURL('**/rug-report/');
   await page.goto('http://127.0.0.1:4173/');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#directory-toggle').click();
   const links=await page.locator('#routes a').evaluateAll(nodes=>nodes.map(n=>n.href));
-  assert.equal(links.length,7);
+  assert.equal(links.length,4);
+  await page.locator('#social-x').focus();await page.keyboard.press('Enter');
+  assert.match(await page.locator('#social-status').textContent(),/coming soon/i);
+  assert.deepEqual(links.map(url=>new URL(url).pathname),['/breaking-trenches/','/rug-report/','/community/','/manifest/']);
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
-  console.log('Verified full viewport, chief click, camera reset, mesh navigation and seven routes.');
+  const origin='http://127.0.0.1:4173/';
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:844});
+    for(const route of ['breaking-trenches','rug-report','community','manifest']){
+      await page.goto(origin+route+'/');
+      assert.equal(await page.locator('h1').count(),1);
+      assert.equal(await page.locator('.directory-menu a').count(),4);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);
+      assert.equal(await page.locator('canvas').count(),0);
+      assert.equal(await page.locator('link[rel=canonical]').count(),1);
+      await page.locator('.directory summary').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('.directory').getAttribute('open'),'');
+    }
+  }
+  for(const route of ['privacy','terms','sitemap.xml','robots.txt'])assert.equal((await page.request.get(origin+route)).status(),200);
+  assert.deepEqual(errors,[],'Browser page errors');
+  console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
 } finally {await browser.close();server.kill()}

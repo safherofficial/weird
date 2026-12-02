@@ -28,12 +28,12 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(social([0]*6),(0,100))
         self.assertEqual(social([100,0,0,0,0,0]),(25,100))
 
-    def test_publication_cycle(self):
+    def test_draft_cycle_never_publishes(self):
         import json, os, tempfile
         from pathlib import Path
         from unittest.mock import patch
         from ct import engine
-        page="github-pages/editorial/index.html"
+        page="github-pages/breaking-trenches/index.html"
         template=Path(page).read_text()
         rows=[dict(r,title=t,url="https://example.org/"+str(i)) for i,(r,t) in enumerate(zip(self.rows,["Creator coin wallet disputed","Platform responds to reported transfers"]))]
         def embed(url,ttl):
@@ -48,12 +48,14 @@ class DeskTests(unittest.TestCase):
                 Path(".ct-cache").mkdir()
                 Path(page).parent.mkdir(parents=True)
                 Path(page).write_text(template)
-                archive=Path("ct/editions.json")
-                archive.write_text("[]")
+                archive=Path(".ct-cache/drafts.json")
                 engine.run()
                 first=archive.read_bytes()
                 self.assertEqual(len(json.loads(first)),1)
-                self.assertIn("Statement for this integration test",Path(page).read_text())
+                self.assertIn("Statement for this integration test",first.decode())
+                self.assertEqual(Path(page).read_text(),template)
+                self.assertEqual(json.loads(first)[0]["status"],"UNDER REVIEW")
+                self.assertEqual(json.loads(first)[0]["section"],"rug-report")
                 engine.run()
                 self.assertEqual(archive.read_bytes(),first)
             finally:os.chdir(cwd)
