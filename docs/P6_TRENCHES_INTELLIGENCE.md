@@ -1,5 +1,5 @@
 # P6 — Trenches Intelligence / multi-source discovery
-Status: P6.1–P6.5 and internal narrative queue integrated. P6.6 adds build-generated curated public Source Watch and scheduled review suggestions on the source-watch branch. Public updates require a reviewed selection; automated research is never silently published. Calibrated attention and provider live-run validation remain pending.
+Status: P6.1–P6.5 and internal narrative queue integrated. P6.6 curated public Source Watch and scheduled review suggestions integrated. Public updates require a reviewed selection; automated research is never silently published. Calibrated attention and provider live-run validation remain pending.
 Updated: 2026-12-02.
 
 ## Editorial objective
