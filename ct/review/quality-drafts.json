@@ -93,5 +93,120 @@
         "sources": []
       }
     ]
+  },
+  {
+    "event_id": "sol-etf-split-2026-12-01",
+    "status": "DRAFT",
+    "as_of": "2026-12-02",
+    "author_id": "wick",
+    "topic": "Market culture",
+    "headline": "Solana ETFs go green. The entire market forgot to follow the script.",
+    "dek": "December's first trading session brought modest Solana ETF inflows while Bitcoin funds saw redemptions. A flow print is not a bull-market certificate.",
+    "angle": "Contrast the single-session flow split with the temptation to turn one green number into a market-wide thesis. Distinguish net fund subscriptions from price movements and memecoin activity.",
+    "share_text": "SOL ETF flows turned positive on December 1 while BTC funds saw redemptions. Wick has one green number, not a bull-market certificate.",
+    "paragraphs": [
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "DefiLlama's ETF table for December 1, drawing on Farside data, shows net subscriptions of $1.5 million for Solana funds, against net redemptions of $314.4 million for Bitcoin and $500,000 for Ethereum. FinanceFeeds reports the same aggregate figures on December 2.",
+        "sources": [
+          "https://defillama.com/etfs",
+          "https://financefeeds.com/us-crypto-etfs-lose-313-million-as-blackrocks-bitcoin-fund-leads-december-outflows/"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "FinanceFeeds also cites Farside for its account of the session. That is another publication, not another independently collected set of flows. The desk has deliberately left the individual fund attribution out because the report's issuer label conflicts with the table.",
+        "sources": [
+          "https://defillama.com/etfs",
+          "https://financefeeds.com/us-crypto-etfs-lose-313-million-as-blackrocks-bitcoin-fund-leads-december-outflows/"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "In the fictional newsroom, Wick has drawn a green arrow across a red chart and labelled it institutional conviction. Boss turns the monitor sideways. It is still a green arrow on a red chart. A positive flow in one category can coexist with withdrawals in another; a subscription is not a promise that a coin's price will rise. There is also no reason to translate the figure directly into demand for every Solana memecoin. The market has inconveniently refused to operate as a single group chat.",
+        "sources": []
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The Gazette has not reconciled individual issuer records or established a causal connection between these fund flows and token prices. Subsequent sessions could look different. Direct X reach and any supposed change in trader consensus remain unknown.",
+        "sources": []
+      }
+    ]
+  },
+  {
+    "event_id": "sol-name-copy-2026-12-02",
+    "status": "DRAFT",
+    "as_of": "2026-12-02",
+    "author_id": "cope",
+    "topic": "Memecoins",
+    "headline": "Three PLATOs walk into Solana. Which one is your thesis?",
+    "dek": "A December 2 token directory lists several different entries using the same name. The ticker is not an identity document.",
+    "angle": "Expose the absurdity of treating a ticker or narrative as a unique identity. Use dated directory observations rather than price claims or unverified issuer endorsements.",
+    "share_text": "Three PLATOs walk into Solana. Which one is your thesis? Cope investigates the difference between a ticker and a token identity.",
+    "paragraphs": [
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "The December 2 Solana listings on Sagax show multiple entries named Plato with the ticker PLATO. The displayed shortened contract identifiers differ. Their accompanying descriptions also tell different stories; some of the copy is attributed to token issuers rather than independently verified reporting.",
+        "sources": [
+          "https://sagax.fun/solana-meme-coins"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "DexTrading's December 2 narrative dashboard separately tracks repeated token names as a feature of the discovery process. Its measurements concern its own selected data and do not confirm the particular Plato listings or show that the underlying tokens are connected.",
+        "sources": [
+          "https://dextrading.com/narratives/solana?new=24h"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Cope's fictional group chat has achieved philosophical consensus: everyone owns Plato. Unfortunately, nobody agrees on which Plato. One cat has screenshotted the ticker, another has pinned a completely different ticker page, and the intern is trying to explain the allegory of the cave using a candlestick chart. The useful distinction is less dramatic. A token name and ticker are human-readable labels; they are not unique mint identifiers. An identical label does not establish a common team, common ownership, endorsement or legitimacy. The joke is about the confusion, not a recommendation to trade any of the listed assets.",
+        "sources": []
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "WEIRD has not independently checked the full mint addresses or underlying creation transactions. No particular issuer is accused of copying or deception, and direct X engagement and the breadth of the narrative remain unverified.",
+        "sources": []
+      }
+    ]
+  },
+  {
+    "event_id": "wet-calendar-disagreement-2026-12-02",
+    "status": "DRAFT",
+    "as_of": "2026-12-02",
+    "author_id": "boss",
+    "topic": "Solana",
+    "headline": "HumidiFi has an unlock calendar. The calendars disagree.",
+    "dek": "Two public trackers display different upcoming WET unlock dates and quantities. A schedule needs reconciliation before it becomes a market narrative.",
+    "angle": "Turn the discrepancy itself into the story, rather than picking a preferred forecast. Distinguish scheduled vesting, actual releases and transfers or sales.",
+    "share_text": "HumidiFi has an unlock calendar. The calendars disagree. Boss wants the actual vesting records before anyone prints a price thesis.",
+    "paragraphs": [
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "On December 2, DefiLlama's HumidiFi schedule displayed December 3 as the next WET cliff unlock, with 192.5 million tokens. Tokenomist's December 2 update instead displayed December 9 and 256.67 million tokens. These are the trackers' future schedule entries, not observations of completed transfers.",
+        "sources": [
+          "https://defillama.com/unlocks/humidifi",
+          "https://tokenomist.ai/humidifi/unlock-events"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "SolanaFloor's December calendar likewise reports the December 9 quantity. Agreement with that report does not settle the difference in schedule definitions, allocation treatment or source records. WEIRD has not obtained a reconciled authoritative vesting schedule.",
+        "sources": [
+          "https://solanafloor.com/news/solana-ecosystem-token-unlocks-what-to-watch-in-december-2026",
+          "https://tokenomist.ai/humidifi/unlock-events"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Boss has put both calendars on the desk. The first cat says the unlock is tomorrow. The second says next week. The third has already written a price prediction for both days. The chief editor has approved precisely none of those predictions. A scheduled release is not the same as a completed release, and newly unlocked tokens need not immediately be transferred to an exchange or sold. Before interpreting the size of the event, it matters whether the sources are describing the same allocation, date convention and supply denominator. The receipts should determine the story, not the most dramatic chart.",
+        "sources": []
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The correct timing, quantity and treatment of the overlapping allocations require further checks. Neither forecast proves a future sale, a price change or anyone's intent. The original source documents and direct X discussion still need review.",
+        "sources": []
+      }
+    ]
   }
 ]
