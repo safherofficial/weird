@@ -44,7 +44,8 @@ def get(url, ttl):
             if e.code in (403,404,429):path.write_text(json.dumps({"checked":NOW,"body":""}))
             return ""
     except (OSError,ValueError) as e:
-        print(urlsplit(url).hostname,type(e).__name__)
+        print(host,type(e).__name__)
+        BLOCKED.add(host)
         return ""
     item["checked"]=NOW
     path.write_text(json.dumps(item))
@@ -82,7 +83,7 @@ def discovery():
             seeds.update(refs(hit.get("url") or "",NOW))
     return seeds
 
-def reporting():
+def reporting(seeds=None):
     rows=[]
     for publisher,url in CFG["feeds"].items():
         try:items=ET.fromstring(get(url,10800)).findall(".//item")
@@ -99,8 +100,16 @@ def reporting():
                 rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
                                  niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body))))
     after=dt.datetime.fromtimestamp((NOW//10800)*10800-259200,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-    for publisher,endpoint in CFG["publications"].items():
-        items=jsonget(endpoint+"?per_page=50&orderby=date&after="+quote(after)+"&_fields=date_gmt,title,link,content",10800)
+    requests=[(publisher,endpoint+"?per_page=35&orderby=date&after="+quote(after),10800)
+              for publisher,endpoint in CFG["publications"].items()]
+    # Resolve discovered originals against publisher search even outside the front page.
+    # Per-run fanout is bounded. An account-name match alone never counts as a receipt.
+    actors=sorted(set((seeds or {}).values()),key=lambda a:(a not in CFG["handles"],a))
+    for actor in actors[:3]:
+        for publisher,endpoint in CFG["publications"].items():
+            requests.append((publisher,endpoint+"?per_page=6&search="+quote(actor)+"&after="+quote(after),3500))
+    for publisher,url,ttl in requests:
+        items=jsonget(url+"&_fields=date_gmt,title,link,content",ttl)
         if not isinstance(items,list):continue
         for item in items:
             try:
@@ -141,7 +150,7 @@ def social(components):
 def clean(text):return html.unescape(re.sub("<[^>]+>"," ",text)).strip()
 def run():
     seeds=discovery()
-    rows=reporting()
+    rows=reporting(seeds)
     entities={actor:r["stamp"] for r in rows for actor in r["posts"].values()}
     if entities:(CACHE / "entities.json").write_text(json.dumps(dict(sorted(entities.items(),key=lambda x:-x[1])[:16])))
     archive=Path("ct/editions.json")
@@ -185,13 +194,13 @@ def render(ledger):
     esc=html.escape
     articles=[]
     for e in ledger:
-        posts=e["statements"]
+        posts=sorted(e["statements"],key=lambda s:int(s["url"].split("/")[-1]))
         anchor=e.get("anchor","ct-"+min(e["posts"]))
         subject=esc(e["reports"][0]["title"])
         date=dt.datetime.fromtimestamp(e["published"],dt.timezone.utc).date()
         people=" and ".join("@"+s["actor"] for s in posts[:2])
         paragraphs="".join('<p><a href="'+esc(s["url"],quote=True)+'">@'+esc(s["actor"])+'</a> · “'+esc(s["excerpt"])+'…”</p>' for s in posts)
-        reports="".join('<li><a href="'+esc(r["url"],quote=True)+'">'+esc(r["source"])+' — '+esc(r["title"])+'</a></li>' for r in sorted(e["reports"],key=lambda r:r["stamp"]))
+        reports="".join('<li><a href="'+esc(r["url"],quote=True)+'">'+dt.datetime.fromtimestamp(r['stamp'],dt.timezone.utc).strftime('%d %b %H:%M UTC')+' · '+esc(r["source"])+' — '+esc(r["title"])+'</a></li>' for r in sorted(e["reports"],key=lambda r:r["stamp"]))
         topic=" ".join(r["title"] for r in e["reports"])
         if re.search(r"hack|wallet|compromis",topic,re.I):
             angle="The ledger can timestamp a transfer to the second. Its customer service department remains spectacularly unhelpful on the question of who had the keys. A wallet label is the beginning of that inquiry."
@@ -201,7 +210,7 @@ def render(ledger):
             angle="A community can inherit the group chat in a minute. Ownership of the contracts, the treasury and yesterday’s promises takes rather more paperwork."
         else:
             angle="In the trenches, a position comes with two entry prices: what the exchange charged and what changing your mind will cost in the group chat."
-        articles.append(f'<article id="{anchor}"><small>CT DESK · {date} UTC</small><h3>{esc(people)} on the record</h3><p>{esc(e["reports"][0]["source"])} reported: “{subject}”.</p><p>{angle}</p><h4>On the record</h4>{paragraphs}<p>CT Attention Proxy {e["proxy"]}/100 · indirect evidence. Direct engagement unavailable. These accounts represent only the linked statements.</p><details><summary>Reporting and chronology</summary><ul>{reports}</ul></details></article>')
+        articles.append(f'<article id="{anchor}"><small>CT DESK · {date} UTC</small><h3>{esc(people)} on the record</h3><p>{esc(e["reports"][0]["source"])} reported: “{subject}”.</p><p>{angle}</p><h4>On the record</h4>{paragraphs}<p>CT Attention Proxy {e["proxy"]}/100 · indirect evidence from {len(e["posts"])} linked originals and {len(set(r["source"] for r in e["reports"]))} publishers. Direct engagement unavailable.</p><details><summary>Reporting and chronology</summary><ul>{reports}</ul></details></article>')
     path=Path("github-pages/editorial/index.html")
     page=path.read_text()
     page=re.sub(r"<!--CT-START-->.*?<!--CT-END-->",lambda _: "<!--CT-START-->"+"".join(articles)+"<!--CT-END-->",page,flags=re.S)

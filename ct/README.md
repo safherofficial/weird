@@ -11,3 +11,5 @@ The dated ANSEM archive uses attributed reporting independently of automated pub
 At 24 scheduled runs/day there are about 720 starts per 30 days. At one billed minute per run that is 720 minutes, with a five-minute timeout bounding scheduled runner time at 3,600 minutes before Pages builds. Actual timing and allowance depend on GitHub runner and repository settings. Only a changed validated ledger triggers an automated Pages build. Cache entries expire locally after seven days. No Vercel job is invoked.
 
 Published WordPress REST collections supplement RSS when feeds omit embedded original posts. DEX Screener profile links may identify a specific status; pricing and paid profile exposure carry no selection weight. A provider returning 403 or 429 is skipped for the rest of the run. Post authors and independently owned accounts are different quantities; the latter remains unknown.
+
+Public X links discovered on social indexes and DEX profiles drive bounded publisher searches for up to three named actors per refresh. Search results still require recent original-status links. Duplicated headlines cannot satisfy the publisher coverage gate.

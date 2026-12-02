@@ -23,7 +23,6 @@
   "publications": {
     "Bitcoinist": "https://bitcoinist.com/wp-json/wp/v2/posts",
     "NewsBTC": "https://www.newsbtc.com/wp-json/wp/v2/posts",
-    "CryptoSlate": "https://cryptoslate.com/wp-json/wp/v2/posts",
-    "Decrypt": "https://decrypt.co/wp-json/wp/v2/posts"
+    "CryptoSlate": "https://cryptoslate.com/wp-json/wp/v2/posts"
   }
 }
