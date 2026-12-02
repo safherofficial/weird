@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from ct.publish import validate,publish,SECTIONS,safe_url
 from ct.engine import allowed_request
+from ct.authors import AUTHORS, BY_ID, validate_registry
 
 class PublicationGateTests(unittest.TestCase):
     def setUp(self):
@@ -42,7 +43,7 @@ class PublicationGateTests(unittest.TestCase):
             root=Path(d)
             for section in SECTIONS:
                 (root/section).mkdir()
-                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->")
+                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->"+("<!--ROSTER-START--><!--ROSTER-END-->" if section=="breaking-trenches" else ""))
             ledger=root/"approved.json"
             ledger.write_text(json.dumps([self.article]))
             self.assertEqual(publish(ledger,root),1)
@@ -52,7 +53,7 @@ class PublicationGateTests(unittest.TestCase):
 
     def wire_fixture(self,slug="test-dispatch",suffix="one"):
         a=copy.deepcopy(self.article)
-        a.update(section="breaking-trenches",slug=slug,topic="Launchpads",verdict="A fictional verdict used only in the test fixture.",event_id=("a" if suffix=="one" else "b")*64,headline="Editorial fixture "+suffix)
+        a.update(section="breaking-trenches",slug=slug,topic="Launchpads",author_id="byte",byline="Byte",verdict="A fictional verdict used only in the test fixture.",event_id=("a" if suffix=="one" else "b")*64,headline="Editorial fixture "+suffix)
         a["paragraphs"][0]["text"]="A source-backed fictional test statement "+suffix+" </script><script>."
         return a
 
@@ -65,7 +66,7 @@ class PublicationGateTests(unittest.TestCase):
             root=Path(d)
             for section in SECTIONS:
                 (root/section).mkdir()
-                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->")
+                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->"+("<!--ROSTER-START--><!--ROSTER-END-->" if section=="breaking-trenches" else ""))
             ledger=root/"approved.json"
             ledger.write_text(json.dumps([first,second]))
             self.assertEqual(publish(ledger,root),2)
@@ -85,6 +86,10 @@ class PublicationGateTests(unittest.TestCase):
             self.assertIn("The Trenches Perspective",page)
             self.assertIn("THE CHIEF’S VERDICT",page)
             self.assertIn("The Receipts",page)
+            self.assertIn("ABOUT THE FICTIONAL AUTHOR",page)
+            self.assertIn('href="../../#author-byte"',page)
+            self.assertEqual(desk.count('class="cat-profile"'),4)
+            self.assertIn('id="author-boss"',desk)
             self.assertNotIn("</script><script>",page)
             self.assertIn("twitter.com/intent/tweet?",page)
             self.assertGreaterEqual(reading_minutes(first),1)
@@ -100,3 +105,14 @@ class PublicationGateTests(unittest.TestCase):
         a["topic"]="Solana"
         a["approval"]="UNDER REVIEW"
         with self.assertRaises(ValueError):validate([a],self.now)
+
+    def test_registered_author_and_beat(self):
+        for changes in ({"author_id":"unknown"},{"byline":"Different Cat"},{"author_id":"wick","byline":"Wick"},{"reviewer":"Boss"}):
+            a=self.wire_fixture()
+            a.update(changes)
+            with self.assertRaises(ValueError):validate([a],self.now)
+        a=self.wire_fixture()
+        self.assertEqual(validate([a],self.now),[a])
+        self.assertEqual(len(BY_ID),4)
+        bad=copy.deepcopy(AUTHORS);bad[0]["fur"]='"><script>'
+        with self.assertRaises(ValueError):validate_registry(bad)

@@ -8,14 +8,18 @@ import re
 import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
+if __package__:
+    from .authors import author_for, byline as cat_byline, author_bio, roster, TOPICS
+else:
+    from authors import author_for, byline as cat_byline, author_bio, roster, TOPICS
 
 SECTIONS = ("breaking-trenches", "rug-report", "community")
 SITE = "https://safherofficial.github.io/weird/"
 WIRE = "breaking-trenches"
-TOPICS = ("Launchpads", "Market culture", "Memecoins", "Platform updates", "Timeline culture", "Solana")
 STATUSES = ("DOCUMENTED", "UNDER REVIEW", "DISPUTED", "INCONCLUSIVE", "CORRECTED", "CLOSED")
 KINDS = ("VERIFIED FACT", "ATTRIBUTED STATEMENT", "ALLEGATION", "EDITORIAL INTERPRETATION", "UNKNOWN")
 MARKER = re.compile(r"<!--APPROVED-START-->[\s\S]*?<!--APPROVED-END-->")
+ROSTER_MARKER = re.compile(r"<!--ROSTER-START-->[\s\S]*?<!--ROSTER-END-->")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{2,99}\Z")
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 POST = re.compile(r"https://(?:www\.)?(?:x|twitter)\.com/[A-Za-z0-9_]{1,15}/status/\d{15,20}(?:[?#].*)?\Z")
@@ -58,7 +62,8 @@ def validate(articles, now=None):
         require(valid_text(a.get("headline"),8,200) and valid_text(a.get("dek"),12,500),"Headline and subtitle required")
         require(valid_text(a.get("byline"),3,100) and valid_text(a.get("angle"),35,2000),"Byline and original editorial angle required")
         if section==WIRE:
-            require("topic" not in a or a["topic"] in TOPICS,"Invalid Breaking Trenches topic")
+            require(a.get("topic") in TOPICS,"Invalid Breaking Trenches topic")
+            author_for(a)
             require("verdict" not in a or valid_text(a["verdict"],8,300),"Invalid Chief verdict")
         event_id=a.get("event_id","")
         require(isinstance(event_id,str) and HEX.fullmatch(event_id),"Event fingerprint required")
@@ -114,7 +119,7 @@ def wire_card(a,lead=False):
     url="articles/"+a["slug"]+"/"
     topic=e(a.get("topic","Solana"))
     date=e(a["published_at"][:10])
-    return f'<article class="wire-card{" wire-card-lead" if lead else ""}" id="{e(a["slug"])}"><a class="wire-card-art" href="{url}" aria-label="{e(a["headline"],quote=True)}"><span>W. / DESK 01</span><strong>{topic}</strong><span>THE TRENCHES GAZETTE · {"LEAD STORY" if lead else "DISPATCH"}</span></a><div class="wire-card-copy"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{date}</time><span>{reading_minutes(a)} MIN READ</span></div><h3><a href="{url}">{e(a["headline"])}</a></h3><p>{e(a["dek"])}</p><div class="wire-card-footer"><span>By {e(a["byline"])}</span><a class="wire-read" href="{url}" aria-label="Read: {e(a["headline"],quote=True)}">READ STORY ↗</a></div></div></article>'
+    return f'<article class="wire-card{" wire-card-lead" if lead else ""}" id="{e(a["slug"])}"><a class="wire-card-art" href="{url}" aria-label="{e(a["headline"],quote=True)}"><span>W. / DESK 01</span><strong>{topic}</strong><span>THE TRENCHES GAZETTE · {"LEAD STORY" if lead else "DISPATCH"}</span></a><div class="wire-card-copy"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{date}</time><span>{reading_minutes(a)} MIN READ</span></div><h3><a href="{url}">{e(a["headline"])}</a></h3><p>{e(a["dek"])}</p><div class="wire-card-footer">{cat_byline(a)}<a class="wire-read" href="{url}" aria-label="Read: {e(a["headline"],quote=True)}">READ STORY ↗</a></div></div></article>'
 
 def wire_front(articles):
     if not articles:
@@ -127,6 +132,7 @@ def wire_detail(a,articles):
     e=html.escape
     title=e(a["headline"],quote=True); dek=e(a["dek"],quote=True)
     byline=e(a["byline"]); topic=e(a.get("topic","Solana"))
+    persona=author_for(a)
     canonical=article_url(a)
     share="https://twitter.com/intent/tweet?"+urlencode({"text":a["headline"],"url":canonical})
     source_numbers={s["url"]:i+1 for i,s in enumerate(a["sources"])}
@@ -146,9 +152,9 @@ def wire_detail(a,articles):
     related_section=f'<section class="wire-related"><h2>More from the trenches</h2><ul>{related_html}</ul></section>' if related else ""
     nav="".join(f'<a href="../../../{route}/"'+(' aria-current="true"' if route==WIRE else '')+f'>{label}</a>' for route,label in ((WIRE,"Breaking Trenches"),("rug-report","Rug Report"),("community","Community"),("manifest","Manifest")))
     # JSON-LD is serialized, then made safe for an HTML script context.
-    structured={"@context":"https://schema.org","@type":"Article","headline":a["headline"],"description":a["dek"],"datePublished":a["published_at"],"dateModified":a["reviewed_at"] if timestamp(a["reviewed_at"])>timestamp(a["published_at"]) else a["published_at"],"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":a["byline"]},"publisher":{"@type":"Organization","name":"WEIRD — The Trenches Gazette"},"image":[SITE+"assets/newsroom-preview.jpg"],"articleSection":a.get("topic","Solana"),"inLanguage":"en"}
+    structured={"@context":"https://schema.org","@type":"Article","headline":a["headline"],"description":a["dek"],"datePublished":a["published_at"],"dateModified":a["reviewed_at"] if timestamp(a["reviewed_at"])>timestamp(a["published_at"]) else a["published_at"],"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":"WEIRD — The Trenches Gazette","url":SITE},"publisher":{"@type":"Organization","name":"WEIRD — The Trenches Gazette"},"image":[SITE+"assets/newsroom-preview.jpg"],"articleSection":a.get("topic","Solana"),"inLanguage":"en"}
     ld=json.dumps(structured,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches</title><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="The Trenches Gazette"><meta property="og:image" content="{SITE}assets/newsroom-preview.jpg"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{SITE}assets/newsroom-preview.jpg"><script type="application/ld+json">{ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>WEIRD / INDEPENDENT TRENCHES NEWSROOM</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">W.</span><span class="brand-copy"><strong>THE TRENCHES GAZETTE</strong><small>FACTS FIRST / FERAL SECOND</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline"><span>By <strong>{byline}</strong></span><a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div><div class="wire-detail-art" aria-hidden="true"><span>W. / DESK 01</span><strong>{topic}</strong><span>REAL EVENTS. ORIGINAL SATIRE.</span></div></header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section("The Trenches Perspective",satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section><a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE THIS STORY ON X ↗</a></div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div></article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches</title><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="The Trenches Gazette"><meta property="og:image" content="{SITE}assets/newsroom-preview.jpg"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{SITE}assets/newsroom-preview.jpg"><script type="application/ld+json">{ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>WEIRD / INDEPENDENT TRENCHES NEWSROOM</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">W.</span><span class="brand-copy"><strong>THE TRENCHES GAZETTE</strong><small>FACTS FIRST / FERAL SECOND</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline">{cat_byline(a,"../../")}<a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div><div class="wire-detail-art" aria-hidden="true"><span>W. / DESK 01</span><strong>{topic}</strong><span>REAL EVENTS. ORIGINAL SATIRE.</span></div></header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section("The Trenches Perspective",satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section><a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE THIS STORY ON X ↗</a></div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div>{author_bio(a,"../../")}</article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
 
 def publish(ledger, output):
     articles=validate(json.loads(ledger.read_text(encoding="utf-8")))
@@ -164,7 +170,11 @@ def publish(ledger, output):
             body=wire_front(selected)
         else:
             body="".join(render_article(a) for a in selected) or '<p>No new story has cleared editorial review.</p>'
-        outputs[page]=MARKER.sub(lambda _:"<!--APPROVED-START-->"+body+"<!--APPROVED-END-->",content)
+        updated=MARKER.sub(lambda _:"<!--APPROVED-START-->"+body+"<!--APPROVED-END-->",content)
+        if section==WIRE:
+            require(len(ROSTER_MARKER.findall(updated))==1,"Missing or duplicate newsroom marker")
+            updated=ROSTER_MARKER.sub(lambda _:"<!--ROSTER-START-->"+roster(wire)+"<!--ROSTER-END-->",updated)
+        outputs[page]=updated
     # Only the dedicated generated subtree is replaced; unapproved or withdrawn
     # entries cannot survive a rebuild as orphaned public article URLs.
     article_dir=output/WIRE/"articles"
