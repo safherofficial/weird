@@ -1,0 +1,97 @@
+[
+  {
+    "event_id": "pump-block0-2026-11-25",
+    "status": "DRAFT",
+    "as_of": "2026-12-02",
+    "author_id": "byte",
+    "topic": "Launchpads",
+    "headline": "Pump.fun built a toll booth. The toll is still zero.",
+    "dek": "The proposed Block0 fee targets trades in a token's creation block. As of December 2, the official schedule still listed 0%.",
+    "angle": "The technical ability to impose a charge is not the same thing as its activation. Even an active fee cannot establish that apparently separate wallets share an owner. The desk wants a measurable change, not another victory lap on the timeline.",
+    "artwork_id": "block0-toll",
+    "share_text": "Pump.fun built a toll booth. The toll is still zero. Byte reads the fee schedule before declaring bundling dead.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Pump.fun's fee schedule, updated November 30 and inspected December 2, lists the Block0 fee at 0%. It describes a program upgrade on November 27. Having a fee mechanism in the program is different from charging a nonzero fee.",
+        "sources": [
+          "https://pump.fun/docs/fees"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "The November 25 announcement, as reported by The Defiant, proposed a charge starting December 4 on eligible trades in a coin's creation block. The original X announcement is linked, but this desk could not inspect it directly.",
+        "sources": [
+          "https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4",
+          "https://x.com/Pumpfun/status/2125719336228937841"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The official schedule excludes purchases by the designated creator wallet, transactions in later blocks, PumpSwap trades and coins created before the November 27 upgrade. The mechanism changes the cost of eligible early trades; it does not ban early trading.",
+        "sources": [
+          "https://pump.fun/docs/fees"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "Commercial analytics provider Pumpdata.fun reports that 169,455 of 746,909 SOL-quoted launches in its November 1–23 sample had a buy from a non-deployer wallet in the creation block (22.7%). Its Reddit cross-post repeats the same study. WEIRD has not independently replicated the count.",
+        "sources": [
+          "https://pumpdata.fun/research/pump-fun-block-0-buys",
+          "https://www.reddit.com/r/pumpdatafun/comments/1y5stnr/pumpfuns_block0_fee_who_pays_how_much_and_the/"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "In our fictional newsroom, Byte is inspecting a miniature toll booth. Boss has already confiscated the press release that declares bundling dead. A receipt for an early buy is not a family tree for the wallets involved.",
+        "sources": []
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "Whether a nonzero fee will actually activate on December 4, its eventual rate and its measurable effect on launch distribution remain open. A same-block purchase does not establish common wallet ownership. Direct X engagement is unverified.",
+        "sources": []
+      }
+    ]
+  },
+  {
+    "event_id": "pump-orderbook-2026-11-29",
+    "status": "DRAFT",
+    "as_of": "2026-12-02",
+    "author_id": "byte",
+    "topic": "Platform updates",
+    "headline": "Pump.fun adds an order book. Conviction still has no bid.",
+    "dek": "The announced perps interface adds market depth and price selection. More visible orders do not guarantee better fills.",
+    "angle": "An order book offers information, not a promise of execution. A trader needs to distinguish displayed depth, actual fills and leveraged exposure. The Gazette is examining the product change, not recommending trading.",
+    "artwork_id": "orderbook-circus",
+    "share_text": "Pump.fun adds an order book. Conviction still has no bid. Byte explains why displayed depth is not a guarantee of execution.",
+    "paragraphs": [
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "Coverage from November 30 describes Pump.fun's November 29 announcement of a perpetual-futures order book: quoted market prices and spread, up to 20 levels on each side and selectable prices for limit orders. The linked original X post was not directly inspected by WEIRD.",
+        "sources": [
+          "https://crypto.news/pump-fun-order-book-perpetual-futures-trading/",
+          "https://www.pumpfunnews.com/news/pump-fun-perps-orderbooks-live.html",
+          "https://x.com/Pumpfun/status/2127116724034257103"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "The crypto.news report identifies Hyperliquid as the underlying protocol. Both reports cover the same company announcement; neither establishes that WEIRD independently tested the live trading interface.",
+        "sources": [
+          "https://crypto.news/pump-fun-order-book-perpetual-futures-trading/",
+          "https://www.pumpfunnews.com/news/pump-fun-perps-orderbooks-live.html"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte's fictional desk now has a monitor for bids and a monitor for asks. Boss is looking for the order that fills a trader's need for validation. No such order appears in our imaginary machine.",
+        "sources": []
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "Actual market depth over time, fill quality, trader outcomes and direct X reach remain unverified. A more detailed display is not evidence that execution has improved.",
+        "sources": []
+      }
+    ]
+  }
+]

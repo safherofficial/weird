@@ -34,6 +34,8 @@ jobs:
           queue=.ct-cache/narratives.json
           if [ "$MODE" = discovery ]; then queue=.ct-cache/discovery-narratives.json; fi
           python3 ct/source_watch.py --queue "$queue" --output .ct-cache/watch-review.json
+      - name: Check structured editorial drafts
+        run: python3 -m ct.quality --strict --output .ct-cache/quality-report.json
       - name: Preserve candidate brief for editorial review
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
@@ -46,5 +48,6 @@ jobs:
             .ct-cache/narratives.json
             .ct-cache/discovery-narratives.json
             .ct-cache/watch-review.json
+            .ct-cache/quality-report.json
           if-no-files-found: ignore
           retention-days: 3

@@ -1,0 +1,35 @@
+import copy
+import datetime as dt
+import unittest
+from ct.quality import ROOT,read,build_report
+class EditorialQualityTests(unittest.TestCase):
+    def setUp(self):
+        self.now=dt.date(2026,12,2)
+        self.packs=read(ROOT/"review"/"evidence-packs.json")
+        self.drafts=read(ROOT/"review"/"quality-drafts.json")
+    def report(self,drafts=None,date=None):
+        return build_report(self.drafts if drafts is None else drafts,self.packs,date or self.now)["drafts"]
+    def test_real_drafts_unapproved(self):
+        rows=self.report()
+        self.assertEqual(len(rows),2)
+        for r in rows:
+            self.assertEqual(r["errors"],[])
+            self.assertFalse(r["publication_allowed"])
+            self.assertIsNone(r["quality_score"])
+            self.assertTrue(r["manual_checklist"])
+        self.assertTrue(any("No verified-fact" in s for s in rows[1]["holds"]))
+    def test_uninspected_primary_not_verified(self):
+        d=copy.deepcopy(self.drafts[1]);d["paragraphs"][0]["kind"]="VERIFIED FACT"
+        self.assertTrue(any("inspected primary" in s for s in self.report([d])[0]["errors"]))
+    def test_no_fake_approval_or_unknown_source(self):
+        d=copy.deepcopy(self.drafts[0]);d["reviewer"]="Boss";d["paragraphs"][0]["sources"]=["https://example.org/fake"]
+        self.assertTrue(any("Unsupported draft" in s for s in self.report([d])[0]["errors"]))
+        self.assertTrue(any("unknown or repeated source" in s for s in self.report([d])[0]["errors"]))
+    def test_future_and_stale(self):
+        d=copy.deepcopy(self.drafts[0]);d["as_of"]="2026-12-03"
+        self.assertTrue(self.report([d])[0]["errors"])
+        self.assertTrue(any("milestone" in s for s in self.report(date=dt.date(2026,12,4))[0]["holds"]))
+    def test_satire_cannot_lead_and_duplicate(self):
+        d=copy.deepcopy(self.drafts[0]);d["paragraphs"][0],d["paragraphs"][4]=d["paragraphs"][4],d["paragraphs"][0]
+        self.assertTrue(any("Lead with" in s for s in self.report([d])[0]["errors"]))
+        self.assertTrue(self.report([d,d])[1]["errors"])
