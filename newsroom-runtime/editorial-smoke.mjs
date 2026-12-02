@@ -14,6 +14,7 @@ export async function testEditorialPages(browser) {
       if(dir!=='assets')await cp(join('_site',dir,'index.html'),join(temp,dir,'index.html'));
     }
     await cp('_site/assets/gazette-desks.css',join(temp,'assets','gazette-desks.css'));
+    await cp('_site/assets/artwork',join(temp,'assets','artwork'),{recursive:true});
     execFileSync('python3',['-c',`import json, sys
 from pathlib import Path
 from ct.test_publish import PublicationGateTests
@@ -50,6 +51,11 @@ ledger.unlink()
       assert.equal(await page.locator('h1').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'article overflow '+width);
       assert.equal(await page.locator('.wire-receipts li').count(),2);
+      const illustration=page.locator('.wire-illustration img');
+      await illustration.scrollIntoViewIfNeeded();
+      await illustration.evaluate(img=>img.decode());
+      assert.equal(await illustration.evaluate(img=>img.naturalWidth),1200);
+      assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'),/assets\/artwork\/block0-toll\.png$/);
       const share=new URL(await page.locator('.wire-article-byline a.control').getAttribute('href'));
       assert.equal(share.searchParams.get('url'),'https://safherofficial.github.io/weird/breaking-trenches/articles/second-dispatch/');
       await page.locator('.wire-citations a').first().click();

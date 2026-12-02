@@ -1,4 +1,5 @@
 import * as esbuild from 'esbuild';
+import {buildArtwork} from './artwork.mjs';
 import {execFileSync} from 'node:child_process';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
@@ -14,6 +15,7 @@ if(config.socialXUrl!==null){
 }
 for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
+await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');
  const directory=page.match(/<nav class="directory-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];

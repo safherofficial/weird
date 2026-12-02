@@ -6,6 +6,8 @@
 
 **Proposed fictional byline: Byte (Protocol Correspondent).**
 
+**Artwork: block0-toll (illustration, not evidence).**
+
 **Launchpad dispatch · Announced 25 November · Scheduled 4 December 2026**
 
 *The first block of a memecoin's life is getting a new admission fee. Apparently, even being early has operating expenses now.*
@@ -28,6 +30,8 @@ Sources:
 ## The trenches get an order book. Emotional liquidity remains unavailable.
 
 **Proposed fictional byline: Byte (Protocol Correspondent).**
+
+**Artwork: orderbook-circus (illustration, not evidence).**
 
 **Platform dispatch · Announced 29 November 2026**
 

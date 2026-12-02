@@ -53,7 +53,7 @@ class PublicationGateTests(unittest.TestCase):
 
     def wire_fixture(self,slug="test-dispatch",suffix="one"):
         a=copy.deepcopy(self.article)
-        a.update(section="breaking-trenches",slug=slug,topic="Launchpads",author_id="byte",byline="Byte",verdict="A fictional verdict used only in the test fixture.",event_id=("a" if suffix=="one" else "b")*64,headline="Editorial fixture "+suffix)
+        a.update(section="breaking-trenches",slug=slug,topic="Launchpads",artwork_id="block0-toll",author_id="byte",byline="Byte",verdict="A fictional verdict used only in the test fixture.",event_id=("a" if suffix=="one" else "b")*64,headline="Editorial fixture "+suffix)
         a["paragraphs"][0]["text"]="A source-backed fictional test statement "+suffix+" </script><script>."
         return a
 
@@ -78,6 +78,9 @@ class PublicationGateTests(unittest.TestCase):
             page=detail.read_text()
             self.assertIn('rel="canonical" href="'+article_url(first)+'"',page)
             self.assertIn('property="og:title"',page)
+            self.assertIn("assets/artwork/block0-toll.png",page)
+            self.assertIn("assets/artwork/block0-toll.svg",page)
+            self.assertIn("Not a reconstruction",page)
             self.assertIn('name="twitter:card"',page)
             self.assertIn('application/ld+json',page)
             self.assertIn('href="../second-dispatch/"',page)
@@ -116,3 +119,15 @@ class PublicationGateTests(unittest.TestCase):
         self.assertEqual(len(BY_ID),4)
         bad=copy.deepcopy(AUTHORS);bad[0]["fur"]='"><script>'
         with self.assertRaises(ValueError):validate_registry(bad)
+
+    def test_artwork_registry_and_safe_fallback(self):
+        from ct.artwork import ARTWORK, artwork_for
+        from ct.publish import wire_detail
+        a=self.wire_fixture()
+        self.assertEqual(len(ARTWORK),2)
+        self.assertEqual(artwork_for(a)["id"],"block0-toll")
+        a["artwork_id"]="../secret"
+        with self.assertRaises(ValueError):validate([a],self.now)
+        del a["artwork_id"]
+        self.assertIsNone(artwork_for(a))
+        self.assertIn("assets/newsroom-preview.jpg",wire_detail(a,[a]))
