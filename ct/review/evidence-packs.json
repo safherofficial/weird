@@ -140,7 +140,7 @@
     "angle": "Contrast the single-session flow split with the temptation to turn one green number into a market-wide thesis. Distinguish net fund subscriptions from price movements and memecoin activity.",
     "unknowns": [
       "Whether subsequent sessions sustain the flow split.",
-      "Underlying fund data independently reconciled by WEIRD, price causality and direct X reach."
+      "Independent reconciliation against issuer records, price causality and direct X reach. No original X status identified."
     ],
     "sources": [
       {
@@ -164,6 +164,39 @@
         "kind": "secondary",
         "access": "inspected",
         "observed": "2026-12-02"
+      },
+      {
+        "url": "https://farside.co.uk/sol/",
+        "label": "Farside Investors Solana flow table — December 1 row",
+        "origin": "farside-dec1-flows",
+        "date": "2026-12-01",
+        "note": "Original provider's published table lists +1.5m USD net flow for December 1. This is inspection of the provider's table, not a reconstruction from each fund issuer's records.",
+        "kind": "primary",
+        "platform": "official documentation",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://farside.co.uk/btc/",
+        "label": "Farside Investors Bitcoin flow table — December 1 row",
+        "origin": "farside-dec1-flows",
+        "date": "2026-12-01",
+        "note": "Original provider's published table lists −314.4m USD net flow for December 1. This is inspection of the provider's table, not a reconstruction from each fund issuer's records.",
+        "kind": "primary",
+        "platform": "official documentation",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://farside.co.uk/eth/",
+        "label": "Farside Investors Ethereum flow table — December 1 row",
+        "origin": "farside-dec1-flows",
+        "date": "2026-12-01",
+        "note": "Original provider's published table lists −0.5m USD net flow for December 1. This is inspection of the provider's table, not a reconstruction from each fund issuer's records.",
+        "kind": "primary",
+        "platform": "official documentation",
+        "access": "inspected",
+        "observed": "2026-12-02"
       }
     ]
   },
@@ -176,7 +209,7 @@
     "relevance": 25,
     "angle": "Expose the absurdity of treating a ticker or narrative as a unique identity. Use dated directory observations rather than price claims or unverified issuer endorsements.",
     "unknowns": [
-      "Exact mint addresses and underlying launch records have not been independently checked.",
+      "Full mint identifiers appear in directory link targets, but individual detail pages did not expose readable records; underlying creation transactions not verified.",
       "No evidence that the projects share ownership, endorse each other, or represent a verified viral trend."
     ],
     "sources": [
@@ -185,7 +218,7 @@
         "label": "Sagax dated Solana listings, December 2",
         "origin": "sagax-dec2-listings",
         "date": "2026-12-02",
-        "note": "Lists three Plato/PLATO entries with different shortened contract identifiers; descriptions differ and include issuer-supplied material. Not a verified on-chain identity or endorsement.",
+        "note": "December 2 listing rechecked: three PLATO rows remain visible, with different shortened identifiers and different link targets. Token detail pages did not expose readable records. No chain-level verification or issuer endorsement.",
         "platform": "news website",
         "kind": "secondary",
         "access": "inspected",
@@ -213,7 +246,7 @@
     "relevance": 25,
     "angle": "Turn the discrepancy itself into the story, rather than picking a preferred forecast. Distinguish scheduled vesting, actual releases and transfers or sales.",
     "unknowns": [
-      "Reconciliation against the project's authoritative vesting schedule and on-chain records.",
+      "Reconciliation of the tracker models against actual vesting contracts and transfers; original project summary is historical. Tokenomist's event rows could not be reproduced on final check.",
       "Whether either listed future event occurs as displayed, and whether any unlocked tokens enter the market."
     ],
     "sources": [
@@ -233,10 +266,10 @@
         "label": "Tokenomist HumidiFi events, updated December 2 at 14:55 UTC",
         "origin": "tokenomist-wet-model",
         "date": "2026-12-02",
-        "note": "Lists December 9 as the next release, with 256.67m WET.",
+        "note": "Previously recorded tracker value could not be reproduced on the December 2 final check: the public event table had no readable rows. Do not rely on the earlier quantity in current copy.",
         "platform": "news website",
         "kind": "secondary",
-        "access": "inspected",
+        "access": "unavailable",
         "observed": "2026-12-02"
       },
       {
@@ -244,9 +277,31 @@
         "label": "SolanaFloor December unlock overview",
         "origin": "solanafloor-december-report",
         "date": "2026-11-30",
-        "note": "Reports December 9 and 256.67m WET. Underlying schedule provenance not independently reconciled by WEIRD.",
+        "note": "Reports December 9 and 256.67m WET. This differs in amount from Tokenomics.com; underlying schedule provenance has not been reconciled.",
         "platform": "news website",
         "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://app.tokenomics.com/tokenomics/humidifi/unlocks",
+        "label": "Tokenomics.com WET unlock schedule",
+        "origin": "tokenomics-wet-model",
+        "date": "2026-12-02",
+        "note": "Lists December 9 and 192.5m WET; page countdown and date labels do not agree, so cite the displayed absolute date, not countdown.",
+        "kind": "secondary",
+        "platform": "news website",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://www.humidifi.xyz/tokenomics",
+        "label": "HumidiFi original tokenomics summary, dated December 1 2025",
+        "origin": "humidifi-tokenomics-2025",
+        "date": "2025-12-01",
+        "note": "Project summary describes a general six-month proportional schedule over two years from TGE and an anticipated December 5, 2025 TGE. It is an old plan, not confirmation of the eventual launch date or current unlock execution.",
+        "kind": "primary",
+        "platform": "official documentation",
         "access": "inspected",
         "observed": "2026-12-02"
       }

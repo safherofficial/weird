@@ -40,7 +40,10 @@ class EditorialQualityTests(unittest.TestCase):
         self.assertTrue(any("referenced rather than" in s for s in rows[0]["holds"]))
         for r in rows[2:]:
             self.assertTrue(any("No original X status" in s for s in r["holds"]))
-            self.assertTrue(any("No verified-fact" in s for s in r["holds"]))
+            if r["event_id"]=="sol-name-copy-2026-12-02":
+                self.assertTrue(any("No verified-fact" in s for s in r["holds"]))
+            else:
+                self.assertFalse(any("No verified-fact" in s for s in r["holds"]))
             self.assertFalse(r["publication_allowed"])
             self.assertEqual(r["errors"],[])
         p=next(p for p in self.packs if p["id"]=="sol-etf-split-2026-12-01")
@@ -53,3 +56,12 @@ class EditorialQualityTests(unittest.TestCase):
             self.assertIsNotNone(a)
             self.assertIn("Editorial illustration",a["caption"])
             self.assertTrue((ROOT.parent/"github-pages"/"assets"/"artwork"/(a["id"]+".svg")).is_file())
+
+    def test_final_source_review(self):
+        rows=self.report()
+        for ident in ("sol-etf-split-2026-12-01","wet-calendar-disagreement-2026-12-02"):
+            row=next(r for r in rows if r["event_id"]==ident)
+            self.assertFalse(any("No verified-fact" in s for s in row["holds"]))
+            self.assertTrue(any("No original X status" in s for s in row["holds"]))
+        p=next(p for p in self.packs if p["id"]=="wet-calendar-disagreement-2026-12-02")
+        self.assertEqual(next(s for s in p["sources"] if "tokenomist.ai" in s["url"])["access"],"unavailable")

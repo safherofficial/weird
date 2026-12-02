@@ -106,16 +106,17 @@
     "share_text": "SOL ETF flows turned positive on December 1 while BTC funds saw redemptions. Wick has one green number, not a bull-market certificate.",
     "paragraphs": [
       {
-        "kind": "ATTRIBUTED STATEMENT",
-        "text": "DefiLlama's ETF table for December 1, drawing on Farside data, shows net subscriptions of $1.5 million for Solana funds, against net redemptions of $314.4 million for Bitcoin and $500,000 for Ethereum. FinanceFeeds reports the same aggregate figures on December 2.",
+        "kind": "VERIFIED FACT",
+        "text": "Farside Investors' own December 1 tables, checked December 2, list net flows of +$1.5 million for Solana ETFs, −$314.4 million for Bitcoin ETFs and −$500,000 for Ethereum ETFs. This is what the published tables show, not an independent reconstruction of issuer records.",
         "sources": [
-          "https://defillama.com/etfs",
-          "https://financefeeds.com/us-crypto-etfs-lose-313-million-as-blackrocks-bitcoin-fund-leads-december-outflows/"
+          "https://farside.co.uk/sol/",
+          "https://farside.co.uk/btc/",
+          "https://farside.co.uk/eth/"
         ]
       },
       {
         "kind": "ATTRIBUTED STATEMENT",
-        "text": "FinanceFeeds also cites Farside for its account of the session. That is another publication, not another independently collected set of flows. The desk has deliberately left the individual fund attribution out because the report's issuer label conflicts with the table.",
+        "text": "DefiLlama's December 1 overview and FinanceFeeds' December 2 report reproduce those aggregate values. They are additional publications of the same underlying dataset. The desk excludes fund-issuer attribution because the available reporting and table labels are inconsistent.",
         "sources": [
           "https://defillama.com/etfs",
           "https://financefeeds.com/us-crypto-etfs-lose-313-million-as-blackrocks-bitcoin-fund-leads-december-outflows/"
@@ -185,18 +186,18 @@
     "paragraphs": [
       {
         "kind": "ATTRIBUTED STATEMENT",
-        "text": "On December 2, DefiLlama's HumidiFi schedule displayed December 3 as the next WET cliff unlock, with 192.5 million tokens. Tokenomist's December 2 update instead displayed December 9 and 256.67 million tokens. These are the trackers' future schedule entries, not observations of completed transfers.",
+        "text": "On December 2, DefiLlama displayed a December 3 WET cliff release of 192.5 million tokens, while Tokenomics.com listed December 9 for the same quantity. SolanaFloor reports 256.67 million for December 9. These are incompatible published schedule entries, not observed transfers.",
         "sources": [
           "https://defillama.com/unlocks/humidifi",
-          "https://tokenomist.ai/humidifi/unlock-events"
+          "https://app.tokenomics.com/tokenomics/humidifi/unlocks",
+          "https://solanafloor.com/news/solana-ecosystem-token-unlocks-what-to-watch-in-december-2026"
         ]
       },
       {
-        "kind": "ATTRIBUTED STATEMENT",
-        "text": "SolanaFloor's December calendar likewise reports the December 9 quantity. Agreement with that report does not settle the difference in schedule definitions, allocation treatment or source records. WEIRD has not obtained a reconciled authoritative vesting schedule.",
+        "kind": "VERIFIED FACT",
+        "text": "HumidiFi's own tokenomics summary, dated December 1, 2025, describes its general schedule as proportional releases every six months across two years from token generation. Its anticipated launch date is part of that historical plan. The document alone does not establish the actual date or amount of the upcoming release.",
         "sources": [
-          "https://solanafloor.com/news/solana-ecosystem-token-unlocks-what-to-watch-in-december-2026",
-          "https://tokenomist.ai/humidifi/unlock-events"
+          "https://www.humidifi.xyz/tokenomics"
         ]
       },
       {
