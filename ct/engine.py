@@ -3,10 +3,14 @@ import argparse
 import datetime as dt
 import os
 import tempfile
+import gzip
+import io
 if __package__:
     from .market import enrich, token_refs
+    from .multisource import collect, HOSTS
 else:
     from market import enrich, token_refs
+    from multisource import collect, HOSTS
 import hashlib
 import html
 import json
@@ -20,6 +24,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 CFG = json.loads(Path("ct/watch.json").read_text())
+MULTI = json.loads(Path("ct/sources.json").read_text())
 CACHE = Path(".ct-cache")
 CACHE.mkdir(exist_ok=True)
 NOW = int(time.time())
@@ -47,6 +52,7 @@ def atomic_json(path, value):
         temp.unlink(missing_ok=True)
 
 ALLOWED_HOSTS = {"public.api.bsky.app", "api.dexscreener.com", "hn.algolia.com", "publish.twitter.com"}
+ALLOWED_HOSTS.update(HOSTS)
 ALLOWED_HOSTS.update(urlsplit(u).hostname for u in list(CFG["feeds"].values()) + list(CFG["publications"].values()))
 
 def allowed_request(url):
@@ -86,6 +92,10 @@ def get(url, ttl):
         time.sleep(.35)
         with OPENER.open(urllib.request.Request(url,headers=headers),timeout=7) as res:
             data=res.read(3000001)
+            if len(data)>3000000: raise ValueError("response too large")
+            if res.headers.get("Content-Encoding","").lower()=="gzip":
+                with gzip.GzipFile(fileobj=io.BytesIO(data)) as decoded:
+                    data=decoded.read(3000001)
             if len(data)>3000000: raise ValueError("response too large")
             item=dict(body=data.decode("utf8"),etag=res.headers.get("ETag"),modified=res.headers.get("Last-Modified"))
     except urllib.error.HTTPError as e:
@@ -205,7 +215,23 @@ def social(components):
 
 def clean(text):return html.unescape(re.sub("<[^>]+>"," ",text)).strip()
 def run(mode="full"):
+    global DEADLINE
+    # Reserve at most 50 seconds of the existing five-minute runner for P6.
+    old_deadline=DEADLINE
+    DEADLINE=min(DEADLINE,time.monotonic()+50)
+    try:
+        backoff=read_cache(CACHE/"multisource-backoff.json",{})
+        brief=collect(MULTI,jsonget,NOW,mode,lambda:time.monotonic()>=DEADLINE,backoff)
+        atomic_json(CACHE/"multisource-backoff.json",brief["backoff"])
+        atomic_json(CACHE/"research-leads.json",brief)
+        print("P6 research leads:",len(brief["leads"]),"source status:",[(s["id"],s["status"],s["accepted"]) for s in brief["sources"]])
+    finally:
+        DEADLINE=old_deadline
     seeds=discovery()
+    # Only actual recent X URLs already present in research records can seed
+    # the existing evidence pipeline; general discussion is never promoted.
+    for lead in brief["leads"]:
+        seeds.update(refs(lead["url"],NOW))
     atomic_json(CACHE / "seeds.json", seeds)
     if mode == "discovery":
         print("CT discovery links:", len(seeds))
@@ -251,7 +277,7 @@ def run(mode="full"):
     if changed:
         atomic_json(archive, ledger)
     for p in CACHE.iterdir():
-        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
+        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Discover CT evidence; never publish automatically.")
