@@ -11,7 +11,8 @@ class EditorialQualityTests(unittest.TestCase):
         return build_report(self.drafts if drafts is None else drafts,self.packs,date or self.now)["drafts"]
     def test_real_drafts_unapproved(self):
         rows=self.report()
-        self.assertEqual(len(rows),2)
+        self.assertGreaterEqual(len(rows),5)
+        self.assertEqual({d['author_id'] for d in self.drafts},{'boss','wick','byte','cope'})
         for r in rows:
             self.assertEqual(r["errors"],[])
             self.assertFalse(r["publication_allowed"])
@@ -33,3 +34,12 @@ class EditorialQualityTests(unittest.TestCase):
         d=copy.deepcopy(self.drafts[0]);d["paragraphs"][0],d["paragraphs"][4]=d["paragraphs"][4],d["paragraphs"][0]
         self.assertTrue(any("Lead with" in s for s in self.report([d])[0]["errors"]))
         self.assertTrue(self.report([d,d])[1]["errors"])
+
+    def test_december_edition_source_limits(self):
+        rows=self.report()
+        for r in rows[2:]:
+            self.assertTrue(any("No verified-fact" in s for s in r["holds"]))
+            self.assertFalse(r["publication_allowed"])
+            self.assertEqual(r["errors"],[])
+        p=next(p for p in self.packs if p["id"]=="sol-etf-split-2026-12-01")
+        self.assertEqual(len({s["origin"] for s in p["sources"]}),1)

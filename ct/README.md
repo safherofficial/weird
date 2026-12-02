@@ -45,3 +45,6 @@ Full scans combine the automatic research leads and publisher reporting into nar
 
 ## Editorial Quality Engine
 See docs/EDITORIAL_QUALITY_ENGINE.md. The deterministic draft linter validates structured working drafts against existing evidence packs, checks source access and writing structure, and produces a review-only report. Human verification of factual claims, voice, humor and originality remains mandatory. No score or approval is fabricated; the article ledger is untouched.
+
+## First edition production — December 2, 2026
+Five structured working drafts across all four fictional reporters. The three new topics concern the dated ETF flow split, duplicate PLATO names in a commercial directory, and conflicting WET vesting calendars. They are attributed reporting and satire, not approved dispatches; no directly verified original X status has been identified for these additions. See ct/review/first-edition-2026-12-02.md. The approved ledger and public Source Watch selection are unchanged.

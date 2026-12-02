@@ -129,5 +129,127 @@
         "note": "Reproduces the same announcement. Reported engagement snapshot is not directly verified by WEIRD, so excluded from scoring."
       }
     ]
+  },
+  {
+    "id": "sol-etf-split-2026-12-01",
+    "headline": "Solana ETFs go green. The entire market forgot to follow the script.",
+    "topic": "Market culture",
+    "author_id": "wick",
+    "event_date": "2026-12-01",
+    "relevance": 25,
+    "angle": "Contrast the single-session flow split with the temptation to turn one green number into a market-wide thesis. Distinguish net fund subscriptions from price movements and memecoin activity.",
+    "unknowns": [
+      "Whether subsequent sessions sustain the flow split.",
+      "Underlying fund data independently reconciled by WEIRD, price causality and direct X reach."
+    ],
+    "sources": [
+      {
+        "url": "https://defillama.com/etfs",
+        "label": "DefiLlama ETF table for December 1 (Farside data)",
+        "origin": "farside-dec1-flows",
+        "date": "2026-12-01",
+        "note": "Reports Solana net flows +$1.5m, Bitcoin -$314.4m and Ethereum -$0.5m. FSOL is listed under Fidelity.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://financefeeds.com/us-crypto-etfs-lose-313-million-as-blackrocks-bitcoin-fund-leads-december-outflows/",
+        "label": "FinanceFeeds December 2 coverage",
+        "origin": "farside-dec1-flows",
+        "date": "2026-12-02",
+        "note": "Reports the same aggregate flow values, citing Farside. Misidentifies the issuer of FSOL relative to the table; exclude that fund-level assertion. Same underlying dataset, not independent confirmation.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "sol-name-copy-2026-12-02",
+    "headline": "Three PLATOs walk into Solana. Which one is your thesis?",
+    "topic": "Memecoins",
+    "author_id": "cope",
+    "event_date": "2026-12-02",
+    "relevance": 25,
+    "angle": "Expose the absurdity of treating a ticker or narrative as a unique identity. Use dated directory observations rather than price claims or unverified issuer endorsements.",
+    "unknowns": [
+      "Exact mint addresses and underlying launch records have not been independently checked.",
+      "No evidence that the projects share ownership, endorse each other, or represent a verified viral trend."
+    ],
+    "sources": [
+      {
+        "url": "https://sagax.fun/solana-meme-coins",
+        "label": "Sagax dated Solana listings, December 2",
+        "origin": "sagax-dec2-listings",
+        "date": "2026-12-02",
+        "note": "Lists three Plato/PLATO entries with different shortened contract identifiers; descriptions differ and include issuer-supplied material. Not a verified on-chain identity or endorsement.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://dextrading.com/narratives/solana?new=24h",
+        "label": "DexTrading narrative dashboard, December 2",
+        "origin": "dextrading-dec2-snapshot",
+        "date": "2026-12-02",
+        "note": "Provider tracks same-name launches in its narrative analysis. It is a commercial discovery dashboard, not independent corroboration of the particular PLATO entries.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "wet-calendar-disagreement-2026-12-02",
+    "headline": "HumidiFi has an unlock calendar. The calendars disagree.",
+    "topic": "Solana",
+    "author_id": "boss",
+    "event_date": "2026-12-02",
+    "relevance": 25,
+    "angle": "Turn the discrepancy itself into the story, rather than picking a preferred forecast. Distinguish scheduled vesting, actual releases and transfers or sales.",
+    "unknowns": [
+      "Reconciliation against the project's authoritative vesting schedule and on-chain records.",
+      "Whether either listed future event occurs as displayed, and whether any unlocked tokens enter the market."
+    ],
+    "sources": [
+      {
+        "url": "https://defillama.com/unlocks/humidifi",
+        "label": "DefiLlama HumidiFi unlock schedule",
+        "origin": "defillama-wet-model",
+        "date": "2026-12-02",
+        "note": "December 2 snapshot lists December 3 as the next cliff unlock, with 192.5m WET.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://tokenomist.ai/humidifi/unlock-events",
+        "label": "Tokenomist HumidiFi events, updated December 2 at 14:55 UTC",
+        "origin": "tokenomist-wet-model",
+        "date": "2026-12-02",
+        "note": "Lists December 9 as the next release, with 256.67m WET.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      },
+      {
+        "url": "https://solanafloor.com/news/solana-ecosystem-token-unlocks-what-to-watch-in-december-2026",
+        "label": "SolanaFloor December unlock overview",
+        "origin": "solanafloor-december-report",
+        "date": "2026-11-30",
+        "note": "Reports December 9 and 256.67m WET. Underlying schedule provenance not independently reconciled by WEIRD.",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "observed": "2026-12-02"
+      }
+    ]
   }
 ]
