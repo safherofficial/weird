@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "issueDate": "2026-12-02",
+  "issuedAt": "2026-12-02T05:49:07.473Z",
+  "timezone": "Europe/Rome",
+  "title": "$FOLD: -53.57% IN 24H. THE EXCUSE DEPARTMENT IS AT CAPACITY.",
+  "standfirst": "The Fold ($FOLD) led the eligible discovery sample by reported 24-hour pair volume: $633,621 against $15,190 in displayed liquidity, with a quoted price move of -53.57%. The Department filed the figures correctly. The market appears to have misplaced the memo.",
+  "classification": "OBSERVED DEX DRAWDOWN / DEPARTMENT COMMENTARY",
+  "sourceSummary": "DEX Screener public API; latest Solana token-profile and community-takeover feeds, plus returned pair snapshots. The Department supplies the attitude, not the numbers.",
+  "counts": {
+    "discoveryProfiles": 30,
+    "solanaProfiles": 22,
+    "solanaTakeovers": 5,
+    "profilesChecked": 27,
+    "pairsReturned": 25,
+    "candidatePairs": 25,
+    "qualifyingCandidates": 13,
+    "freshQualifyingCandidates": 13
+  },
+  "featuredToken": {
+    "name": "The Fold",
+    "symbol": "FOLD",
+    "address": "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump",
+    "pairAddress": "7X13sNKSTbmhTwDGcSBHJhVNWwRkFf3J1rEqVrzvZh2y",
+    "dexId": "pumpswap",
+    "pairUrl": "https://dexscreener.com/solana/7x13snkstbmhtwdgcsbhjhvnwwrkff3j1reqvrzvzh2y",
+    "profileUrl": "https://dexscreener.com/solana/e25hs13q4vnntgepp8wddzqblpu6hbueqmnstjbepump",
+    "discoveryType": "NEW DEX PROFILE",
+    "claimDate": null,
+    "priceUsd": 0.00004518,
+    "liquidityUsd": 15190.35,
+    "volume24hUsd": 633620.62,
+    "marketCapUsd": 45119,
+    "fdvUsd": 45119,
+    "priceChange1hPct": 55.16,
+    "priceChange24hPct": -53.57,
+    "buys24h": 7377,
+    "sells24h": 5789,
+    "totalTransactions24h": 13166,
+    "buySharePct": 56,
+    "volumeLiquidityRatio": 41.71,
+    "pairCreatedAt": "2026-12-01T05:01:02.000Z",
+    "ageHours": 24.8
+  },
+  "observations": [
+    {
+      "name": "Warren Buffet",
+      "symbol": "BUFFET",
+      "address": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump",
+      "pairAddress": "CJrwV2TYzEwNsBB6TUY67pJPHnBUqAmia3tLTeSWzHNW",
+      "dexId": "pumpswap",
+      "pairUrl": "https://dexscreener.com/solana/cjrwv2tyzewnsbb6tuy67pjphnbuqamia3tlteswzhnw",
+      "profileUrl": "https://dexscreener.com/solana/8gk4uen4gnwmfvgrxaryy2irz8crg6ainr7mhd26pump",
+      "discoveryType": "NEW DEX PROFILE",
+      "claimDate": null,
+      "priceUsd": 0.0003481,
+      "liquidityUsd": 43125.84,
+      "volume24hUsd": 1192704.17,
+      "marketCapUsd": 348170,
+      "fdvUsd": 348170,
+      "priceChange1hPct": 68.27,
+      "priceChange24hPct": 215,
+      "buys24h": 26212,
+      "sells24h": 12309,
+      "totalTransactions24h": 38521,
+      "buySharePct": 68,
+      "volumeLiquidityRatio": 27.66,
+      "pairCreatedAt": "2026-12-02T02:58:39.000Z",
+      "ageHours": 2.8
+    },
+    {
+      "name": "BuffettCoin",
+      "symbol": "BUFFETT",
+      "address": "FUdPXLEE86J6xoppCDgxRrCLgxHzzzGY4QkmK6kCpump",
+      "pairAddress": "2i9t3JZZ6h2unnNu9d9nSmQJMeZahsT3XtNo578QsEN2",
+      "dexId": "pumpswap",
+      "pairUrl": "https://dexscreener.com/solana/2i9t3jzz6h2unnnu9d9nsmqjmezahst3xtno578qsen2",
+      "profileUrl": "https://dexscreener.com/solana/fudpxlee86j6xoppcdgxrrclgxhzzzgy4qkmk6kcpump",
+      "discoveryType": "NEW DEX PROFILE",
+      "claimDate": null,
+      "priceUsd": 0.000001469,
+      "liquidityUsd": 1589.47,
+      "volume24hUsd": 848685.84,
+      "marketCapUsd": 1469,
+      "fdvUsd": 1469,
+      "priceChange1hPct": -99.7,
+      "priceChange24hPct": -98.43,
+      "buys24h": 13837,
+      "sells24h": 7804,
+      "totalTransactions24h": 21641,
+      "buySharePct": 63.9,
+      "volumeLiquidityRatio": 533.94,
+      "pairCreatedAt": "2026-12-02T04:35:25.000Z",
+      "ageHours": 1.2
+    },
+    {
+      "name": "POINTLESS COIN",
+      "symbol": "POINTLESS",
+      "address": "BZ3tMRgBkNaTCD52qLLAd8WFtMUnm7eR3vn5PXJWpump",
+      "pairAddress": "6TZvhhxkfossurREsGVPqQVKD5NKoss2qY2oV5A8awHj",
+      "dexId": "pumpswap",
+      "pairUrl": "https://dexscreener.com/solana/6tzvhhxkfossurresgvpqqvkd5nkoss2qy2ov5a8awhj",
+      "profileUrl": "https://dexscreener.com/solana/bz3tmrgbknatcd52qllad8wftmunm7er3vn5pxjwpump",
+      "discoveryType": "NEW DEX PROFILE",
+      "claimDate": null,
+      "priceUsd": 0.000001476,
+      "liquidityUsd": 1625.24,
+      "volume24hUsd": 820840.52,
+      "marketCapUsd": 1477,
+      "fdvUsd": 1477,
+      "priceChange1hPct": -98.6,
+      "priceChange24hPct": -98.48,
+      "buys24h": 18705,
+      "sells24h": 8994,
+      "totalTransactions24h": 27699,
+      "buySharePct": 67.5,
+      "volumeLiquidityRatio": 505.06,
+      "pairCreatedAt": "2026-12-02T04:01:06.000Z",
+      "ageHours": 1.8
+    }
+  ],
+  "sections": [
+    {
+      "heading": "THE INCIDENT REPORT: THE CANDLE HAS REQUESTED COUNSEL.",
+      "paragraphs": [
+        "At 05:49 UTC, the selected pumpswap pair showed $15,190 in displayed pool liquidity and $633,621 in reported trailing 24-hour volume. The quoted token price was $0.0000451800. These are DEX Screener snapshots, not a reconstruction of every trade. We have the receipts; the market has declined to provide a statement.",
+        "This pair was not selected simply because it dumped. It ranked first under the Department's editorial-priority rules among 13 fresh candidates that met the publication thresholds. The ranking weighs the size of the 24-hour move, one-hour momentum, turnover relative to displayed liquidity and transaction-count divergences from price direction; reported 24-hour volume breaks ties. The pair was approximately 24.8 hours old when collected. The pool had more than 24 hours of recorded age, but this is still one snapshot rather than a complete trading history. The discovery feed labels this profile NEW DEX PROFILE. That describes how it entered this feed; it does not prove the project itself is new, safe, original or destined for anything."
+      ]
+    },
+    {
+      "heading": "PRICE ACTION: THE EXCUSE DEPARTMENT IS OPEN.",
+      "paragraphs": [
+        "The reported 24-hour price change was -53.57%. That is a severe drawdown, not a decorative red candle. The usual vocabulary of 'healthy reset', 'final shakeout' and 'perfect entry' has been asked to provide evidence before returning to the group chat.",
+        "The one-hour reading was positive at +55.16%. That is a bounce inside a much larger reported 24-hour decline, not enough evidence to announce a recovery. The Department asks the confetti cannon to remain unplugged. The snapshot does not reveal the catalyst, the identity of any seller or whether the move was caused by one large trade, many smaller trades or something else. Anyone offering a confident causal thread from these fields alone is freelancing."
+      ]
+    },
+    {
+      "heading": "THE BUY TAPE: COUNTS ARE NOT CONVICTION.",
+      "paragraphs": [
+        "The pair recorded 7,377 buys and 5,789 sells, for 13,166 transactions in the reported 24-hour field. 56.0% of recorded transactions were buys and 44.0% were sells. These are event counts, not unique people, wallet counts or trade-size-weighted flows.",
+        "This is the detail the group chat will try to turn into a paradox: buy transactions outnumbered sells, yet the quoted price fell hard. It is not actually a contradiction. Counts do not measure trade size or sequence; fewer, larger sells can outweigh a greater number of smaller buys. The data does not tell us whether that is what happened here. The 99% Research Confidence Division has nevertheless drafted a bullish thread and is being held outside Compliance."
+      ]
+    },
+    {
+      "heading": "VOLUME IS NOT AN EXIT PLAN.",
+      "paragraphs": [
+        "Reported trailing 24-hour volume was 41.71 times the displayed liquidity snapshot. This is a turnover-to-pool comparison, not net inflow, cash reserves or the amount that could be sold at the quoted price. Turnover was high relative to displayed pool liquidity. That deserves attention, but it still cannot be translated directly into available exit depth or the amount any particular holder could realise.",
+        "The provider also reported market cap $45,119 and FDV $45,119. Those are valuation fields, not cash sitting in the pool, a guaranteed sale price or proof that the market can redeem the implied value. The pool's displayed liquidity is not a promise that a holder can sell at the quoted price, and the market-cap field is not an ATM. The Department would like these nouns kept in separate departments."
+      ]
+    },
+    {
+      "heading": "THE REST OF THE ROOM IS ALSO ON THE RECORD.",
+      "paragraphs": [
+        "The neighbouring rows in the same limited feed are worth a look too: Warren Buffet ($BUFFET) recorded $1,192,704 in reported volume, $43,126 displayed liquidity and reported price move +215.00%; pair age 2.8h, so the 24h field does not contain a full day of pair history. BuffettCoin ($BUFFETT) recorded $848,686 in reported volume, $1,589 displayed liquidity and reported price move -98.43%; pair age 1.2h, so the 24h field does not contain a full day of pair history.",
+        "This is context from the same limited discovery sample, not a ranking of Solana or a claim that these pairs represent the wider market. The shortlist is a feed sample, not a census of the trenches."
+      ]
+    },
+    {
+      "heading": "THE OFFICIAL STATEMENT: WE FILED THE DATA. THE MARKET FILED A COMPLAINT.",
+      "paragraphs": [
+        "The Department can report what the provider returned: price change, pool liquidity, turnover, transaction counts, pair age and the feed's discovery label. It cannot honestly turn those fields into a story about a whale, insiders, a rug pull, coordinated selling, wallet concentration or anyone's intentions.",
+        "So yes, another day in which the chart has made the Department look ridiculous by association. The reported drawdown helped make this pair editorially relevant under the published scoring rules; it is not proof of wrongdoing, wallet behaviour or a future move. We did not predict the direction or certify the project's quality. We recorded the result and left the excuses to the professionals. DYOR means checking the receipts, especially when the receipt is ugly."
+      ]
+    },
+    {
+      "heading": "WHAT THE DATA STILL DOES NOT KNOW.",
+      "paragraphs": [
+        "These pair statistics do not identify unique traders, beneficial owners, wallet clusters, deployer intent, coordinated activity, trade-size distribution or who is posting rocket emojis. Buy/sell counts are not a count of distinct wallets.",
+        "Liquidity, volume and price can change immediately after collection. This is an evidence-led roast of one observed market snapshot, not a safety audit, a complete market report or a trading recommendation."
+      ]
+    }
+  ],
+  "methodology": [
+    "Discovery sample: latest Solana token profiles and latest community-takeover notices supplied by DEX Screener.",
+    "Pair selection: highest displayed-liquidity pair returned for each discovered token.",
+    "Feature threshold: at least $5,000 displayed liquidity, $5,000 trailing 24-hour volume and 20 recorded buys plus sells.",
+    "To vary the daily archive, a token featured during the previous seven issues is skipped when another qualifying candidate exists.",
+    "Editorial priority awards 15/30/50 points for 24-hour drawdowns of at least 10%/20%/50%, or 28/45 points for gains of at least 20%/50%; one-hour moves of at least 5%/10% add 8/15 points, volume-to-liquidity ratios of at least 10×/50× add 15/30 points, and qualifying transaction/price divergences add 8 points. Low displayed liquidity and a pair younger than 24 hours can each add 8/4 context points when the 24-hour move is at least 20%. Reported 24-hour volume breaks ties. This is an editorial story-selection heuristic, not a quality or investment score.",
+    "Commentary interprets reported pair metrics only. It does not infer wallet identities, trade sizes, causes, motives, safety or future price direction."
+  ],
+  "sources": [
+    {
+      "label": "Featured DEX pair",
+      "url": "https://dexscreener.com/solana/7x13snkstbmhtwdgcsbhjhvnwwrkff3j1reqvrzvzh2y"
+    },
+    {
+      "label": "DEX Screener API documentation",
+      "url": "https://docs.dexscreener.com/api/reference"
+    }
+  ]
+}
