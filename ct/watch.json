@@ -1,0 +1,23 @@
+{
+  "handles": [
+    "lookonchain",
+    "zachxbt",
+    "bubblemaps",
+    "blknoiz06",
+    "bullpenfi",
+    "pumpdotfun",
+    "solana",
+    "mlmabc"
+  ],
+  "queries": [
+    "memecoin",
+    "pump.fun",
+    "wallet investigation"
+  ],
+  "feeds": {
+    "Decrypt": "https://decrypt.co/feed",
+    "CoinDesk": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "The Block": "https://www.theblock.co/rss.xml"
+  },
+  "threshold": 80
+}
