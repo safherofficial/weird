@@ -169,4 +169,4 @@ class PublicationGateTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;",page)
         self.assertNotIn("<script> headline",page)
         self.assertIn("No approved articles yet",render_archive([],SITE))
-        self.assertEqual(wire_front([a]*8).count('class="wire-card'),4)
+        self.assertEqual(wire_front([a]*8).count('<article class="wire-card'),4)
