@@ -14,7 +14,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
@@ -33,7 +33,7 @@ for(const [old,target] of Object.entries(config.redirects)){
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
-await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
+await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive',...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
 await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:'true','process.env.NODE_ENV':'"production"'}});

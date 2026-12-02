@@ -75,6 +75,11 @@ try {
   const deskBytes=await deskCard.body();assert.equal(deskBytes.readUInt32BE(16),1200);assert.equal(deskBytes.readUInt32BE(20),630);
   assert.equal(await page.locator('.desk-share a.share-primary').count(),1);
   assert.equal(await page.locator('.desk-share button[data-copy]').isVisible(),true);
+  await page.goto(origin+'breaking-trenches/archive/');
+  assert.equal(await page.locator('h1').count(),1);
+  assert.equal(await page.locator('.archive-empty:visible').count(),1);
+  assert.match(await page.locator('#archive-count').textContent(),/0 published/);
+  assert.match(await (await page.request.get(origin+'sitemap.xml')).text(),/breaking-trenches\/archive\//);
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');

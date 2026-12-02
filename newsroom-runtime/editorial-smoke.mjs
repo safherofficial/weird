@@ -18,6 +18,7 @@ export async function testEditorialPages(browser) {
     await cp('_site/assets/gazette-desks.css',join(temp,'assets','gazette-desks.css'));
     await cp('_site/assets/artwork',join(temp,'assets','artwork'),{recursive:true});
     await cp('_site/assets/share.js',join(temp,'assets','share.js'));
+    await cp('_site/assets/archive.js',join(temp,'assets','archive.js'));
     await cp('_site/assets/newsroom-preview.jpg',join(temp,'assets','newsroom-preview.jpg'));
     execFileSync('python3',['-c',`import json, sys
 from pathlib import Path
@@ -88,6 +89,36 @@ publish(ledger,root)
       await page.locator('.wire-breadcrumb a').last().click();
       await page.waitForURL('**/breaking-trenches/');
     }
+    // Archive filtering, shareable URLs, reset and no-JS fallback.
+    for(const width of [320,390,768,1280,1920]){
+      await page.setViewportSize({width,height:844});
+      await page.goto(base+'breaking-trenches/archive/');
+      assert.equal(await page.locator('.archive-item:visible').count(),2);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'archive overflow '+width);
+      await page.locator('[name=q]').fill('fixture one');
+      assert.equal(await page.locator('.archive-item:visible').count(),1);
+      assert.equal(new URL(page.url()).searchParams.get('q'),'fixture one');
+      await page.reload();
+      assert.equal(await page.locator('.archive-item:visible').count(),1);
+      await page.locator('[name=author]').selectOption('wick');
+      assert.equal(await page.locator('.archive-item:visible').count(),0);
+      assert.equal(await page.locator('#archive-no-results').isVisible(),true);
+      await page.locator('#archive-clear').click();
+      await page.waitForFunction(()=>document.querySelectorAll('.archive-item:not([hidden])').length===2);
+      await page.locator('[name=sort]').selectOption('oldest');
+      assert.match(await page.locator('.archive-item:visible').first().textContent(),/fixture one/);
+      await page.locator('[name=topic]').selectOption('Launchpads');
+      await page.locator('[name=month]').selectOption('2026-11');
+      assert.equal(await page.locator('.archive-item:visible').count(),2);
+      await page.locator('.archive-item:visible h2 a').first().click();
+      await page.waitForURL('**/articles/test-dispatch/');
+    }
+    const noJS=await browser.newContext({javaScriptEnabled:false});
+    try{
+      const p=await noJS.newPage();await p.goto(base+'breaking-trenches/archive/');
+      assert.equal(await p.locator('.archive-item:visible').count(),2);
+      assert.equal(await p.locator('#archive-filters').isVisible(),false);
+    }finally{await noJS.close()}
     assert.deepEqual(errors,[]);
     console.log('Verified lead cards, article routes, receipts, X sharing, related stories, navigation and five mobile/desktop widths in isolated fixtures.');
   }finally{if(page)await page.close();if(server)server.kill();await rm(temp,{recursive:true,force:true})}

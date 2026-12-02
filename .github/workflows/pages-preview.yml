@@ -2,7 +2,7 @@ name: Build and publish the Blender newsroom preview
 on:
   push:
     branches: [main]
-    paths: ["github-pages/**", "newsroom-runtime/**", "ct/approved.json", "ct/publish.py", "ct/authors.py", "ct/authors.json", "ct/artwork.py", "ct/artwork.json", "ct/sharing.py", "package.json", ".github/workflows/pages-preview.yml"]
+    paths: ["github-pages/**", "newsroom-runtime/**", "ct/approved.json", "ct/publish.py", "ct/authors.py", "ct/authors.json", "ct/artwork.py", "ct/artwork.json", "ct/sharing.py", "ct/archive.py", "package.json", ".github/workflows/pages-preview.yml"]
   workflow_dispatch:
 permissions:
   contents: read
