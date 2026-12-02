@@ -23,4 +23,5 @@ def artwork_for(article):
 def image_html(article,base,eager=False):
     a=artwork_for(article)
     if a is None:return ""
-    return f'<img class="editorial-art" src="{base}assets/artwork/{a["id"]}.svg" width="1200" height="630" alt="{html.escape(a["alt"],quote=True)}" loading="{"eager" if eager else "lazy"}" decoding="async">'
+    priority=' fetchpriority="high"' if eager else ""
+    return f'<img class="editorial-art" src="{base}assets/artwork/{a["id"]}.svg" width="1200" height="630" alt="{html.escape(a["alt"],quote=True)}" loading="{"eager" if eager else "lazy"}" decoding="async"{priority}>'

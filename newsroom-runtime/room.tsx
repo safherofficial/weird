@@ -41,8 +41,7 @@ function activateSocial(){
   el('hint').textContent='X — official profile coming soon.';
 }
 socialButton.onclick=activateSocial;
-menu.onclick=()=>directory(panel.hidden); el('close-directory').onclick=()=>directory(false);
-window.addEventListener('keydown', e=>{if(e.key==='Escape' && !panel.hidden)directory(false)});
+
 declare const NATIVE_DRACO: boolean;
 const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
   .setDecoderPath('./assets/draco/').setDecoderConfig({type:'js'});
@@ -129,6 +128,7 @@ function Room(){
   const {actions}=useAnimations(gltf.animations,model.scene);
   const camera=useThree(s=>s.camera) as THREE.PerspectiveCamera;
   const setDpr=useThree(s=>s.setDpr);
+  const setFrameloop=useThree(s=>s.setFrameloop);
   const controls=useRef<Controls>(null),context=useRef<gsap.Context|null>(null);
   const timeline=useRef<gsap.core.Timeline|null>(null),cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
@@ -141,15 +141,18 @@ function Room(){
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
     el('reset').onclick=()=>{cameraAnim.current?.kill();camera.position.copy(homePosition);control.target.copy(homeTarget);control.update();el('enter-editorial').hidden=true};
     const stop=()=>cameraAnim.current?.kill();control.addEventListener('start',stop);
-    for(const action of Object.values(actions))action?.play();
+    if(!reduced)for(const action of Object.values(actions))action?.play();
     el('loader').hidden=true;
-    return ()=>{ctx.revert();context.current=null;control.removeEventListener('start',stop);
+    window.dispatchEvent(new Event('weird:ready'));
+    const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':'always')};
+    document.addEventListener('visibilitychange',visibility);visibility();
+    return ()=>{document.removeEventListener('visibilitychange',visibility);ctx.revert();context.current=null;control.removeEventListener('start',stop);
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
       model.owned.forEach(m=>m.dispose());
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
     };
-  },[model,actions,camera]);
+  },[model,actions,camera,setFrameloop]);
   useEffect(()=>{
     const materials=hover&&hover!=='social-x'&&model.byRoute.get(hover);if(!materials)return;
     const tint=new THREE.Color(0x5d7141);materials.forEach(m=>m.emissive.lerp(tint,.22));
@@ -157,6 +160,7 @@ function Room(){
   },[hover,model]);
   useFrame(({clock,gl},dt)=>{
     if(!reduced){const t=clock.elapsedTime;model.breath.scale.y=1+.009*Math.sin(t*2);if(model.tail)model.tail.rotation.y=.065*Math.sin(t*1.35)}
+    if(document.hidden)return;
     const m=tracking.current;m.elapsed+=Math.min(dt,.1);m.frames++;
     if(m.elapsed>=2){const avg=m.elapsed/m.frames;m.slow=avg>.021?m.slow+1:0;
       if(m.slow>=2 && gl.getPixelRatio()>1){setDpr(Math.max(1,gl.getPixelRatio()-.25));m.slow=0}
@@ -198,9 +202,11 @@ function Room(){
 }
 class Fallback extends React.Component<React.PropsWithChildren,{failed:boolean}> {
   state={failed:false};static getDerivedStateFromError(){return {failed:true}}
-  componentDidCatch(){el('loader').textContent='Use the directory to enter a section.';directory(true)}
+  componentDidCatch(){window.dispatchEvent(new Event('weird:unavailable'))}
   render(){return this.state.failed?null:this.props.children}
 }
-createRoot(el('stage')).render(<Fallback><Canvas dpr={[1,2]} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:44.5793}}
-  onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08}}>
+const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const maxDpr=mobile?1.5:1.75;
+createRoot(el('stage')).render(<Fallback><Canvas dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:44.5793}}
+  onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;gl.domElement.addEventListener('webglcontextlost',()=>window.dispatchEvent(new Event('weird:unavailable')),{once:true})}}>
   <Suspense fallback={null}><Room/></Suspense></Canvas></Fallback>);

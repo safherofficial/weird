@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
       - run: npm --prefix newsroom-runtime install --no-audit --no-fund
       - run: node newsroom-runtime/build.mjs _site && touch _site/.nojekyll
+      - name: Enforce asset and SEO budgets
+        run: node newsroom-runtime/audit.mjs _site
       - name: Type-check the Three.js runtime
         run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
       - name: Editorial validation tests
@@ -43,11 +45,15 @@ jobs:
           set -eu
           base="${SITE%/}"
           for attempt in {1..12}; do
-            if curl -fsSL "$base/assets/newsroom-with-chief.glb?rev=$GITHUB_SHA" -o /tmp/live.glb && cmp -s /tmp/live.glb _site/assets/newsroom-with-chief.glb; then break; fi
+            if curl -fsSL "$base/breaking-trenches/?rev=$GITHUB_SHA" -o /tmp/live.html && cmp -s /tmp/live.html _site/breaking-trenches/index.html && curl -fsSL "$base/assets/newsroom-with-chief.glb?rev=$GITHUB_SHA" -o /tmp/live.glb && cmp -s /tmp/live.glb _site/assets/newsroom-with-chief.glb; then break; fi
             sleep 5
           done
           cmp /tmp/live.glb _site/assets/newsroom-with-chief.glb
-          for route in '' breaking-trenches rug-report community manifest privacy terms; do
-            curl -fsSL "$base/${route:+$route/}" -o /tmp/page.html
-            test -s /tmp/page.html
-          done
+          python3 -c 'import xml.etree.ElementTree as ET; print("\n".join(e.text for e in ET.parse("_site/sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")))' > /tmp/routes.txt
+          while IFS= read -r canonical; do
+            route="${canonical#https://safherofficial.github.io/weird/}"
+            curl -fsSL "$base/$route?rev=$GITHUB_SHA" -o /tmp/page.html
+            cmp /tmp/page.html "_site/${route}index.html"
+          done < /tmp/routes.txt
+          curl -fsSL "$base/sitemap.xml?rev=$GITHUB_SHA" -o /tmp/live-sitemap.xml
+          cmp /tmp/live-sitemap.xml _site/sitemap.xml

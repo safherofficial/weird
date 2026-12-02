@@ -80,6 +80,17 @@ try {
   assert.equal(await page.locator('.archive-empty:visible').count(),1);
   assert.match(await page.locator('#archive-count').textContent(),/0 published/);
   assert.match(await (await page.request.get(origin+'sitemap.xml')).text(),/breaking-trenches\/archive\//);
+  // A failed 3D module must not block the ordinary links.
+  const failed=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+    await failed.route('**/assets/newsroom.js',r=>r.abort());
+    await failed.goto(origin);
+    await failed.locator('#directory-toggle').click();
+    // Error handling may have opened the panel already, so reopen if needed.
+    if(!await failed.locator('#directory').isVisible())await failed.locator('#directory-toggle').click();
+    assert.equal(await failed.locator('#routes a').count(),4);
+    await failed.locator('#routes a').first().click();await failed.waitForURL('**/breaking-trenches/');
+  }finally{await failed.close()}
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
