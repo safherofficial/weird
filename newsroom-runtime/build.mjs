@@ -8,6 +8,10 @@ const root=resolve(here,'..'), source=join(root,'github-pages'), out=resolve(pro
 const assets=join(out,'assets');
 await mkdir(assets,{recursive:true});
 const config=JSON.parse(await readFile(join(here,'sections.json'),'utf8'));
+if(config.socialXUrl!==null){
+ const u=new URL(config.socialXUrl);
+ if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
+}
 for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 for(const key of Object.keys(config.sections)){
