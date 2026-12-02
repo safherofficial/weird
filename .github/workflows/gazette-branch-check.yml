@@ -21,3 +21,4 @@ jobs:
       - run: node newsroom-runtime/smoke.mjs
       - run: python3 -m unittest discover -s ct -v
       - run: test ! -f _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
+      - run: test ! -d app && test ! -d _site/ct && test ! -d _site/content

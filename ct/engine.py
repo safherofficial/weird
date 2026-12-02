@@ -3,6 +3,10 @@ import argparse
 import datetime as dt
 import os
 import tempfile
+if __package__:
+    from .market import enrich, token_refs
+else:
+    from market import enrich, token_refs
 import hashlib
 import html
 import json
@@ -19,6 +23,7 @@ CFG = json.loads(Path("ct/watch.json").read_text())
 CACHE = Path(".ct-cache")
 CACHE.mkdir(exist_ok=True)
 NOW = int(time.time())
+DEADLINE = time.monotonic() + 235
 POST = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/([a-zA-Z0-9_]{1,15})/status/(\d{15,20})(?!\d)", re.I)
 NICHE = re.compile(r"memecoin|meme coin|pump\.fun|pumpdotfun|rug pull|creator coin|community takeover|crypto twitter|degen", re.I)
 INCIDENT = re.compile(r"launch|hack|compromis|rug|controvers|alleg|dump|insider|investigat|deni|denial|wallet|takeover|sell.off|celebrity", re.I)
@@ -66,7 +71,7 @@ def read_cache(path, default):
         return default
 
 def get(url, ttl):
-    if not allowed_request(url): return ""
+    if not allowed_request(url) or time.monotonic()>=DEADLINE: return ""
     host=urlsplit(url).hostname
     if host in BLOCKED:return ""
     path = CACHE / hashlib.sha256(url.encode()).hexdigest()
@@ -133,7 +138,10 @@ def discovery():
 def reporting(seeds=None):
     rows=[]
     for publisher,url in CFG["feeds"].items():
-        try:items=ET.fromstring(get(url,10800)).findall(".//item")
+        try:
+            raw=get(url,10800)
+            if re.search(r"<!\s*(?:DOCTYPE|ENTITY)", raw, re.I):continue
+            items=ET.fromstring(raw).findall(".//item")
         except ET.ParseError:continue
         for item in items:
             try:stamp=int(parsedate_to_datetime(item.findtext("pubDate")).timestamp())
@@ -145,7 +153,7 @@ def reporting(seeds=None):
             link=item.findtext("link") or ""
             if urlsplit(link).scheme=="https" and posts:
                 rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
-                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body))))
+                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body)),token_refs=token_refs(body)))
     after=dt.datetime.fromtimestamp((NOW//10800)*10800-259200,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     requests=[(publisher,endpoint+"?per_page=35&orderby=date&after="+quote(after),10800)
               for publisher,endpoint in CFG["publications"].items()]
@@ -168,7 +176,7 @@ def reporting(seeds=None):
             posts=refs(body,NOW)
             if posts and 0<=NOW-stamp<=259200 and urlsplit(link).scheme=="https":
                 rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
-                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body))))
+                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body)),token_refs=token_refs(body)))
     return list({r["url"]:r for r in rows}.values())
 
 def assess(rows,now,watch):
@@ -237,7 +245,7 @@ def run(mode="full"):
         topic=" ".join(r["title"] for r in group)
         section="rug-report" if re.search(r"hack|wallet|compromis|rug|insider|investigat|alleg|fraud|theft", topic, re.I) else "community" if re.search(r"community|takeover|culture",topic,re.I) else "breaking-trenches"
         fingerprint=hashlib.sha256("|".join(sorted(info["posts"])).encode()).hexdigest()
-        ledger.insert(0,dict(**info,event_id=fingerprint,section=section,status="UNDER REVIEW",follow_up=bool(prior),discovered_at=NOW,statements=statements,reports=group))
+        ledger.insert(0,dict(**info,event_id=fingerprint,section=section,status="UNDER REVIEW",follow_up=bool(prior),discovered_at=NOW,statements=statements,reports=group,market_evidence=enrich(group,jsonget,NOW)))
         seen.update(info["posts"]);changed=True
     print("CT discovery links:",len(seeds),"reporting records:",len(rows),"candidate clusters:",len(candidates),"changed:",changed)
     if changed:

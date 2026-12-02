@@ -9,3 +9,5 @@ Candidates are stored in .ct-cache/drafts.json, never committed or placed in Pag
 The existing archived case is separate from the live candidate ledger. On-chain receipt corroboration can be run with ct/benchmark_chain.py; it does not establish wallet ownership. The original November case is a historical benchmark, not a current story.
 
 The scheduler does not have write permission and cannot deploy. A committed change to the approved ledger triggers Pages only after the usual build checks on main. 24 scheduled starts/day, maximum five minutes/run; actual GitHub availability and charges depend on runner/account settings. Manual candidates are stored in Actions only for three days. No paid model or external database is used.
+
+Market corroboration: when source material explicitly links a Solscan token page, the already-qualified case may receive a DEX Screener snapshot. Case-sensitive Solana identifiers, invalid-versus-zero fields and pair selection are validated. The snapshot cannot qualify or classify a story, establish identity or establish intent.

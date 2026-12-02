@@ -9,7 +9,7 @@ const assets=join(out,'assets');
 await mkdir(assets,{recursive:true});
 const config=JSON.parse(await readFile(join(here,'sections.json'),'utf8'));
 for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb'])await cp(join(source,'assets',file),join(assets,file));
-await cp(join(source,'index.html'),join(out,process.argv[3]==='next'?'newsroom-home.html':'index.html'));
+await cp(join(source,'index.html'),join(out,'index.html'));
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');
  const directory=page.match(/<nav class="directory-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -17,6 +17,7 @@ for(const key of Object.keys(config.sections)){
  if(JSON.stringify(links)!==JSON.stringify(Object.keys(config.sections)))throw Error('Non-canonical directory: '+key);
  await mkdir(join(out,key),{recursive:true});await writeFile(join(out,key,'index.html'),page);
 }
+for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
 execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
 for(const [old,target] of Object.entries(config.redirects)){
  await mkdir(join(out,old),{recursive:true});
@@ -25,7 +26,7 @@ for(const [old,target] of Object.entries(config.redirects)){
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections)].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
-await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:String(process.argv[3]!=='next'),'process.env.NODE_ENV':'"production"'}});
+await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:'true','process.env.NODE_ENV':'"production"'}});
 const bytes=await readFile(join(assets,'newsroom-with-chief.glb'));
 const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
 if(bytes.readUInt32LE(8)!==bytes.length || !gltf.cameras?.length || !gltf.extensionsUsed?.includes('KHR_draco_mesh_compression'))throw Error('Invalid compressed newsroom');
