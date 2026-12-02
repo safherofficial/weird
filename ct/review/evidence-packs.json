@@ -10,7 +10,8 @@
     "angle": "Satirize the distinction between building a toll booth and collecting a toll; explain how a launch-block fee differs from a ban on bundling.",
     "unknowns": [
       "Whether the originally announced December 4 rollout will activate a nonzero rate.",
-      "The eventual rate, observed on-chain effect and direct X engagement."
+      "The eventual rate, observed on-chain effect and direct X engagement.",
+      "Independent replication of the data provider's November sample and the distinction between unrelated early buyers and coordinated wallets."
     ],
     "sources": [
       {
@@ -56,6 +57,28 @@
         "date": "2026-11-25",
         "observed": "2026-12-02",
         "note": "Corroborating coverage of the proposed launch date, not proof of activation."
+      },
+      {
+        "url": "https://pumpdata.fun/research/pump-fun-block-0-buys",
+        "label": "Pumpdata.fun research, published November 26 and updated December 2",
+        "platform": "news website",
+        "kind": "primary",
+        "access": "inspected",
+        "origin": "pumpdata-block0-study",
+        "date": "2026-11-26",
+        "observed": "2026-12-02",
+        "note": "Original commercial data-provider study of same-block purchases on SOL-quoted launches, covering November 1–23. The provider reports 169455 of 746909 launches had a non-deployer wallet buy in the creation block (22.7%). WEIRD has not independently replicated this count; wallet timing does not establish common control."
+      },
+      {
+        "url": "https://www.reddit.com/r/pumpdatafun/comments/1y5stnr/pumpfuns_block0_fee_who_pays_how_much_and_the/",
+        "label": "Reddit cross-post in r/pumpdatafun, November 26",
+        "platform": "Reddit",
+        "kind": "discussion",
+        "access": "inspected",
+        "origin": "pumpdata-block0-study",
+        "date": "2026-11-26",
+        "observed": "2026-12-02",
+        "note": "Repeats the same provider's analysis and sample. Not independent corroboration, a verified audience metric, or evidence of widespread Reddit sentiment."
       }
     ]
   },

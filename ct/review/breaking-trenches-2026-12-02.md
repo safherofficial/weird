@@ -20,6 +20,8 @@
 
 **Editorial interpretation.** Charging for a seat at the front of the queue is not the same thing as making the queue fair. The interesting question is whether launch activity actually changes once the rule goes live. Until then, the chief editor has forbidden the phrase "bundling is dead" from the office whiteboard. Cats are naturally suspicious of claims involving nine lives.
 
+**Attributed data.** A November 26 study by commercial analytics provider Pumpdata.fun reports that 169,455 out of 746,909 SOL-quoted launches between November 1 and 23 had a buy from a wallet other than the deployer in the creation block (22.7%). Its Reddit cross-post repeats the same analysis. This is a provider-reported baseline, not a count independently reproduced by the Gazette or proof of coordinated wallet ownership. [6][7]
+
 **Unknown.** Whether the proposed December 4 activation goes ahead, the eventual rate and its measurable effect on launch distribution need verification. A fee alone is not evidence that a token is safe, or that any particular creator is acting dishonestly.
 
 Sources:
@@ -28,6 +30,8 @@ Sources:
 3. Official fee schedule, updated November 30, inspected December 2: https://pump.fun/docs/fees
 4. PumpFYI follow-up, updated December 2 (affiliate-supported; corroborates the dated documentation, not an independent primary measurement): https://pumpfyi.com/news/2026-12-04-pump-fun-block0-fee-on-new-coins/
 5. The Defiant announcement coverage: https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4
+6. Pumpdata.fun commercial research, November 26, updated December 2: https://pumpdata.fun/research/pump-fun-block-0-buys
+7. Reddit cross-post of the same study, November 26: https://www.reddit.com/r/pumpdatafun/comments/1y5stnr/pumpfuns_block0_fee_who_pays_how_much_and_the/
 
 ## The trenches get an order book. Emotional liquidity remains unavailable.
 

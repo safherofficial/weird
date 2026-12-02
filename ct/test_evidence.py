@@ -37,3 +37,11 @@ class EvidenceTests(unittest.TestCase):
     def test_reject_unverified_metrics(self):
         p=copy.deepcopy(self.packs[0]);p["sources"][0]["metrics"]={"likes":100000}
         with self.assertRaises(ValueError):validate([p],self.now)
+
+    def test_reddit_crosspost_same_origin(self):
+        p=next(x for x in build_brief(self.packs,self.now)["events"] if x["id"].startswith("pump-block0"))
+        self.assertIn("Reddit",p["inspected_platforms"])
+        pair=[s for s in p["sources"] if s["origin"]=="pumpdata-block0-study"]
+        self.assertEqual(len(pair),2)
+        self.assertFalse(p["independence_verified"])
+        self.assertIsNone(p["score_components"]["attention"])
