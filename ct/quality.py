@@ -97,7 +97,10 @@ def review(d,packs,as_of):
         v=d.get(field,"")
         if isinstance(v,str) and CLICKBAIT.search(v):warnings.append(field+": misleading urgency or promotional wording; review")
     if total<180 or total>650:warnings.append("Review dispatch length (recommended 180–650 words; not a hard publication rule).")
-    if not any(s["platform"]=="X" and s["access"]=="inspected" and day(s["observed"])<=draft_day for s in p["sources"]):
+    x_sources=[s for s in p["sources"] if s["platform"]=="X"]
+    if not x_sources:
+        holds.append("No original X status identified; existing publication gate not satisfied.")
+    elif not any(s["access"]=="inspected" and day(s["observed"])<=draft_day for s in x_sources):
         holds.append("Original X material remains referenced rather than directly inspected.")
     if (as_of-draft_day).days>=3:holds.append("Dated draft needs a fresh source check.")
     if p.get("follow_up_date") and day(p["follow_up_date"])<=as_of:holds.append("Proposed milestone is due; check outcome before using present-tense claims.")

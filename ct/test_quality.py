@@ -37,7 +37,9 @@ class EditorialQualityTests(unittest.TestCase):
 
     def test_december_edition_source_limits(self):
         rows=self.report()
+        self.assertTrue(any("referenced rather than" in s for s in rows[0]["holds"]))
         for r in rows[2:]:
+            self.assertTrue(any("No original X status" in s for s in r["holds"]))
             self.assertTrue(any("No verified-fact" in s for s in r["holds"]))
             self.assertFalse(r["publication_allowed"])
             self.assertEqual(r["errors"],[])
