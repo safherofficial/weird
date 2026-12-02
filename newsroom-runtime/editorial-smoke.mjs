@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import {buildSocialCards} from './social.mjs';
+import {readFile} from 'node:fs/promises';
 
 // Browser fixtures are created in a temporary directory, never in _site.
 export async function testEditorialPages(browser) {
@@ -15,6 +17,8 @@ export async function testEditorialPages(browser) {
     }
     await cp('_site/assets/gazette-desks.css',join(temp,'assets','gazette-desks.css'));
     await cp('_site/assets/artwork',join(temp,'assets','artwork'),{recursive:true});
+    await cp('_site/assets/share.js',join(temp,'assets','share.js'));
+    await cp('_site/assets/newsroom-preview.jpg',join(temp,'assets','newsroom-preview.jpg'));
     execFileSync('python3',['-c',`import json, sys
 from pathlib import Path
 from ct.test_publish import PublicationGateTests
@@ -28,8 +32,10 @@ b["published_at"]="2026-11-26T10:00:00Z"
 ledger=root/"fixture.json"
 ledger.write_text(json.dumps([a,b]))
 publish(ledger,root)
-ledger.unlink()
 `,temp],{stdio:'inherit'});
+    const approved=JSON.parse(await readFile(join(temp,'fixture.json'),'utf8'));
+    await buildSocialCards(join(temp,'assets'),approved,browser);
+    await rm(join(temp,'fixture.json'));
     server=spawn('python3',['-m','http.server','4174','--bind','127.0.0.1','--directory',temp],{stdio:'ignore'});
     page=await browser.newPage({viewport:{width:1280,height:800}});
     const errors=[];
@@ -55,9 +61,20 @@ ledger.unlink()
       await illustration.scrollIntoViewIfNeeded();
       await illustration.evaluate(img=>img.decode());
       assert.equal(await illustration.evaluate(img=>img.naturalWidth),1200);
-      assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'),/assets\/artwork\/block0-toll\.png$/);
+      assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'),/assets\/social\/story-second-dispatch\.png$/);
       const share=new URL(await page.locator('.wire-article-byline a.control').getAttribute('href'));
       assert.equal(share.searchParams.get('url'),'https://safherofficial.github.io/weird/breaking-trenches/articles/second-dispatch/');
+      const card=await page.request.get(base+'assets/social/story-second-dispatch.png');
+      assert.equal(card.status(),200);
+      const bytes=await card.body();assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
+      const quote=new URL(await page.locator('#chief-verdict a.control').getAttribute('href'));
+      assert.equal(quote.searchParams.get('url'),share.searchParams.get('url')+'#chief-verdict');
+      assert.match(quote.searchParams.get('text'),/Boss, WEIRD/);
+      if(width===390){
+        await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}},configurable:true}));
+        await page.locator('#share-tools button[data-copy]').click();
+        assert.equal(await page.locator('#share-tools textarea').inputValue(),share.searchParams.get('url'));
+      }
       await page.locator('.wire-citations a').first().click();
       assert.equal(new URL(page.url()).hash,'#source-1');
       await page.locator('.wire-related a').first().click();

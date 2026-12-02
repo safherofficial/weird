@@ -69,6 +69,12 @@ try {
     assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
     assert.equal((await page.request.get(origin+'assets/artwork/'+id+'.svg')).status(),200);
   }
+  await page.goto(origin+'breaking-trenches/');
+  const deskCard=await page.request.get(origin+'assets/social/desk.png');
+  assert.equal(deskCard.status(),200);
+  const deskBytes=await deskCard.body();assert.equal(deskBytes.readUInt32BE(16),1200);assert.equal(deskBytes.readUInt32BE(20),630);
+  assert.equal(await page.locator('.desk-share a.share-primary').count(),1);
+  assert.equal(await page.locator('.desk-share button[data-copy]').isVisible(),true);
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
