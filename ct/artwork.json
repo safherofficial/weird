@@ -8,5 +8,20 @@
     "id": "orderbook-circus",
     "alt": "Byte examines an exaggerated order-book machine while orange Wick holds an empty coffee cup.",
     "caption": "Editorial illustration — market depth as a machine, not a guarantee of execution. This is not a real trading interface."
+  },
+  {
+    "id": "etf-green-arrow",
+    "alt": "Orange Wick in an olive cap points at a single green arrow on a red market board while turquoise Boss turns the board sideways.",
+    "caption": "Editorial illustration — one green flow reading does not define the entire market. The arrows are fictional symbols, not a financial chart."
+  },
+  {
+    "id": "plato-three-doors",
+    "alt": "Cream-colored Cope with pink headphones examines three identical PLATO nameplates on distinct doors with different geometric symbols.",
+    "caption": "Editorial illustration — identical names, distinct identifiers. The doors are fictional and do not represent actual tokens or mint addresses."
+  },
+  {
+    "id": "wet-calendar-desk",
+    "alt": "Turquoise Boss wearing dark glasses and a red tie examines two incompatible paper calendars under a desk lamp.",
+    "caption": "Editorial illustration — conflicting tracker schedules imagined as calendars. No displayed date or symbol establishes an actual unlock or transfer."
   }
 ]

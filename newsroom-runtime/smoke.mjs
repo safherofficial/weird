@@ -75,7 +75,7 @@ try {
   try{await dated.addInitScript(()=>{const RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:['2099-01-01T00:00:00Z']))}}});await dated.goto(origin+'breaking-trenches/');assert.equal(await dated.locator('.watch-card [data-watch-refresh]:visible').count(),watchCount);assert.ok(await dated.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}finally{await dated.close()}
   assert.equal((await page.request.get(origin+'ct/review/breaking-trenches-2026-12-02.md')).status(),404);
   for(const route of ['privacy','terms','sitemap.xml','robots.txt'])assert.equal((await page.request.get(origin+route)).status(),200);
-  for(const id of ['block0-toll','orderbook-circus']){
+  for(const id of ['block0-toll','orderbook-circus','etf-green-arrow','plato-three-doors','wet-calendar-desk']){
     const png=await page.request.get(origin+'assets/artwork/'+id+'.png');
     assert.equal(png.status(),200);
     const bytes=await png.body();
@@ -83,6 +83,7 @@ try {
     assert.equal((await page.request.get(origin+'assets/artwork/'+id+'.svg')).status(),200);
   }
   await page.goto(origin+'breaking-trenches/');
+  assert.equal((await page.request.get(origin+'assets/social/review-sol-etf-split-2026-12-01.png')).status(),404);
   const deskCard=await page.request.get(origin+'assets/social/desk.png');
   assert.equal(deskCard.status(),200);
   const deskBytes=await deskCard.body();assert.equal(deskBytes.readUInt32BE(16),1200);assert.equal(deskBytes.readUInt32BE(20),630);

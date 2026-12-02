@@ -4,14 +4,13 @@ import { join } from 'node:path';
 
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slugOk=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{2,99}$/.test(s);
-const template=(a,image,hasArt)=>`<!doctype html><html lang="en"><meta charset="utf-8"><style>
+const template=(a,image,hasArt,review=false)=>`<!doctype html><html lang="en"><meta charset="utf-8"><style>
 *{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden}body{background:radial-gradient(ellipse at 86% 30%,#253b27 0,transparent 58%),#0a110e;color:#eef3e7;padding:34px 46px;display:grid;grid-template-rows:64px minmax(0,1fr) 46px;gap:15px;font-family:Arial,sans-serif}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;font:700 15px monospace;letter-spacing:1.6px;color:#b6ff65}header{border-bottom:1px solid #67805b;padding-bottom:14px}footer{border-top:1px solid #67805b;padding-top:12px;color:#c5d0be;font-size:13px}.brand{display:flex;align-items:center;gap:14px}.logo{font:900 38px Arial;color:#b6ff65;letter-spacing:-5px;padding:3px 13px 3px 8px;border:1px solid #b6ff65}
 main{min-height:0;display:grid;grid-template-columns: minmax(0,1.36fr) minmax(0,1fr);gap:30px;align-items:center}.copy{min-width:0}.tag{font:700 14px monospace;letter-spacing:2px;color:#b6ff65;text-transform:uppercase;margin-bottom:15px}h1{font:900 65px/1.03 Arial,sans-serif;letter-spacing:-2px;max-height:300px;overflow:hidden;overflow-wrap:anywhere;margin:0;color:#f5f7ed}.byline{font:700 15px monospace;margin-top:18px;color:#a6c0a3;line-height:1.4}.art{margin:0;min-width:0}.art img{width:100%;height:auto;max-height:275px;object-fit:contain;display:block;border:1px solid #779b71}.art figcaption{font:12px monospace;color:#a6c0a3;margin:10px 0;text-transform:uppercase}.accent{color:#b6ff65}
-</style><body><header><div class="brand"><span class="logo">W.</span><span>THE TRENCHES GAZETTE</span></div><span>BREAKING TRENCHES / DESK 01</span></header><main><div class="copy"><div class="tag">${escape(a.topic)}</div><h1>${escape(a.headline)}</h1><p class="byline">${escape(a.byline)}${a.published_at?' · '+escape(a.published_at.slice(0,10)):''}</p></div><figure class="art"><img src="${image}" alt=""><figcaption>${hasArt?'EDITORIAL ILLUSTRATION / SATIRE':'NEWSROOM / FILE IMAGE'}</figcaption></figure></main><footer><span>FACTS FIRST. FERAL SECOND.</span><span>WEIRD <span class="accent">/</span> REAL EVENTS. ORIGINAL SATIRE.</span></footer></body></html>`;
+</style><body><header><div class="brand"><span class="logo">W.</span><span>THE TRENCHES GAZETTE</span></div><span>${review?'DRAFT / EDITORIAL REVIEW':'BREAKING TRENCHES / DESK 01'}</span></header><main><div class="copy"><div class="tag">${escape(a.topic)}</div><h1>${escape(a.headline)}</h1><p class="byline">${escape(a.byline)}${a.published_at?' · '+escape(a.published_at.slice(0,10)):''}</p></div><figure class="art"><img src="${image}" alt=""><figcaption>${hasArt?'EDITORIAL ILLUSTRATION / SATIRE':'NEWSROOM / FILE IMAGE'}</figcaption></figure></main><footer><span>FACTS FIRST. FERAL SECOND.</span><span>WEIRD <span class="accent">/</span> ${review?'NOT APPROVED · DO NOT POST':'REAL EVENTS. ORIGINAL SATIRE.'}</span></footer></body></html>`;
 
-export async function buildSocialCards(assets,approved,existingBrowser=null){
-  const dest=join(assets,'social');
+async function renderCards(assets,rows,dest,existingBrowser=null,review=false){
   try{if((await lstat(dest)).isSymbolicLink())throw Error('Social output cannot be symlink')}catch(e){if(e.code!=='ENOENT')throw e}
   await rm(dest,{recursive:true,force:true});await mkdir(dest,{recursive:true});
   const browser=existingBrowser??await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']});
@@ -19,23 +18,32 @@ export async function buildSocialCards(assets,approved,existingBrowser=null){
   try{
     page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
     await page.route('**/*',r=>r.abort());
-    const rows=[{slug:null,topic:'SOLANA / MEMECOINS',headline:'Breaking Trenches.',byline:'Independent satirical newsroom'},...approved.filter(a=>a.section==='breaking-trenches')];
+
     for(const a of rows){
       if(a.slug!==null&&!slugOk(a.slug))throw Error('Unsafe social card slug');
       const art=typeof a.artwork_id==='string'&&slugOk(a.artwork_id);
       const file=art?join(assets,'artwork',a.artwork_id+'.png'):join(assets,'newsroom-preview.jpg');
       const image='data:image/'+(art?'png':'jpeg')+';base64,'+(await readFile(file)).toString('base64');
-      await page.setContent(template(a,image,art),{waitUntil:'load'});
+      await page.setContent(template(a,image,art,review),{waitUntil:'load'});
       await page.locator('.art img').evaluate(img=>img.decode());
       const fits=await page.locator('h1').evaluate(h=>{
         for(let size=65;size>=24;size--){h.style.fontSize=size+'px';if(h.scrollHeight<=h.clientHeight+1&&h.scrollWidth<=h.clientWidth+1)return true}
         return false
       });
       if(!fits)throw Error('Headline does not fit social card: '+a.slug);
-      const name=a.slug===null?'desk.png':'story-'+a.slug+'.png';
+      const name=a.slug===null?'desk.png':(review?'review-':'story-')+a.slug+'.png';
       const png=await page.screenshot({path:join(dest,name),type:'png'});
       if(png.readUInt32BE(16)!==1200||png.readUInt32BE(20)!==630||png.length>1500000)throw Error('Invalid social card: '+name);
       console.log('Social card '+name+' / 1200x630 / '+png.length+' bytes');
     }
   }finally{if(page)await page.close();if(!existingBrowser)await browser.close()}
+}
+
+export async function buildSocialCards(assets,approved,existingBrowser=null){
+  return renderCards(assets,[{slug:null,topic:'SOLANA / MEMECOINS',headline:'Breaking Trenches.',byline:'Independent satirical newsroom'},...approved.filter(a=>a.section==='breaking-trenches')],join(assets,'social'),existingBrowser,false);
+}
+export async function buildReviewCards(assets,drafts,dest,existingBrowser=null){
+  if(drafts.some(d=>d.status!=='DRAFT'||!slugOk(d.event_id)||!['boss','wick','byte','cope'].includes(d.author_id)||!slugOk(d.artwork_id)))throw Error('Invalid review draft');
+  const rows=drafts.map(d=>({slug:d.event_id,topic:d.topic,headline:d.headline,byline:d.author_id[0].toUpperCase()+d.author_id.slice(1)+' · draft dated '+d.as_of,artwork_id:d.artwork_id}));
+  return renderCards(assets,rows,dest,existingBrowser,true);
 }

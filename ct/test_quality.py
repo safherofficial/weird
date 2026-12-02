@@ -45,3 +45,11 @@ class EditorialQualityTests(unittest.TestCase):
             self.assertEqual(r["errors"],[])
         p=next(p for p in self.packs if p["id"]=="sol-etf-split-2026-12-01")
         self.assertEqual(len({s["origin"] for s in p["sources"]}),1)
+
+    def test_all_edition_art_registered(self):
+        from ct.artwork import artwork_for
+        for d in self.drafts:
+            a=artwork_for(d)
+            self.assertIsNotNone(a)
+            self.assertIn("Editorial illustration",a["caption"])
+            self.assertTrue((ROOT.parent/"github-pages"/"assets"/"artwork"/(a["id"]+".svg")).is_file())

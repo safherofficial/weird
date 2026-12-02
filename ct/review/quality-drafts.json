@@ -131,7 +131,8 @@
         "text": "The Gazette has not reconciled individual issuer records or established a causal connection between these fund flows and token prices. Subsequent sessions could look different. Direct X reach and any supposed change in trader consensus remain unknown.",
         "sources": []
       }
-    ]
+    ],
+    "artwork_id": "etf-green-arrow"
   },
   {
     "event_id": "sol-name-copy-2026-12-02",
@@ -168,7 +169,8 @@
         "text": "WEIRD has not independently checked the full mint addresses or underlying creation transactions. No particular issuer is accused of copying or deception, and direct X engagement and the breadth of the narrative remain unverified.",
         "sources": []
       }
-    ]
+    ],
+    "artwork_id": "plato-three-doors"
   },
   {
     "event_id": "wet-calendar-disagreement-2026-12-02",
@@ -207,6 +209,7 @@
         "text": "The correct timing, quantity and treatment of the overlapping allocations require further checks. Neither forecast proves a future sale, a price change or anyone's intent. The original source documents and direct X discussion still need review.",
         "sources": []
       }
-    ]
+    ],
+    "artwork_id": "wet-calendar-desk"
   }
 ]

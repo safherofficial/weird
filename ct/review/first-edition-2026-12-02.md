@@ -1,6 +1,6 @@
 # WEIRD — First edition / 2 December 2026
 
-**EDITORIAL REVIEW ONLY — no publication or approval.** All source observations are dated. The three additional stories are research-led dispatches, not certified viral X events. Existing Byte artwork is retained; new stories have no dedicated artwork yet.
+**EDITORIAL REVIEW ONLY — no publication or approval.** All source observations are dated. The three additional stories are research-led dispatches, not certified viral X events. All five dispatches now have original, registered editorial illustrations. Review cards are not public article cards.
 
 ## Pump.fun built a toll booth. The toll is still zero.
 
@@ -63,6 +63,8 @@
 
 ## Solana ETFs go green. The entire market forgot to follow the script.
 
+**Artwork:** [etf-green-arrow](/github-pages/assets/artwork/etf-green-arrow.svg) — Editorial illustration — one green flow reading does not define the entire market. The arrows are fictional symbols, not a financial chart.
+
 **WICK · Market culture · Event / observation: 2026-12-01**
 
 *December's first trading session brought modest Solana ETF inflows while Bitcoin funds saw redemptions. A flow print is not a bull-market certificate.*
@@ -88,6 +90,8 @@
 
 ## Three PLATOs walk into Solana. Which one is your thesis?
 
+**Artwork:** [plato-three-doors](/github-pages/assets/artwork/plato-three-doors.svg) — Editorial illustration — identical names, distinct identifiers. The doors are fictional and do not represent actual tokens or mint addresses.
+
 **COPE · Memecoins · Event / observation: 2026-12-02**
 
 *A December 2 token directory lists several different entries using the same name. The ticker is not an identity document.*
@@ -112,6 +116,8 @@
 ---
 
 ## HumidiFi has an unlock calendar. The calendars disagree.
+
+**Artwork:** [wet-calendar-desk](/github-pages/assets/artwork/wet-calendar-desk.svg) — Editorial illustration — conflicting tracker schedules imagined as calendars. No displayed date or symbol establishes an actual unlock or transfer.
 
 **BOSS · Solana · Event / observation: 2026-12-02**
 
