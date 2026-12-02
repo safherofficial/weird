@@ -21,6 +21,9 @@ jobs:
         with:
           ref: main
       - run: python3 -m unittest discover -s ct -v
+      - name: Check archived Bitcoin receipts
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: python3 ct/benchmark_chain.py
       - uses: actions/cache@v4
         with:
           path: .ct-cache

@@ -19,7 +19,11 @@ NOW = int(time.time())
 POST = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/([a-zA-Z0-9_]{1,15})/status/(\d{15,20})(?!\d)", re.I)
 NICHE = re.compile(r"memecoin|meme coin|pump\.fun|pumpdotfun|rug pull|creator coin|community takeover|crypto twitter|degen", re.I)
 INCIDENT = re.compile(r"launch|hack|compromis|rug|controvers|alleg|dump|insider|investigat|deni|denial|wallet|takeover|sell.off|celebrity", re.I)
+BLOCKED=set()
+
 def get(url, ttl):
+    host=urlsplit(url).hostname
+    if host in BLOCKED:return ""
     path = CACHE / hashlib.sha256(url.encode()).hexdigest()
     item = json.loads(path.read_text()) if path.exists() else {}
     if NOW-item.get("checked",0)<ttl:
@@ -35,7 +39,8 @@ def get(url, ttl):
             item=dict(body=data.decode("utf8"),etag=res.headers.get("ETag"),modified=res.headers.get("Last-Modified"))
     except urllib.error.HTTPError as e:
         if e.code!=304:
-            print(urlsplit(url).hostname,e.code)
+            print(host,e.code)
+            if e.code in (403,429):BLOCKED.add(host)
             if e.code in (403,404,429):path.write_text(json.dumps({"checked":NOW,"body":""}))
             return ""
     except (OSError,ValueError) as e:
@@ -66,6 +71,11 @@ def discovery():
         for post in jsonget(url,3500).get("posts",[]):
             record=post.get("record",{})
             seeds.update(refs(json.dumps(record),NOW))
+    profiles=jsonget("https://api.dexscreener.com/token-profiles/latest/v1",3500)
+    if isinstance(profiles,list):
+        for profile in profiles:
+            for link in profile.get("links",[]):
+                seeds.update(refs(link.get("url",""),NOW))
     for query in CFG["queries"]:
         url="https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=30&query="+quote(query)
         for hit in jsonget(url,3500).get("hits",[]):
@@ -88,12 +98,30 @@ def reporting():
             if urlsplit(link).scheme=="https" and posts:
                 rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
                                  niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body))))
-    return rows
+    after=dt.datetime.fromtimestamp((NOW//10800)*10800-259200,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    for publisher,endpoint in CFG["publications"].items():
+        items=jsonget(endpoint+"?per_page=50&orderby=date&after="+quote(after)+"&_fields=date_gmt,title,link,content",10800)
+        if not isinstance(items,list):continue
+        for item in items:
+            try:
+                stamp=int(dt.datetime.fromisoformat(item["date_gmt"]).replace(tzinfo=dt.timezone.utc).timestamp())
+                title=clean(item["title"]["rendered"])
+                body=html.unescape(item["content"]["rendered"])
+                link=item["link"]
+            except (TypeError,KeyError,ValueError):continue
+            posts=refs(body,NOW)
+            if posts and 0<=NOW-stamp<=259200 and urlsplit(link).scheme=="https":
+                rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
+                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body))))
+    return list({r["url"]:r for r in rows}.values())
 
 def assess(rows,now,watch):
     posts={k:v for row in rows for k,v in row["posts"].items()}
     accounts=set(posts.values())
     sources={r["source"] for r in rows}
+    if all("title" in r for r in rows):
+        unique_titles={re.sub(r"\\W+"," ",r["title"].lower()).strip() for r in rows}
+        if len(unique_titles)<2:sources=set(list(sources)[:1])
     hours=(now-min(r["stamp"] for r in rows))/3600
     relevant=bool(accounts & set(watch))
     niche=any(r["niche"] for r in rows)
@@ -101,8 +129,9 @@ def assess(rows,now,watch):
     coverage=min(len(sources)/2,1)*.5+min(len(accounts)/2,1)*.5
     proxy=round(30*min(len(posts)/3,1)+25*min(len(sources)/3,1)+15*min(len({r["stamp"]//3600 for r in rows})/3,1)+15*min(len(accounts)/3,1)+15*relevant)
     freshness=10 if hours<=24 else 5
-    score=round(.35*proxy+20*niche+15*(event and niche)+15*coverage+freshness+5)
-    return dict(proxy=proxy,score=score,coverage=coverage,posts=posts,eligible=hours<=72 and coverage==1 and niche and event and score>=CFG["threshold"],
+    selection={"ct_interest":round(.35*proxy,2),"degen":20*niche,"editorial_angle":15*(event and niche),"evidence":15*coverage,"freshness":freshness,"originality":5 if len(posts)>=3 else 0}
+    score=round(sum(selection.values()))
+    return dict(proxy=proxy,score=score,selection=selection,observed_posts=len(posts),identified_authors=len(accounts),independent_accounts=None,social_metric_coverage=0,coverage=coverage,posts=posts,eligible=hours<=72 and coverage==1 and niche and event and score>=CFG["threshold"],
                 social_score=None,views=None,likes=None,reposts=None,quotes=None,replies=None,growth=None)
 def social(components):
     weights=(25,20,20,15,10,10)
@@ -128,7 +157,7 @@ def run():
         info=assess(group,NOW,CFG["handles"])
         info["discovery_path"]="public cross-post" if id in seeds else "reported X original"
         if info["eligible"]:candidates.append((info["score"],id,info,group))
-    for score,id,info,group in sorted(candidates,reverse=True,key=lambda v:(v[0],v[1])):
+    for score,id,info,group in sorted(candidates,reverse=True,key=lambda v:(v[0],v[1] in seeds,v[1])):
         if sum(e["published"]>NOW-86400 for e in ledger)>=3:continue
         prior=seen.intersection(info["posts"])
         novel=set(info["posts"])-seen
@@ -178,6 +207,8 @@ def render(ledger):
     page=re.sub(r"<!--CT-START-->.*?<!--CT-END-->",lambda _: "<!--CT-START-->"+"".join(articles)+"<!--CT-END-->",page,flags=re.S)
     if ledger:
         e=ledger[0]
+        room="".join('<p><a href="'+esc(s["url"],quote=True)+'">@'+esc(s["actor"])+'</a> · “'+esc(s["excerpt"])+'…”</p>' for s in e["statements"])
+        page=re.sub(r"<!--ROOM-->.*?<!--/ROOM-->",lambda _:"<!--ROOM-->"+room+"<!--/ROOM-->",page,flags=re.S)
         anchor="ct-"+min(e["posts"])
         heading=esc(e["reports"][0]["title"])
         page=re.sub(r"<!--PICK-->.*?<!--/PICK-->",lambda _:f'<!--PICK--><h3><a href="#{anchor}">{heading}</a></h3><!--/PICK-->',page,flags=re.S)
