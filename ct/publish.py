@@ -5,10 +5,14 @@ import hashlib
 import html
 import json
 import re
+import shutil
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
 
 SECTIONS = ("breaking-trenches", "rug-report", "community")
+SITE = "https://safherofficial.github.io/weird/"
+WIRE = "breaking-trenches"
+TOPICS = ("Launchpads", "Market culture", "Memecoins", "Platform updates", "Timeline culture", "Solana")
 STATUSES = ("DOCUMENTED", "UNDER REVIEW", "DISPUTED", "INCONCLUSIVE", "CORRECTED", "CLOSED")
 KINDS = ("VERIFIED FACT", "ATTRIBUTED STATEMENT", "ALLEGATION", "EDITORIAL INTERPRETATION", "UNKNOWN")
 MARKER = re.compile(r"<!--APPROVED-START-->[\s\S]*?<!--APPROVED-END-->")
@@ -53,6 +57,9 @@ def validate(articles, now=None):
         require(event<=published and reviewed<=published<=now,"Invalid editorial chronology")
         require(valid_text(a.get("headline"),8,200) and valid_text(a.get("dek"),12,500),"Headline and subtitle required")
         require(valid_text(a.get("byline"),3,100) and valid_text(a.get("angle"),35,2000),"Byline and original editorial angle required")
+        if section==WIRE:
+            require("topic" not in a or a["topic"] in TOPICS,"Invalid Breaking Trenches topic")
+            require("verdict" not in a or valid_text(a["verdict"],8,300),"Invalid Chief verdict")
         event_id=a.get("event_id","")
         require(isinstance(event_id,str) and HEX.fullmatch(event_id),"Event fingerprint required")
         require((event_id,section) not in events,"Duplicate event in section")
@@ -95,15 +102,80 @@ def render_article(a):
     case=f'<p><strong>{esc(a["case_status"])}</strong> · {esc(a["right_of_reply"])}</p>' if a.get("case_status") and a.get("right_of_reply") else ""
     return f'<article id="{esc(a["slug"])}"><p class="article-type">REVIEWED EDITION · <time datetime="{esc(a["published_at"])}">{esc(a["published_at"][:10])}</time></p><h3>{esc(a["headline"])}</h3><p class="dek">{esc(a["dek"])}</p><p>By {esc(a["byline"])}</p>{case}{paragraphs}<p><strong>Editorial angle:</strong> {esc(a["angle"])}</p><details><summary>Sources and receipts</summary><ul>{receipts}</ul></details></article>'
 
+def article_url(a):
+    return SITE+WIRE+"/articles/"+a["slug"]+"/"
+
+def reading_minutes(a):
+    words=sum(len(p["text"].split()) for p in a["paragraphs"])+len(a["angle"].split())
+    return max(1,(words+219)//220)
+
+def wire_card(a,lead=False):
+    e=html.escape
+    url="articles/"+a["slug"]+"/"
+    topic=e(a.get("topic","Solana"))
+    date=e(a["published_at"][:10])
+    return f'<article class="wire-card{" wire-card-lead" if lead else ""}" id="{e(a["slug"])}"><a class="wire-card-art" href="{url}" aria-label="{e(a["headline"],quote=True)}"><span>W. / DESK 01</span><strong>{topic}</strong><span>THE TRENCHES GAZETTE · {"LEAD STORY" if lead else "DISPATCH"}</span></a><div class="wire-card-copy"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{date}</time><span>{reading_minutes(a)} MIN READ</span></div><h3><a href="{url}">{e(a["headline"])}</a></h3><p>{e(a["dek"])}</p><div class="wire-card-footer"><span>By {e(a["byline"])}</span><a class="wire-read" href="{url}" aria-label="Read: {e(a["headline"],quote=True)}">READ STORY ↗</a></div></div></article>'
+
+def wire_front(articles):
+    if not articles:
+        return '<div class="wire-empty"><span class="eyebrow">THE NEWS DESK</span><h3>No new edition has cleared review.</h3><p>Our cats are checking the receipts. Browse the dated source watch below; no headlines are fabricated to fill this space.</p><a href="#source-watch">Explore source watch ↓</a></div>'
+    lead,*rest=articles
+    secondary="".join(wire_card(a) for a in rest)
+    return '<div class="wire-front">'+wire_card(lead,True)+('</div><h3 class="wire-more-title">More dispatches</h3><div class="wire-secondary">'+secondary if secondary else '')+'</div>'
+
+def wire_detail(a,articles):
+    e=html.escape
+    title=e(a["headline"],quote=True); dek=e(a["dek"],quote=True)
+    byline=e(a["byline"]); topic=e(a.get("topic","Solana"))
+    canonical=article_url(a)
+    share="https://twitter.com/intent/tweet?"+urlencode({"text":a["headline"],"url":canonical})
+    source_numbers={s["url"]:i+1 for i,s in enumerate(a["sources"])}
+    def paragraph(p):
+        refs="".join(f'<a href="#source-{source_numbers[u]}" aria-label="Source {source_numbers[u]}">[{source_numbers[u]}]</a>' for u in p.get("sources",[]))
+        return f'<p><span class="wire-kind">{e(p["kind"])}</span> {e(p["text"])} <span class="wire-citations">{refs}</span></p>'
+    facts=[p for p in a["paragraphs"] if p["kind"] in ("VERIFIED FACT","ATTRIBUTED STATEMENT","ALLEGATION")]
+    satire=[p for p in a["paragraphs"] if p["kind"]=="EDITORIAL INTERPRETATION"]
+    unknown=[p for p in a["paragraphs"] if p["kind"]=="UNKNOWN"]
+    def section(heading,rows,css=""):
+        return f'<section class="wire-chapter {css}"><h2>{heading}</h2>{"".join(paragraph(p) for p in rows)}</section>' if rows else ""
+    receipts="".join(f'<li id="source-{i}"><a href="{e(s["url"],quote=True)}" rel="noopener noreferrer">{e(s["label"])}</a><span>Observed <time datetime="{e(s["observed_at"])}">{e(s["observed_at"][:10])}</time></span></li>' for i,s in enumerate(a["sources"],1))
+    case=f'<aside class="wire-case"><strong>{e(a["case_status"])}</strong><p>{e(a["right_of_reply"])}</p></aside>' if a.get("case_status") and a.get("right_of_reply") else ""
+    verdict=f'<aside class="wire-verdict"><span class="eyebrow">THE CHIEF’S VERDICT</span><blockquote>{e(a["verdict"])}</blockquote></aside>' if a.get("verdict") else ""
+    related=sorted((r for r in articles if r["slug"]!=a["slug"]),key=lambda r:(r.get("topic")==a.get("topic"),timestamp(r["published_at"])),reverse=True)[:3]
+    related_html="".join(f'<li><a href="../{e(r["slug"])}/">{e(r["headline"])} ↗</a></li>' for r in related)
+    related_section=f'<section class="wire-related"><h2>More from the trenches</h2><ul>{related_html}</ul></section>' if related else ""
+    nav="".join(f'<a href="../../../{route}/"'+(' aria-current="true"' if route==WIRE else '')+f'>{label}</a>' for route,label in ((WIRE,"Breaking Trenches"),("rug-report","Rug Report"),("community","Community"),("manifest","Manifest")))
+    # JSON-LD is serialized, then made safe for an HTML script context.
+    structured={"@context":"https://schema.org","@type":"Article","headline":a["headline"],"description":a["dek"],"datePublished":a["published_at"],"dateModified":a["reviewed_at"] if timestamp(a["reviewed_at"])>timestamp(a["published_at"]) else a["published_at"],"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":a["byline"]},"publisher":{"@type":"Organization","name":"WEIRD — The Trenches Gazette"},"image":[SITE+"assets/newsroom-preview.jpg"],"articleSection":a.get("topic","Solana"),"inLanguage":"en"}
+    ld=json.dumps(structured,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches</title><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="The Trenches Gazette"><meta property="og:image" content="{SITE}assets/newsroom-preview.jpg"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{SITE}assets/newsroom-preview.jpg"><script type="application/ld+json">{ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>WEIRD / INDEPENDENT TRENCHES NEWSROOM</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">W.</span><span class="brand-copy"><strong>THE TRENCHES GAZETTE</strong><small>FACTS FIRST / FERAL SECOND</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline"><span>By <strong>{byline}</strong></span><a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div><div class="wire-detail-art" aria-hidden="true"><span>W. / DESK 01</span><strong>{topic}</strong><span>REAL EVENTS. ORIGINAL SATIRE.</span></div></header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section("The Trenches Perspective",satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section><a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE THIS STORY ON X ↗</a></div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div></article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
+
 def publish(ledger, output):
     articles=validate(json.loads(ledger.read_text(encoding="utf-8")))
+    outputs={}
+    wire=[]
     for section in SECTIONS:
         page=output / section / "index.html"
         content=page.read_text(encoding="utf-8")
         require(len(MARKER.findall(content))==1,"Missing or duplicate publication marker: "+section)
         selected=sorted((a for a in articles if a["section"]==section),key=lambda a:timestamp(a["published_at"]),reverse=True)
-        body="".join(render_article(a) for a in selected) or '<p>No new story has cleared editorial review.</p>'
-        content=MARKER.sub(lambda _:"<!--APPROVED-START-->"+body+"<!--APPROVED-END-->",content)
+        if section==WIRE:
+            wire=selected
+            body=wire_front(selected)
+        else:
+            body="".join(render_article(a) for a in selected) or '<p>No new story has cleared editorial review.</p>'
+        outputs[page]=MARKER.sub(lambda _:"<!--APPROVED-START-->"+body+"<!--APPROVED-END-->",content)
+    # Only the dedicated generated subtree is replaced; unapproved or withdrawn
+    # entries cannot survive a rebuild as orphaned public article URLs.
+    article_dir=output/WIRE/"articles"
+    require(not article_dir.is_symlink(),"Generated article directory cannot be a symlink")
+    details={a["slug"]:wire_detail(a,wire) for a in wire}
+    if article_dir.exists(): shutil.rmtree(article_dir)
+    for slug,body in details.items():
+        path=article_dir/slug/"index.html"
+        path.parent.mkdir(parents=True,exist_ok=True)
+        outputs[path]=body
+    for page,content in outputs.items():
         temp=page.with_suffix(".tmp")
         temp.write_text(content,encoding="utf-8")
         temp.replace(page)

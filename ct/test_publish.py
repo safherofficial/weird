@@ -49,3 +49,54 @@ class PublicationGateTests(unittest.TestCase):
             page=(root/"rug-report/index.html").read_text()
             self.assertNotIn("<script>",page);self.assertIn("&lt;script&gt;",page)
             self.assertNotIn("An editorial test case",(root/"community/index.html").read_text())
+
+    def wire_fixture(self,slug="test-dispatch",suffix="one"):
+        a=copy.deepcopy(self.article)
+        a.update(section="breaking-trenches",slug=slug,topic="Launchpads",verdict="A fictional verdict used only in the test fixture.",event_id=("a" if suffix=="one" else "b")*64,headline="Editorial fixture "+suffix)
+        a["paragraphs"][0]["text"]="A source-backed fictional test statement "+suffix+" </script><script>."
+        return a
+
+    def test_wire_pages_links_metadata_and_removal(self):
+        from ct.publish import article_url,reading_minutes
+        first=self.wire_fixture()
+        second=self.wire_fixture("second-dispatch","two")
+        second["published_at"]="2026-11-26T10:00:00Z"
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for section in SECTIONS:
+                (root/section).mkdir()
+                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->")
+            ledger=root/"approved.json"
+            ledger.write_text(json.dumps([first,second]))
+            self.assertEqual(publish(ledger,root),2)
+            desk=(root/"breaking-trenches/index.html").read_text()
+            self.assertEqual(desk.count("wire-card-lead"),1)
+            self.assertLess(desk.index("Editorial fixture two"),desk.index("Editorial fixture one"))
+            self.assertIn('href="articles/test-dispatch/"',desk)
+            detail=root/"breaking-trenches/articles/test-dispatch/index.html"
+            page=detail.read_text()
+            self.assertIn('rel="canonical" href="'+article_url(first)+'"',page)
+            self.assertIn('property="og:title"',page)
+            self.assertIn('name="twitter:card"',page)
+            self.assertIn('application/ld+json',page)
+            self.assertIn('href="../second-dispatch/"',page)
+            self.assertIn('href="#source-1"',page)
+            self.assertIn("What actually happened",page)
+            self.assertIn("The Trenches Perspective",page)
+            self.assertIn("THE CHIEF’S VERDICT",page)
+            self.assertIn("The Receipts",page)
+            self.assertNotIn("</script><script>",page)
+            self.assertIn("twitter.com/intent/tweet?",page)
+            self.assertGreaterEqual(reading_minutes(first),1)
+            ledger.write_text("[]")
+            self.assertEqual(publish(ledger,root),0)
+            self.assertFalse(detail.exists())
+            self.assertIn("No new edition", (root/"breaking-trenches/index.html").read_text())
+
+    def test_wire_approval_and_optional_fields(self):
+        a=self.wire_fixture()
+        a["topic"]="Made up topic"
+        with self.assertRaises(ValueError):validate([a],self.now)
+        a["topic"]="Solana"
+        a["approval"]="UNDER REVIEW"
+        with self.assertRaises(ValueError):validate([a],self.now)

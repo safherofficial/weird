@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { spawn } from 'node:child_process';
+import { testEditorialPages } from './editorial-smoke.mjs';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
@@ -51,7 +52,14 @@ try {
       assert.equal(await page.locator('.directory').getAttribute('open'),'');
     }
   }
+  await page.goto(origin+'breaking-trenches/');
+  assert.equal(await page.locator('.wire-masthead h1').count(),1);
+  assert.equal(await page.locator('.wire-leads article').count(),2);
+  assert.equal(await page.locator('#market-confidence, #early-entry').count(),0);
+  assert.equal(await page.locator('.wire-leads a[href^="https://x.com/"]').count(),2);
+  assert.equal((await page.request.get(origin+'ct/review/breaking-trenches-2026-12-02.md')).status(),404);
   for(const route of ['privacy','terms','sitemap.xml','robots.txt'])assert.equal((await page.request.get(origin+route)).status(),200);
+  await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
 } finally {await browser.close();server.kill()}
