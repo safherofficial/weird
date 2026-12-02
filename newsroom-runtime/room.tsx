@@ -8,9 +8,15 @@ import gsap from 'gsap';
 
 import config from './sections.json';
 const departments = config.sections;
-const aliases = config.sceneAliases as Record<string, Route>;
 type Route = keyof typeof departments;
-type Hotspot = Route | 'social-x';
+const cats = {
+  boss: { name: 'Boss', route: 'manifest', fragment: '', prefix: 'CHIEF_EDITOR_' },
+  wick: { name: 'Wick', route: 'breaking-trenches', fragment: '#author-wick', prefix: 'WICK_Market_Correspondent_' },
+  byte: { name: 'Byte', route: 'breaking-trenches', fragment: '#author-byte', prefix: 'BYTE_Protocol_Correspondent_' },
+} as const;
+type CatId = keyof typeof cats;
+type Hotspot = CatId | 'social-x';
+const catIds = Object.keys(cats) as CatId[];
 const configuredX:unknown=config.socialXUrl;
 function socialURL():string|null {
   if(typeof configuredX!=='string')return null;
@@ -22,11 +28,6 @@ function socialURL():string|null {
 }
 const el = (id:string) => document.getElementById(id)!;
 const routeURL = (id:Route) => new URL('./'+id+'/', location.href).href;
-const panel = el('directory'), menu = el('directory-toggle');
-function directory(open:boolean) {
-  panel.hidden = !open; menu.setAttribute('aria-expanded', String(open));
-  if(open) el('close-directory').focus(); else menu.focus();
-}
 // Static directory remains available before WebGL or JavaScript loads.
 for (const [id,label] of Object.entries(departments)) {
   const link=el('routes').querySelector<HTMLAnchorElement>('a[href="./'+id+'/"]');
@@ -81,45 +82,98 @@ export function makeSocialSign(){
   group.traverse(o=>{o.userData.socialX=true});
   return group;
 }
-function prepare(source:THREE.Object3D) {
-  const scene=source.clone(true);
-  const parts:Record<string,THREE.Object3D>={};
-  const owned=new Map<string,THREE.MeshStandardMaterial>();
-  const byRoute=new Map<Route,Set<THREE.MeshStandardMaterial>>();
-  for(const node of [...scene.children]) if(node.name.startsWith('CHIEF_EDITOR_')){
-    const name=node.name.toLowerCase();
-    parts[/glasses/.test(name)?'glasses':/hat|cap/.test(name)?'hat':/tail/.test(name)?'tail':'body']=node;
+function prepareCat(scene: THREE.Object3D, id: CatId) {
+  const parts = scene.children.filter(node => node.name.startsWith(cats[id].prefix));
+  const body = id === 'boss' ? parts.find(node => node.name.includes('_Body_')) : parts[0];
+  if (!body) throw new Error('Missing newsroom cat: ' + id);
+
+  const bounds = locationOf(body);
+  const focus = bounds.getCenter(new THREE.Vector3());
+  const cat = new THREE.Group();
+  const breath = new THREE.Group();
+  cat.position.copy(focus);
+  cat.position.y = bounds.min.y;
+  scene.add(cat);
+  cat.add(breath);
+  const accents: THREE.Group[] = [];
+  let tail: THREE.Group | undefined;
+  const materials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+
+  function tune(material: THREE.Material) {
+    if (!(material instanceof THREE.MeshStandardMaterial)) return material;
+    const existing = materials.get(material);
+    if (existing) return existing;
+    const copy = material.clone();
+    if (/Vinyl/i.test(copy.name)) { copy.roughness = .49; copy.metalness = .025; }
+    if (/smoke graphite/i.test(copy.name)) { copy.roughness = .22; copy.metalness = .15; }
+    copy.userData.restGlow = copy.emissive.clone();
+    materials.set(material, copy);
+    return copy;
   }
-  scene.traverse(node=>{
-    if(!(node instanceof THREE.Mesh))return;
-    let parent:THREE.Object3D|null=node,route:Route|undefined,boss=false;
-    while(parent){const raw=parent.userData.web_route?.replace(/\/$/,'');if(typeof raw==='string'){const target=aliases[raw]??raw;if(Object.hasOwnProperty.call(departments,target))route ||= target as Route;}boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
-    if(!route || !(route in departments))return;
-    node.userData.route=route;node.userData.boss=boss;
-    const mats=byRoute.get(route)??new Set();byRoute.set(route,mats);
-    function tune(m:THREE.Material){
-      if(!(m instanceof THREE.MeshStandardMaterial))return m;
-      const key=route+'-'+m.uuid;let clone=owned.get(key);
-      if(!clone){clone=m.clone();owned.set(key,clone);
-        if(/Vinyl/i.test(m.name)){clone.roughness=.49;clone.metalness=.025}
-        if(/smoke graphite/i.test(m.name)){clone.roughness=.22;clone.metalness=.15}
-        clone.userData.restGlow=clone.emissive.clone();
-      }mats.add(clone);return clone;
+  for (const part of parts) {
+    part.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      node.userData.catId = id;
+      node.material = Array.isArray(node.material) ? node.material.map(tune) : tune(node.material);
+    });
+    if (part === body) {
+      breath.attach(part);
+      continue;
     }
-    node.material=Array.isArray(node.material)?node.material.map(tune):tune(node.material);
-  });
-  const boss=new THREE.Group(),breath=new THREE.Group();scene.add(boss);boss.add(breath);
-  const box=locationOf(parts.body),focus=box.getCenter(new THREE.Vector3());
-  boss.position.set(focus.x,box.min.y,focus.z);scene.updateMatrixWorld(true);
-  function pivot(o:THREE.Object3D,point:THREE.Vector3){
-    const wrapper=new THREE.Group();wrapper.position.copy(breath.worldToLocal(point));breath.add(wrapper);wrapper.attach(o);return wrapper;
+    const box = locationOf(part);
+    const pivot = box.getCenter(new THREE.Vector3());
+    const isTail = part.name.includes('_Tail_');
+    if (isTail) pivot.lerp(focus, .5).clamp(box.min, box.max);
+    const wrapper = new THREE.Group();
+    wrapper.position.copy(breath.worldToLocal(pivot));
+    breath.add(wrapper);
+    wrapper.attach(part);
+    if (isTail) tail = wrapper;
+    else accents.push(wrapper);
   }
-  breath.attach(parts.body);
-  const accents=[parts.glasses,parts.hat].filter(Boolean).map(o=>pivot(o,locationOf(o).getCenter(new THREE.Vector3())));
-  let tail:THREE.Group|undefined;
-  if(parts.tail){const bounds=locationOf(parts.tail),p=bounds.getCenter(new THREE.Vector3());p.lerp(focus,.5);p.clamp(bounds.min,bounds.max);tail=pivot(parts.tail,p)}
-  const social=makeSocialSign();scene.add(social);
-  return {scene,boss,breath,accents,tail,focus,owned,byRoute,social};
+  return { cat, breath, focus, accents, tail, materials };
+}
+
+function prepare(source: THREE.Object3D) {
+  const scene = source.clone(true);
+  const characters = {
+    boss: prepareCat(scene, 'boss'),
+    wick: prepareCat(scene, 'wick'),
+    byte: prepareCat(scene, 'byte'),
+  };
+  const social = makeSocialSign();
+  scene.add(social);
+  return { scene, characters, social };
+}
+
+function reactToClick(id: CatId, character: ReturnType<typeof prepareCat>) {
+  const { cat, accents } = character;
+  const reaction = gsap.timeline();
+  if (id === 'boss') {
+    reaction.to(cat.scale, { x: 1.04, y: .94, z: 1.04, duration: .10 })
+      .to(cat.scale, { x: 1, y: 1, z: 1, duration: .85, ease: 'elastic.out(1, 0.3)' });
+    accents.forEach((accent, i) => {
+      const restY = accent.position.y;
+      const at = .09 + i * .055;
+      reaction.to(accent.position, { y: restY + .105, duration: .13 }, at)
+        .to(accent.position, { y: restY, duration: .65, ease: 'elastic.out(1, 0.3)' }, at + .13)
+        .to(accent.rotation, { z: -.045, duration: .13 }, at)
+        .to(accent.rotation, { z: 0, duration: .65, ease: 'elastic.out(1, 0.3)' }, at + .13);
+    });
+  } else if (id === 'wick') {
+    // A quick hop and two staggered landings, like a volatile candle.
+    reaction.to(cat.scale, { x: 1.08, y: .88, z: 1.08, duration: .12 })
+      .to(cat.position, { y: cat.position.y + .31, duration: .18, ease: 'power2.out' })
+      .to(cat.scale, { x: .96, y: 1.08, z: .96, duration: .16 }, '<')
+      .to(cat.position, { y: cat.position.y, duration: .32, ease: 'bounce.out' }, .30)
+      .to(cat.scale, { x: 1, y: 1, z: 1, duration: .40, ease: 'elastic.out(1, 0.5)' }, .43);
+  } else {
+    // A sideways study of the visitor, followed by two short nods.
+    reaction.to(cat.rotation, { y: -.22, z: .15, duration: .23, ease: 'power2.out' })
+      .to(cat.rotation, { x: .14, duration: .12, repeat: 3, yoyo: true }, .22)
+      .to(cat.rotation, { y: 0, z: 0, duration: .30, ease: 'power2.inOut' }, .66);
+  }
+  return reaction;
 }
 
 function Room(){
@@ -129,37 +183,111 @@ function Room(){
   const camera=useThree(s=>s.camera) as THREE.PerspectiveCamera;
   const setDpr=useThree(s=>s.setDpr);
   const setFrameloop=useThree(s=>s.setFrameloop);
-  const controls=useRef<Controls>(null),context=useRef<gsap.Context|null>(null);
+  const controls=useRef<Controls>(null);
   const timeline=useRef<gsap.core.Timeline|null>(null),cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
   const [hover,setHover]=useState<Hotspot|null>(null);
+  const [selected,setSelected]=useState<CatId|null>(null);
+  const [replay,setReplay]=useState(0);
   useCursor(Boolean(hover),'pointer','grab',el('stage'));
   useEffect(()=>{
-    const ctx=gsap.context(()=>{});context.current=ctx;
     const control=controls.current!;
     const setAngle=(d:number)=>{cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
-    el('reset').onclick=()=>{cameraAnim.current?.kill();camera.position.copy(homePosition);control.target.copy(homeTarget);control.update();el('enter-editorial').hidden=true};
+    el('reset').onclick=()=>{
+      cameraAnim.current?.kill();
+      timeline.current?.revert();
+      timeline.current = null;
+      camera.position.copy(homePosition);
+      control.target.copy(homeTarget);
+      control.update();
+      camera.updateMatrixWorld();
+      setSelected(null);
+    };
+    const roster = el('cat-picker');
+    const choose = (event: MouseEvent) => {
+      if (!(event.target instanceof HTMLButtonElement)) return;
+      const id = event.target.dataset.cat;
+      if (id && catIds.includes(id as CatId)) selectCat(id as CatId);
+    };
+    roster.addEventListener('click', choose);
     const stop=()=>cameraAnim.current?.kill();control.addEventListener('start',stop);
     if(!reduced)for(const action of Object.values(actions))action?.play();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':'always')};
     document.addEventListener('visibilitychange',visibility);visibility();
-    return ()=>{document.removeEventListener('visibilitychange',visibility);ctx.revert();context.current=null;control.removeEventListener('start',stop);
+    return ()=>{document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
+      roster.removeEventListener('click',choose);
+      timeline.current?.revert();
+      cameraAnim.current?.kill();
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
-      model.owned.forEach(m=>m.dispose());
+      catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
     };
   },[model,actions,camera,setFrameloop]);
   useEffect(()=>{
-    const materials=hover&&hover!=='social-x'&&model.byRoute.get(hover);if(!materials)return;
-    const tint=new THREE.Color(0x5d7141);materials.forEach(m=>m.emissive.lerp(tint,.22));
-    return ()=>{materials.forEach(m=>m.emissive.copy(m.userData.restGlow))};
+    if (!hover || hover === 'social-x') return;
+    const { materials } = model.characters[hover];
+    const tint = new THREE.Color(0x5d7141);
+    materials.forEach(m => m.emissive.lerp(tint, .36));
+    return () => { materials.forEach(m => m.emissive.copy(m.userData.restGlow)); };
   },[hover,model]);
+  useEffect(() => {
+    const link = el('enter-editorial') as HTMLAnchorElement;
+    const hint = el('hint');
+    link.hidden = selected === null;
+    el('cat-picker').querySelectorAll('button').forEach(button => {
+      if (button.dataset.cat === selected) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    if (!selected) {
+      hint.textContent = 'Select a cat to meet the newsroom.';
+      return;
+    }
+
+    const { name, route, fragment } = cats[selected];
+    const label = departments[route];
+    link.setAttribute('href', './' + route + '/' + fragment);
+    link.textContent = route === 'manifest' ? 'Read the Manifest' : 'Read ' + name + '’s profile';
+    hint.textContent = name + ' · ' + label;
+
+    timeline.current?.revert();
+    cameraAnim.current?.kill();
+    const character = model.characters[selected];
+    timeline.current = reduced ? null : reactToClick(selected, character);
+
+    const control = controls.current!;
+    const focus = character.focus.clone();
+    const narrow = camera.aspect < .75;
+    // The correspondent bounds include a tail to the left of the face.
+    if (selected !== 'boss') focus.x += selected === 'byte' ? .43 : .30;
+    const position = {
+      x: focus.x + (selected === 'boss' ? .25 : -Math.sign(focus.x) * .85),
+      y: focus.y + 1.12,
+      z: focus.z + (narrow ? 8 : 6.6),
+    };
+    if (reduced) {
+      control.target.copy(focus);
+      camera.position.set(position.x, position.y, position.z);
+      control.update();
+      camera.updateMatrixWorld();
+    } else {
+      cameraAnim.current = gsap.timeline({ defaults: { duration: .85, ease: 'power2.inOut' }, onUpdate: () => control.update() })
+        .to(control.target, { x: focus.x, y: focus.y, z: focus.z }, 0)
+        .to(camera.position, position, 0);
+    }
+  }, [selected,replay,model,camera]);
   useFrame(({clock,gl},dt)=>{
-    if(!reduced){const t=clock.elapsedTime;model.breath.scale.y=1+.009*Math.sin(t*2);if(model.tail)model.tail.rotation.y=.065*Math.sin(t*1.35)}
+    if(!reduced){
+      const t=clock.elapsedTime;
+      catIds.forEach((id, i) => {
+        const { breath, tail } = model.characters[id];
+        breath.scale.y = 1 + .009 * Math.sin(t * 2 + i);
+        if (tail) tail.rotation.y = .065 * Math.sin(t * 1.35);
+      });
+    }
     if(document.hidden)return;
     const m=tracking.current;m.elapsed+=Math.min(dt,.1);m.frames++;
     if(m.elapsed>=2){const avg=m.elapsed/m.frames;m.slow=avg>.021?m.slow+1:0;
@@ -167,34 +295,21 @@ function Room(){
       m.elapsed=0;m.frames=0;
     }
   });
+  function selectCat(id: CatId) {
+    setSelected(id);
+    setReplay(count => count + 1);
+  }
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
     if(e.object.userData.socialX){activateSocial();return}
-    const {route,boss}=e.object.userData;if(!route)return;
-    if(!boss){location.assign(routeURL(route));return}
-    const control=controls.current!;el('enter-editorial').hidden=false;
-    context.current?.kill(false);
-    context.current?.add(()=>{
-      timeline.current?.kill();cameraAnim.current?.kill();
-      if(!reduced){
-        const t=gsap.timeline();timeline.current=t;
-        t.to(model.boss.scale,{x:1.04,y:.94,z:1.04,duration:.10}).to(model.boss.scale,{x:1,y:1,z:1,duration:.85,ease:'elastic.out(1, 0.3)'});
-        model.accents.forEach((g,i)=>{const rest=g.userData.restY??(g.userData.restY=g.position.y);const at=.09+i*.055;
-          t.to(g.position,{y:rest+.105,duration:.13},at).to(g.position,{y:rest,duration:.65,ease:'elastic.out(1, 0.3)'},at+.13);
-          t.to(g.rotation,{z:-.045,duration:.13},at).to(g.rotation,{z:0,duration:.65,ease:'elastic.out(1, 0.3)'},at+.13);
-        });
-      }
-      const focus=model.focus,duration=reduced?0:.85;
-      cameraAnim.current=gsap.timeline({defaults:{duration,ease:'power2.inOut'},onUpdate:()=>control.update()})
-        .to(control.target,{x:focus.x,y:focus.y,z:focus.z},0)
-        .to(camera.position,{x:focus.x+.25,y:focus.y+1.12,z:focus.z+6.6},0);
-    });
+    const id = e.object.userData.catId as CatId | undefined;
+    if (id) selectCat(id);
   };
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
     <primitive object={model.scene} dispose={null} onClick={click}
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
-      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();setHover(e.object.userData.socialX?'social-x':e.object.userData.route??null)}}
+      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();setHover(e.object.userData.socialX?'social-x':e.object.userData.catId??null)}}
       onPointerOut={()=>setHover(null)}/>
     <OrbitControls ref={controls} makeDefault target={homeTarget} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
       minDistance={5} maxDistance={homeOffset.length()+.01} minPolarAngle={1.24} maxPolarAngle={1.51} minAzimuthAngle={-.48} maxAzimuthAngle={.48}/>

@@ -20,16 +20,54 @@ try {
   await page.mouse.click((sign.x+1)*640,(1-sign.y)*360);
   await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('official profile coming soon'));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
-  await page.mouse.click(670,345);
-  await page.locator('#enter-editorial:visible').waitFor();
-  assert.equal(await page.locator('#enter-editorial').getAttribute('href'),'./manifest/');
-  await page.waitForTimeout(1000);
+  // Click visible character meshes, then follow the link revealed by the close-up.
+  const roster = name => page.locator('[data-cat="' + name + '"]');
+  const enter = page.locator('#enter-editorial');
+  const nextFrame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  for (const [cat, x, y, destination] of [
+    ['boss', 630, 340, 'manifest/'],
+    ['wick', 325, 340, 'breaking-trenches/#author-wick'],
+    ['byte', 905, 342, 'breaking-trenches/#author-byte'],
+  ]) {
+    await page.mouse.click(x,y);
+    await enter.waitFor({state:'visible'});
+    assert.equal(await roster(cat).getAttribute('aria-current'),'true');
+    assert.equal(await enter.getAttribute('href'),'./'+destination);
+    assert.equal(page.url(),'http://127.0.0.1:4173/');
+    await page.locator('#reset').click();
+    await enter.waitFor({state:'hidden'});
+    assert.equal(await roster(cat).getAttribute('aria-current'),null);
+    await nextFrame();
+  }
+  await page.mouse.move(325,340);
+  await page.mouse.down();
+  await page.mouse.move(430,345,{steps:5});
+  await page.mouse.up();
+  assert.equal(await enter.isVisible(),false);
   await page.locator('#reset').click();
-  assert.equal(await page.locator('#enter-editorial').isVisible(),false);
-  await page.mouse.click(376,431);
-  await page.waitForURL('**/rug-report/');
+  await nextFrame();
+  await page.mouse.click(325,340);
+  await enter.click();
+  await page.waitForURL('**/breaking-trenches/#author-wick');
+  assert.equal(await page.locator('#author-wick:target').count(),1);
+  const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try {
+    await touch.goto('http://127.0.0.1:4173/');
+    await touch.locator('[data-cat="byte"]').tap({timeout:90000});
+    const touchLink=touch.locator('#enter-editorial');
+    await touchLink.waitFor({state:'visible'});
+    assert.ok(await touch.locator('footer').evaluate(footer=>footer.scrollWidth<=footer.clientWidth+1));
+    await touchLink.tap();
+    await touch.waitForURL('**/breaking-trenches/#author-byte');
+    assert.equal(await touch.locator('#author-byte:target').count(),1);
+  } finally { await touch.close(); }
   await page.goto('http://127.0.0.1:4173/');
   await page.setViewportSize({width:390,height:844});
+  await roster('boss').waitFor({state:'visible',timeout:90000});
+  await roster('boss').focus();
+  await page.keyboard.press('Enter');
+  await enter.waitFor({state:'visible'});
+  assert.equal(await enter.getAttribute('href'),'./manifest/');
   await page.locator('#directory-toggle').click();
   const links=await page.locator('#routes a').evaluateAll(nodes=>nodes.map(n=>n.href));
   assert.equal(links.length,4);
@@ -107,5 +145,5 @@ try {
   }finally{await failed.close()}
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
-  console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
+  console.log('Verified character mesh selection, profile links, touch and keyboard controls, drag and reset, X placeholder, four routes and editorial responsiveness at six viewports.');
 } finally {await browser.close();server.kill()}
