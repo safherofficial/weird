@@ -14,7 +14,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
@@ -26,6 +26,7 @@ for(const key of Object.keys(config.sections)){
 }
 for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
 execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
+execFileSync('python3',[join(root,'ct/source_watch.py'),'--page',join(out,'breaking-trenches','index.html')],{stdio:'inherit'});
 for(const [old,target] of Object.entries(config.redirects)){
  await mkdir(join(out,old),{recursive:true});
  await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');

@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 const root=process.argv[2]||'_site';
-const budget={'newsroom-with-chief.glb':6500000,'newsroom-preview.jpg':250000,'newsroom.js':2400000,'gazette-desks.css':45000,'home-shell.js':5000,'archive.js':10000,'share.js':5000};
+const budget={'newsroom-with-chief.glb':6500000,'newsroom-preview.jpg':250000,'newsroom.js':2400000,'gazette-desks.css':45000,'home-shell.js':5000,'archive.js':10000,'share.js':5000,'source-watch.js':5000};
 const measurements={};
 for(const [file,max] of Object.entries(budget)){
   const bytes=await readFile(join(root,'assets',file));
