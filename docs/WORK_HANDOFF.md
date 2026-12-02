@@ -1,0 +1,36 @@
+# WEIRD — Work handoff / 2026-12-02
+
+## Verified checkpoint
+- Repository: safherofficial/weird, main.
+- Integrated release commit: f1368b99794c24b291b3ec3fc3badeb4bbcffa28.
+- PR #109 merged after successful branch CI run 46978741368: 54 Python tests, TypeScript, asset and SEO audit, six viewport browser checks, five review social cards at 1200×630.
+- Production uses GitHub Pages only: https://safherofficial.github.io/weird/
+- Check current Pages deployment for the integrated release before claiming it is online. Do not deploy to Vercel.
+- Five curated Source Watch selections are integrated; the five articles remain DRAFT. Do not invent human approval or bypass the approval gate.
+- The editorial-art-review artifact is in Actions run 46978741368 (retention seven days). Its review cards are not public article cards. The SVG artwork and generation code are permanently in Git.
+
+## Architecture and constraints
+Four desks only: Breaking Trenches, Rug Report, Community, Manifest. Preserve the immersive Blender/Three.js newsroom, existing GLB and cat assets. No paid APIs, no unauthorized scraping, no fabricated metrics, no automatic publication. X-first editorial focus, multi-platform research. Reddit and search engines remain manual where authorized free APIs are unavailable. All fictional cat bylines are editorial personas, never actual human reviewers.
+
+P1–P8 infrastructure is integrated. P6 has bounded research adapters, dated evidence packs, conservative narrative clustering, read-only scheduled research and curated public Source Watch. Automatic semantic event verification, calibrated cross-platform audience attention, and live provider-run validation remain incomplete. Do not present source counts or discovery score as verified popularity.
+
+## Read these files first
+- ct/review/first-edition-2026-12-02.md — five complete drafts and receipts.
+- ct/review/launch-review-2026-12-02.md — final source recheck and publication blockers.
+- ct/review/evidence-packs.json, ct/review/quality-drafts.json, ct/source-watch.json — structured inputs.
+- ct/approved.json — approved-only ledger; remains empty at this checkpoint.
+- docs/P6_TRENCHES_INTELLIGENCE.md and docs/EDITORIAL_QUALITY_ENGINE.md — implementation constraints.
+- ct/README.md — operational documentation.
+- .github/workflows/ct-desk.yml and pages-preview.yml — research and deploy.
+- newsroom-runtime/review-artwork.mjs — regenerate draft social cards outside Pages after building _site.
+
+## Next actions in Work
+1. Verify main HEAD and successful deployment of f1368b99794c24b291b3ec3fc3badeb4bbcffa28; check public Source Watch has five dated cards.
+2. Review and recheck the first candidate: Byte, "Pump.fun built a toll booth. The toll is still zero." Official fee schedule was 0% as inspected December 2; December 4 was a proposed activation date, not an observed activation. Obtain original X access or document the remaining limitation. Human approval is required before promotion.
+3. Other drafts: Byte order book (no inspected product-specific primary fact), Wick ETF split (Farside tables inspected; no original X status), Cope three PLATOs (mint records unverified; no original X status), Boss WET calendar discrepancy (unreconciled vesting schedules; no original X status). Keep holds explicit.
+4. Validate actual research provider coverage using a bounded read-only run; report failures and unknown engagement. Continue editorial production and Rug Report only with receipts and appropriate review.
+5. For each change, work on editorial/* branch, run CI, merge only when green, verify GitHub Pages. Preserve the four desks and original art/Blender assets. Never claim an unverified deployment.
+
+Latest integrated PR: https://github.com/safherofficial/weird/pull/109
+Branch verification and review artifact: https://github.com/safherofficial/weird/actions/runs/46978741368
+Public desk: https://safherofficial.github.io/weird/breaking-trenches/
