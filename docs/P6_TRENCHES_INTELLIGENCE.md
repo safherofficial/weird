@@ -1,5 +1,5 @@
 # P6 — Trenches Intelligence / multi-source discovery
-Status: planned scope (not an enabled collection service).
+Status: P6.1–P6.3 baseline implemented in code; remaining cross-platform corroboration, full ranking, manual ingestion and public Source Watch integration pending. Provider availability must be confirmed by a real run.
 Updated: 2026-12-02.
 
 ## Editorial objective

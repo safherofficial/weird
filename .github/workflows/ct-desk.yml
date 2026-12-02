@@ -32,6 +32,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: editorial-review-candidates
-          path: .ct-cache/drafts.json
+          path: |
+            .ct-cache/drafts.json
+            .ct-cache/research-leads.json
           if-no-files-found: ignore
           retention-days: 3

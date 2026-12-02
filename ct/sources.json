@@ -1,0 +1,150 @@
+{
+  "queries": [
+    "Solana memecoin launch",
+    "pump.fun launchpad",
+    "SPL token liquidity",
+    "Solana DEX governance",
+    "Solana blockchain security",
+    "crypto memecoin narrative",
+    "Ethereum layer 2 protocol",
+    "Bitcoin blockchain development",
+    "DeFi stablecoin bridge",
+    "crypto exploit investigation"
+  ],
+  "subreddits": [
+    "solana",
+    "CryptoCurrency",
+    "memecoins",
+    "ethereum",
+    "Bitcoin",
+    "defi"
+  ],
+  "automated": [
+    {
+      "id": "solana-stack",
+      "platform": "Stack Exchange",
+      "kind": "forum",
+      "host": "api.stackexchange.com",
+      "site": "solana",
+      "queries": [
+        "memecoin",
+        "token",
+        "liquidity",
+        "transaction"
+      ],
+      "max_requests": 2,
+      "ttl": 10800
+    },
+    {
+      "id": "ethereum-stack",
+      "platform": "Stack Exchange",
+      "kind": "forum",
+      "host": "api.stackexchange.com",
+      "site": "ethereum",
+      "queries": [
+        "layer 2",
+        "bridge",
+        "governance",
+        "stablecoin"
+      ],
+      "max_requests": 1,
+      "ttl": 10800
+    },
+    {
+      "id": "solana-releases",
+      "platform": "GitHub",
+      "kind": "release",
+      "host": "api.github.com",
+      "repositories": [
+        "anza-xyz/agave",
+        "solana-program/token",
+        "solana-program/token-2022"
+      ],
+      "max_requests": 3,
+      "ttl": 10800
+    },
+    {
+      "id": "ethereum-releases",
+      "platform": "GitHub",
+      "kind": "release",
+      "host": "api.github.com",
+      "repositories": [
+        "ethereum/go-ethereum",
+        "ethereum/consensus-specs"
+      ],
+      "max_requests": 2,
+      "ttl": 10800
+    },
+    {
+      "id": "hn-crypto",
+      "platform": "Hacker News",
+      "kind": "search",
+      "host": "hn.algolia.com",
+      "queries": [
+        "Solana",
+        "memecoin",
+        "blockchain",
+        "Ethereum",
+        "crypto"
+      ],
+      "max_requests": 2,
+      "ttl": 3500
+    }
+  ],
+  "manual": [
+    {
+      "id": "google",
+      "name": "Google",
+      "status": "manual-only",
+      "reason": "No authorized zero-cost search API configured"
+    },
+    {
+      "id": "google-news",
+      "name": "Google News",
+      "status": "manual-only",
+      "reason": "No automated search interface approved"
+    },
+    {
+      "id": "bing",
+      "name": "Bing",
+      "status": "manual-only",
+      "reason": "No authorized zero-cost search API configured"
+    },
+    {
+      "id": "brave",
+      "name": "Brave Search",
+      "status": "manual-only",
+      "reason": "No credentials or billing enabled"
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "status": "manual-only",
+      "reason": "No authorized search results API configured"
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "status": "approval-required",
+      "reason": "Explicit API approval required"
+    },
+    {
+      "id": "bitcointalk",
+      "name": "Bitcointalk",
+      "status": "manual-only",
+      "reason": "Automated access not verified"
+    },
+    {
+      "id": "ethresearch",
+      "name": "Ethereum Research",
+      "status": "manual-only",
+      "reason": "Instance access policy not verified"
+    },
+    {
+      "id": "governance",
+      "name": "Protocol governance forums",
+      "status": "manual-only",
+      "reason": "Instance access policy not verified"
+    }
+  ]
+}
