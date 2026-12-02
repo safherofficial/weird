@@ -102,6 +102,7 @@ class PublicationGateTests(unittest.TestCase):
             self.assertEqual(publish(ledger,root),0)
             self.assertFalse(detail.exists())
             self.assertIn("No new edition", (root/"breaking-trenches/index.html").read_text())
+            self.assertIn("No approved articles yet", (root/"breaking-trenches/archive/index.html").read_text())
 
     def test_wire_approval_and_optional_fields(self):
         a=self.wire_fixture()
@@ -154,3 +155,18 @@ class PublicationGateTests(unittest.TestCase):
         a["verdict"]="x"*300
         self.assertNotIn("SHARE QUOTE ON X",verdict_tools(a,url))
         self.assertIn("COPY QUOTE",verdict_tools(a,url))
+
+    def test_archive_approved_only_and_escape(self):
+        from ct.archive import render_archive
+        from ct.publish import SITE,wire_front
+        a=self.wire_fixture()
+        a["headline"]="A fictional <script> headline"
+        page=render_archive([a],SITE)
+        self.assertIn('href="../articles/test-dispatch/"',page)
+        self.assertIn('data-author="byte"',page)
+        self.assertIn('data-topic="Launchpads"',page)
+        self.assertIn('data-date="2026-11-25"',page)
+        self.assertIn("&lt;script&gt;",page)
+        self.assertNotIn("<script> headline",page)
+        self.assertIn("No approved articles yet",render_archive([],SITE))
+        self.assertEqual(wire_front([a]*8).count('class="wire-card'),4)
