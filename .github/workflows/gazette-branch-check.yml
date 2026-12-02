@@ -1,7 +1,7 @@
 name: Gazette refactor branch check
 on:
   push:
-    branches: ['refactor/four-desk-gazette']
+    branches: ['refactor/four-desk-gazette, editorial/breaking-trenches-first-edition']
   workflow_dispatch:
 permissions:
   contents: read

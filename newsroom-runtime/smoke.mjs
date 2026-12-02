@@ -51,6 +51,12 @@ try {
       assert.equal(await page.locator('.directory').getAttribute('open'),'');
     }
   }
+  await page.goto(origin+'breaking-trenches/');
+  assert.equal(await page.locator('.wire-masthead h1').count(),1);
+  assert.equal(await page.locator('.wire-leads article').count(),2);
+  assert.equal(await page.locator('#market-confidence, #early-entry').count(),0);
+  assert.equal(await page.locator('.wire-leads a[href^="https://x.com/"]').count(),2);
+  assert.equal((await page.request.get(origin+'ct/review/breaking-trenches-2026-12-02.md')).status(),404);
   for(const route of ['privacy','terms','sitemap.xml','robots.txt'])assert.equal((await page.request.get(origin+route)).status(),200);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified full viewport, chief click, X wall mesh click, keyboard social placeholder, camera reset, four routes and editorial responsiveness at six viewports.');
