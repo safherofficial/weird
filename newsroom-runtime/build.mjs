@@ -1,5 +1,6 @@
 import * as esbuild from 'esbuild';
 import {buildArtwork} from './artwork.mjs';
+import {buildSocialCards} from './social.mjs';
 import {execFileSync} from 'node:child_process';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
@@ -13,7 +14,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
@@ -30,6 +31,7 @@ for(const [old,target] of Object.entries(config.redirects)){
  await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');
 }
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
+await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');

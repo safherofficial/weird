@@ -78,7 +78,9 @@ class PublicationGateTests(unittest.TestCase):
             page=detail.read_text()
             self.assertIn('rel="canonical" href="'+article_url(first)+'"',page)
             self.assertIn('property="og:title"',page)
-            self.assertIn("assets/artwork/block0-toll.png",page)
+            self.assertIn("assets/social/story-test-dispatch.png",page)
+            self.assertIn("DOWNLOAD SOCIAL CARD",page)
+            self.assertIn("SHARE QUOTE ON X",page)
             self.assertIn("assets/artwork/block0-toll.svg",page)
             self.assertIn("Not a reconstruction",page)
             self.assertIn('name="twitter:card"',page)
@@ -130,4 +132,25 @@ class PublicationGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate([a],self.now)
         del a["artwork_id"]
         self.assertIsNone(artwork_for(a))
-        self.assertIn("assets/newsroom-preview.jpg",wire_detail(a,[a]))
+        self.assertIn("wire-detail-art",wire_detail(a,[a]))
+        self.assertIn("assets/social/story-test-dispatch.png",wire_detail(a,[a]))
+
+    def test_reviewed_share_text_and_quote_budget(self):
+        from ct.sharing import weight,fit,intent,verdict_tools,BUDGET
+        from urllib.parse import parse_qs,urlsplit
+        a=self.wire_fixture()
+        a["share_text"]="Read the docs. Then panic."
+        self.assertEqual(validate([a],self.now),[a])
+        from ct.publish import wire_detail,article_url
+        detail=wire_detail(a,[a])
+        self.assertIn("Read the docs. Then panic.",detail)
+        for text in ("https://example.org bad URL","😀"*150,"abc"):
+            a["share_text"]=text
+            with self.assertRaises(ValueError):validate([a],self.now)
+        text=fit("🐈"*190)
+        self.assertLessEqual(weight(text),BUDGET)
+        url=article_url(a)
+        self.assertEqual(parse_qs(urlsplit(intent("cat & receipts",url)).query)["text"],["cat & receipts"])
+        a["verdict"]="x"*300
+        self.assertNotIn("SHARE QUOTE ON X",verdict_tools(a,url))
+        self.assertIn("COPY QUOTE",verdict_tools(a,url))
