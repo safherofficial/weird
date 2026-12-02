@@ -1,0 +1,110 @@
+[
+  {
+    "id": "pump-block0-2026-11-25",
+    "headline": "The trenches install a toll booth. The toll is still zero.",
+    "topic": "Launchpads",
+    "author_id": "byte",
+    "event_date": "2026-11-25",
+    "follow_up_date": "2026-12-04",
+    "relevance": 25,
+    "angle": "Satirize the distinction between building a toll booth and collecting a toll; explain how a launch-block fee differs from a ban on bundling.",
+    "unknowns": [
+      "Whether the originally announced December 4 rollout will activate a nonzero rate.",
+      "The eventual rate, observed on-chain effect and direct X engagement."
+    ],
+    "sources": [
+      {
+        "url": "https://x.com/Pumpfun/status/2125719336228937841",
+        "label": "Original announcement (linked by coverage; direct access unavailable)",
+        "platform": "X",
+        "kind": "primary",
+        "access": "referenced",
+        "origin": "pump-block0-announcement",
+        "date": "2026-11-25",
+        "observed": "2026-12-02",
+        "note": "Original URL preserved; announcement details are attributed to reporting."
+      },
+      {
+        "url": "https://pump.fun/docs/fees",
+        "label": "Pump.fun official fees page, updated November 30",
+        "platform": "official documentation",
+        "kind": "primary",
+        "access": "inspected",
+        "origin": "pump-fees-docs",
+        "date": "2026-11-30",
+        "observed": "2026-12-02",
+        "note": "The Block0 Fee is listed at 0%. Creator wallet, later blocks, PumpSwap and coins predating the November 27 upgrade are excluded."
+      },
+      {
+        "url": "https://pumpfyi.com/news/2026-12-04-pump-fun-block0-fee-on-new-coins/",
+        "label": "PumpFYI dated follow-up (affiliate-supported)",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "origin": "pump-fees-docs",
+        "date": "2026-12-02",
+        "observed": "2026-12-02",
+        "note": "Reports that code supports the fee but nonzero activation remains unconfirmed. Commercial referral disclosure; not a separate primary observation."
+      },
+      {
+        "url": "https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4",
+        "label": "The Defiant announcement coverage",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "origin": "pump-block0-announcement",
+        "date": "2026-11-25",
+        "observed": "2026-12-02",
+        "note": "Corroborating coverage of the proposed launch date, not proof of activation."
+      }
+    ]
+  },
+  {
+    "id": "pump-orderbook-2026-11-29",
+    "headline": "The trenches get an order book. Emotional liquidity remains unavailable.",
+    "topic": "Platform updates",
+    "author_id": "byte",
+    "event_date": "2026-11-29",
+    "relevance": 25,
+    "angle": "Explain the new market-depth view and its limits; contrast interface sophistication with the irrational expectations of traders.",
+    "unknowns": [
+      "Actual fill quality, depth over time and independently verified engagement.",
+      "No direct observation of the original X post or execution in the app."
+    ],
+    "sources": [
+      {
+        "url": "https://x.com/Pumpfun/status/2127116724034257103",
+        "label": "Original company announcement (direct access unavailable)",
+        "platform": "X",
+        "kind": "primary",
+        "access": "referenced",
+        "origin": "pump-orderbook-announcement",
+        "date": "2026-11-29",
+        "observed": "2026-12-02",
+        "note": "Original URL is reproduced in the two inspected reports."
+      },
+      {
+        "url": "https://crypto.news/pump-fun-order-book-perpetual-futures-trading/",
+        "label": "crypto.news dated report",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "origin": "pump-orderbook-announcement",
+        "date": "2026-11-30",
+        "observed": "2026-12-02",
+        "note": "Reports up to 20 levels on both sides, market reference prices and selectable limit prices; identifies Hyperliquid as underlying protocol."
+      },
+      {
+        "url": "https://www.pumpfunnews.com/news/pump-fun-perps-orderbooks-live.html",
+        "label": "Pump.fun News dated report",
+        "platform": "news website",
+        "kind": "secondary",
+        "access": "inspected",
+        "origin": "pump-orderbook-announcement",
+        "date": "2026-11-30",
+        "observed": "2026-12-02",
+        "note": "Reproduces the same announcement. Reported engagement snapshot is not directly verified by WEIRD, so excluded from scoring."
+      }
+    ]
+  }
+]

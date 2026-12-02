@@ -8,9 +8,11 @@ import io
 if __package__:
     from .market import enrich, token_refs
     from .multisource import collect, HOSTS
+    from .evidence import build_brief
 else:
     from market import enrich, token_refs
     from multisource import collect, HOSTS
+    from evidence import build_brief
 import hashlib
 import html
 import json
@@ -224,6 +226,10 @@ def run(mode="full"):
         brief=collect(MULTI,jsonget,NOW,mode,lambda:time.monotonic()>=DEADLINE,backoff)
         atomic_json(CACHE/"multisource-backoff.json",brief["backoff"])
         atomic_json(CACHE/"research-leads.json",brief)
+        curated=json.loads(Path("ct/review/evidence-packs.json").read_text(encoding="utf-8"))
+        review=build_brief(curated,dt.datetime.fromtimestamp(NOW,dt.timezone.utc).date(),brief["leads"])
+        atomic_json(CACHE/"editorial-briefs.json",review)
+        print("P6 curated evidence briefs:",len(review["events"]))
         print("P6 research leads:",len(brief["leads"]),"source status:",[(s["id"],s["status"],s["accepted"]) for s in brief["sources"]])
     finally:
         DEADLINE=old_deadline
@@ -277,7 +283,7 @@ def run(mode="full"):
     if changed:
         atomic_json(archive, ledger)
     for p in CACHE.iterdir():
-        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
+        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json","editorial-briefs.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Discover CT evidence; never publish automatically.")

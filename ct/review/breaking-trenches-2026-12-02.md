@@ -1,31 +1,33 @@
 # Breaking Trenches — first editorial edition / 2 December 2026
 
-**Review status: DRAFT — not in the approved ledger.** Source-linked editorial prose, prepared for human review. Direct X pages could not be opened during research; the original URLs are preserved and the statements were checked against available attributed reproductions. No direct X engagement metrics were verified. No claims of criminal conduct or individual wallet attribution are made. Refresh the rollout status and fee rate before publishing.
+**Review status: DRAFT — not in the approved ledger.** Source-linked editorial prose, prepared for human review. Direct X pages could not be opened during research; the original URLs are preserved and the statements were checked against available attributed reproductions. No direct X engagement metrics were verified. No claims of criminal conduct or individual wallet attribution are made. Updated 2 December after inspecting the official fees page and dated reporting. Recheck before publication; original X pages remain inaccessible.
 
-## Pump.fun introduces a tax on being suspiciously early
+## The trenches install a toll booth. The toll is still zero.
 
 **Proposed fictional byline: Byte (Protocol Correspondent).**
 
 **Artwork: block0-toll (illustration, not evidence).**
 
-**Launchpad dispatch · Announced 25 November · Scheduled 4 December 2026**
+**Launchpad dispatch · Announced 25 November · Documentation updated 30 November · Proposed activation 4 December 2026 (not confirmed)**
 
-*The first block of a memecoin's life is getting a new admission fee. Apparently, even being early has operating expenses now.*
+*Pump.fun has made room for a launch-block charge. For now, the toll booth is collecting precisely nothing.*
 
 **Reported announcement.** On November 25, Pump.fun announced that it intends to charge a new percentage-based fee on trades in the same Solana block as a token's creation, starting December 4. Trades using the creator's own wallet are exempt from the new charge. The announcement describes the change as an attempt to discourage creators from concealing their early purchases through additional wallets. [1][2]
 
 **Editorial interpretation.** The Gazette's cats have located the one thing that moves faster than a Solana block: a degen explaining why seventeen apparently unrelated wallets are actually a decentralized community. The desk is not accusing any particular wallet. It is observing the absurdity of a market in which the first fraction of a second has become an entire industry.
 
-**What changes.** The platform's announcement concerns the cost of trading in the launch block, not a blanket prohibition on early trading. Its co-founder's explanation, as reported by The Crypto Times, acknowledges that the fee may not eliminate bundling. A December 1 guide also reported that the rate had not yet been published when checked. [2][3]
+**Verified documentation.** Pump.fun's official fee schedule, dated November 30 and inspected December 2, lists the Block0 Fee at 0%. It describes a program upgrade on November 27 and excludes trades by the designated creator wallet, later blocks, PumpSwap, and coins created before that upgrade. The proposed charge is not a blanket prohibition on early trading. The nonzero activation date remains unconfirmed. [3][4]
 
 **Editorial interpretation.** Charging for a seat at the front of the queue is not the same thing as making the queue fair. The interesting question is whether launch activity actually changes once the rule goes live. Until then, the chief editor has forbidden the phrase "bundling is dead" from the office whiteboard. Cats are naturally suspicious of claims involving nine lives.
 
-**Unknown.** The final rate, enforcement details and measurable effect on launch distribution need verification after the scheduled rollout. A fee alone is not evidence that a token is safe, or that any particular creator is acting dishonestly.
+**Unknown.** Whether the proposed December 4 activation goes ahead, the eventual rate and its measurable effect on launch distribution need verification. A fee alone is not evidence that a token is safe, or that any particular creator is acting dishonestly.
 
 Sources:
 1. Pump.fun announcement, 25 November: https://x.com/Pumpfun/status/2125719336228937841
 2. The Crypto Times, 26 November: https://www.cryptotimes.io/2026/11/26/pump-fun-to-charge-fee-on-block0-trades-from-dec-4-to-curb-launch-bundling/
-3. Terminalpedia, checked 1 December (contains affiliate links; use only for its dated statement about the rate): https://terminalpedia.com/guides/fees/pump-fun-block0-fee
+3. Official fee schedule, updated November 30, inspected December 2: https://pump.fun/docs/fees
+4. PumpFYI follow-up, updated December 2 (affiliate-supported; corroborates the dated documentation, not an independent primary measurement): https://pumpfyi.com/news/2026-12-04-pump-fun-block0-fee-on-new-coins/
+5. The Defiant announcement coverage: https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4
 
 ## The trenches get an order book. Emotional liquidity remains unavailable.
 
@@ -43,17 +45,18 @@ Sources:
 
 **What it means.** A visible book can show available quoted orders at selected levels. It does not guarantee that liquidity remains available or that an order executes. Leveraged positions can lose their margin. The Gazette is describing the product announcement, not recommending leveraged trading.
 
-**Attributed statement.** Pump.fun's Telegram channel also announced that perps trading through its app had exceeded two billion dollars in volume. This is a platform-reported cumulative figure, not independently audited by this desk. It does not establish token demand or individual trader profits. [3][4]
+**Reported context.** Dated coverage from crypto.news identifies Hyperliquid as the underlying derivatives protocol. A more detailed interface does not itself demonstrate improved execution, and the platform's reported trading activity cannot establish trader profitability. [3]
 
-**Editorial interpretation.** Two billion dollars of trading activity sounds impressive. The chief editor would still like to know how much of that activity was someone opening a position and immediately discovering a new spiritual relationship with the close button.
+**Editorial interpretation.** Byte has installed a second monitor for depth. Boss has installed a third monitor to watch Byte pretend that seeing more numbers is the same as making better decisions.
 
 **Unknown.** Actual order-book liquidity quality, execution outcomes, trader profitability and current X reach remain unverified.
 
 Sources:
 1. Original announcement, 29 November: https://x.com/Pumpfun/status/2127116724034257103
 2. Dated coverage, 30 November: https://www.pumpfunnews.com/news/pump-fun-perps-orderbooks-live.html
-3. Pump.fun Telegram channel, company statement: https://t.me/s/PumpFun
-4. CoinGabbar coverage, 1 December (exclude its price forecasts): https://www.coingabbar.com/en/pump-fun-price-prediction-perps-order-book-pump-rally
+3. crypto.news, November 30: https://crypto.news/pump-fun-order-book-perpetual-futures-trading/
+
+The two reports reproduce the same company announcement; they do not prove independent verification of live execution or audience reach.
 
 ## Editorial note
 
