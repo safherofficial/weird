@@ -1,0 +1,64 @@
+import { mkdtemp, cp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync, spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+// Browser fixtures are created in a temporary directory, never in _site.
+export async function testEditorialPages(browser) {
+  const temp=await mkdtemp(join(tmpdir(),'weird-wire-smoke-'));
+  let server,page;
+  try {
+    for(const dir of ['breaking-trenches','rug-report','community','assets']){
+      await mkdir(join(temp,dir),{recursive:true});
+      if(dir!=='assets')await cp(join('_site',dir,'index.html'),join(temp,dir,'index.html'));
+    }
+    await cp('_site/assets/gazette-desks.css',join(temp,'assets','gazette-desks.css'));
+    execFileSync('python3',['-c',`import json, sys
+from pathlib import Path
+from ct.test_publish import PublicationGateTests
+from ct.publish import publish
+root=Path(sys.argv[1])
+t=PublicationGateTests()
+t.setUp()
+a=t.wire_fixture()
+b=t.wire_fixture("second-dispatch","two")
+b["published_at"]="2026-11-26T10:00:00Z"
+ledger=root/"fixture.json"
+ledger.write_text(json.dumps([a,b]))
+publish(ledger,root)
+ledger.unlink()
+`,temp],{stdio:'inherit'});
+    server=spawn('python3',['-m','http.server','4174','--bind','127.0.0.1','--directory',temp],{stdio:'ignore'});
+    page=await browser.newPage({viewport:{width:1280,height:800}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const base='http://127.0.0.1:4174/';
+    for(let i=0;i<30;i++){
+      try{await page.goto(base+'breaking-trenches/');break}catch(e){if(i===29)throw e;await new Promise(r=>setTimeout(r,100))}
+    }
+    for(const width of [320,390,768,1280,1920]){
+      await page.setViewportSize({width,height:844});
+      await page.goto(base+'breaking-trenches/');
+      assert.equal(await page.locator('.wire-card-lead').count(),1);
+      assert.equal(await page.locator('.wire-secondary .wire-card').count(),1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'front page overflow '+width);
+      await page.locator('.wire-card-lead .wire-read').click();
+      await page.waitForURL('**/breaking-trenches/articles/second-dispatch/');
+      assert.equal(await page.locator('h1').count(),1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'article overflow '+width);
+      assert.equal(await page.locator('.wire-receipts li').count(),2);
+      const share=new URL(await page.locator('.wire-article-byline a').getAttribute('href'));
+      assert.equal(share.searchParams.get('url'),'https://safherofficial.github.io/weird/breaking-trenches/articles/second-dispatch/');
+      await page.locator('.wire-citations a').first().click();
+      assert.equal(new URL(page.url()).hash,'#source-1');
+      await page.locator('.wire-related a').first().click();
+      await page.waitForURL('**/articles/test-dispatch/');
+      assert.equal(await page.locator('.wire-verdict').count(),1);
+      await page.locator('.wire-breadcrumb a').last().click();
+      await page.waitForURL('**/breaking-trenches/');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('Verified lead cards, article routes, receipts, X sharing, related stories, navigation and five mobile/desktop widths in isolated fixtures.');
+  }finally{if(page)await page.close();if(server)server.kill();await rm(temp,{recursive:true,force:true})}
+}
