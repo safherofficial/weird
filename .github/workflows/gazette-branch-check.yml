@@ -17,6 +17,7 @@ jobs:
       - run: npm --prefix newsroom-runtime install --no-audit --no-fund
       - run: node --check newsroom-runtime/build.mjs
       - run: node newsroom-runtime/build.mjs _site
+      - run: node newsroom-runtime/audit.mjs _site
       - run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
       - run: node newsroom-runtime/smoke.mjs
       - run: python3 -m unittest discover -s ct -v
