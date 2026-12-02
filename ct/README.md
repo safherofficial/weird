@@ -48,3 +48,9 @@ See docs/EDITORIAL_QUALITY_ENGINE.md. The deterministic draft linter validates s
 
 ## First edition production — December 2, 2026
 Five structured working drafts across all four fictional reporters. The three new topics concern the dated ETF flow split, duplicate PLATO names in a commercial directory, and conflicting WET vesting calendars. They are attributed reporting and satire, not approved dispatches; no directly verified original X status has been identified for these additions. See ct/review/first-edition-2026-12-02.md. The approved ledger and public Source Watch selection are unchanged.
+
+## Editorial visual production
+Three new editable 1200×630 SVG illustrations complete the five-dispatch draft edition: Wick's green-arrow board, Cope's three PLATO doors, and Boss's conflicting calendars. Each is explicitly visual satire, not a chart, mint identifier or vesting schedule. The local artwork registry and draft assignments drive the existing rasterization pipeline. The branch CI also generates a five-card review gallery (HTML, PNG illustrations and watermarked review social cards) outside `_site`, downloadable as the Actions artifact `editorial-art-review`. Draft cards are never public or eligible for automatic posting; actual article cards are created only from the approved ledger. No external image service, new Blender edits or publication approval.
+
+## Final first-edition source review
+See ct/review/launch-review-2026-12-02.md. Direct Farside tables, official HumidiFi historical tokenomics and an additional vesting tracker were inspected. The unreadable Tokenomist rows are excluded from current claims. Five dated curated Source Watch selections now have illustrations; none is an approved article. The Block0 draft is the strongest candidate for human approval. The existing X-linked article publication gate remains unchanged.

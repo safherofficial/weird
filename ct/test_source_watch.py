@@ -12,7 +12,7 @@ class SourceWatchTests(unittest.TestCase):
         self.now=dt.date(2026,12,2)
     def test_curated_and_dated(self):
         rows=select(self.rows,self.packs,self.now)
-        self.assertEqual(len(rows),2)
+        self.assertEqual(len(rows),5)
         r=next(r for r in rows if r["event_id"].startswith("pump-block0"))
         self.assertEqual(r["event_date"],"2026-11-25")
         self.assertEqual(r["checked_on"],"2026-12-02")

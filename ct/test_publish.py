@@ -127,7 +127,7 @@ class PublicationGateTests(unittest.TestCase):
         from ct.artwork import ARTWORK, artwork_for
         from ct.publish import wire_detail
         a=self.wire_fixture()
-        self.assertEqual(len(ARTWORK),2)
+        self.assertTrue({'block0-toll','orderbook-circus','etf-green-arrow','plato-three-doors','wet-calendar-desk'}<=set(ARTWORK))
         self.assertEqual(artwork_for(a)["id"],"block0-toll")
         a["artwork_id"]="../secret"
         with self.assertRaises(ValueError):validate([a],self.now)

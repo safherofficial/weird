@@ -1,0 +1,21 @@
+import {readFile,mkdir,cp,readdir,writeFile} from 'node:fs/promises';
+import {resolve,join,relative} from 'node:path';
+import {buildReviewCards} from './social.mjs';
+import assert from 'node:assert/strict';
+const dest=resolve(process.argv[2]||'_review-artwork');
+const site=resolve('_site');
+if(dest===site||relative(site,dest)===''||!relative(site,dest).startsWith('..'))throw Error('Review assets must stay outside the public site');
+const drafts=JSON.parse(await readFile('ct/review/quality-drafts.json','utf8'));
+const registered=JSON.parse(await readFile('ct/artwork.json','utf8'));
+const ids=new Set(registered.map(x=>x.id));
+assert.ok(drafts.every(d=>ids.has(d.artwork_id)));
+await mkdir(dest,{recursive:true});
+await buildReviewCards(join(site,'assets'),drafts,join(dest,'cards'));
+await mkdir(join(dest,'illustrations'),{recursive:true});
+for(const d of drafts)await cp(join(site,'assets','artwork',d.artwork_id+'.png'),join(dest,'illustrations',d.artwork_id+'.png'));
+const files=await readdir(join(dest,'cards'));
+assert.equal(files.length,drafts.length);
+for(const name of files){assert.ok(name.startsWith('review-'));const b=await readFile(join(dest,'cards',name));assert.equal(b.readUInt32BE(16),1200);assert.equal(b.readUInt32BE(20),630)}
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+await writeFile(join(dest,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WEIRD — editorial art review</title><style>*{box-sizing:border-box}body{max-width:1000px;margin:32px auto;padding:0 20px;background:#0a110e;color:#eef3e7;font:16px/1.5 system-ui}h1{color:#b6ff65}article{border-top:1px solid #67805b;padding:24px 0}img{display:block;width:100%;height:auto;margin:12px 0}small{color:#a6c0a3}</style><h1>WEIRD / Editorial art review</h1><p>Draft visual previews. NOT APPROVED. NOT FOR POSTING. Illustrations are satire, not evidence.</p>'+drafts.map(d=>'<article><small>'+e(d.author_id.toUpperCase())+' / '+e(d.topic)+'</small><h2>'+e(d.headline)+'</h2><img src="illustrations/'+e(d.artwork_id)+'.png" alt="'+e(registered.find(r=>r.id===d.artwork_id).alt)+'"><img src="cards/review-'+e(d.event_id)+'.png" alt="Draft social card"></article>').join('')+'</html>');
+console.log('Review artwork and social cards:',files.length,'outside Pages');

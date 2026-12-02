@@ -50,5 +50,75 @@
         "label": "Announcement coverage — Pump.fun News"
       }
     ]
+  },
+  {
+    "event_id": "sol-etf-split-2026-12-01",
+    "title": "Solana ETF flows diverge from Bitcoin on December 1",
+    "summary": "Farside's December 1 tables show positive SOL fund flows and negative BTC and ETH fund flows. DefiLlama reproduces the same aggregate data; this is not an independent data set.",
+    "question": "Do subsequent sessions sustain the divergence, and can the figures be reconciled with fund issuer records?",
+    "checked_on": "2026-12-02",
+    "artwork_id": "etf-green-arrow",
+    "sources": [
+      {
+        "url": "https://farside.co.uk/sol/",
+        "label": "Farside — Solana flow table"
+      },
+      {
+        "url": "https://farside.co.uk/btc/",
+        "label": "Farside — Bitcoin flow table"
+      },
+      {
+        "url": "https://farside.co.uk/eth/",
+        "label": "Farside — Ethereum flow table"
+      },
+      {
+        "url": "https://defillama.com/etfs",
+        "label": "DefiLlama aggregate table"
+      }
+    ]
+  },
+  {
+    "event_id": "sol-name-copy-2026-12-02",
+    "title": "Three PLATO labels, different directory entries",
+    "summary": "A December 2 commercial token directory shows three PLATO listings with different shortened identifiers. Their underlying mint and creation records have not been independently verified.",
+    "question": "Do the full on-chain mint records support the directory's distinctions?",
+    "checked_on": "2026-12-02",
+    "artwork_id": "plato-three-doors",
+    "sources": [
+      {
+        "url": "https://sagax.fun/solana-meme-coins",
+        "label": "Sagax — dated directory snapshot"
+      },
+      {
+        "url": "https://dextrading.com/narratives/solana?new=24h",
+        "label": "DexTrading — narrative dashboard (general context)"
+      }
+    ]
+  },
+  {
+    "event_id": "wet-calendar-disagreement-2026-12-02",
+    "title": "HumidiFi unlock calendars disagree",
+    "summary": "DefiLlama and Tokenomics.com list different upcoming dates for 192.5m WET. SolanaFloor reports a different December 9 quantity. The project's historical schedule does not establish actual execution.",
+    "question": "Which allocation and vesting records reconcile the schedule dates and quantities?",
+    "checked_on": "2026-12-02",
+    "artwork_id": "wet-calendar-desk",
+    "sources": [
+      {
+        "url": "https://defillama.com/unlocks/humidifi",
+        "label": "DefiLlama — schedule"
+      },
+      {
+        "url": "https://app.tokenomics.com/tokenomics/humidifi/unlocks",
+        "label": "Tokenomics.com — schedule"
+      },
+      {
+        "url": "https://solanafloor.com/news/solana-ecosystem-token-unlocks-what-to-watch-in-december-2026",
+        "label": "SolanaFloor — reported calendar"
+      },
+      {
+        "url": "https://www.humidifi.xyz/tokenomics",
+        "label": "HumidiFi — historical official tokenomics"
+      }
+    ]
   }
 ]
