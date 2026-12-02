@@ -1,5 +1,5 @@
 # P6 — Trenches Intelligence / multi-source discovery
-Status: P6.1–P6.3 baseline implemented in code; remaining cross-platform corroboration, full ranking, manual ingestion and public Source Watch integration pending. Provider availability must be confirmed by a real run.
+Status: P6.1–P6.3 baseline integrated; P6.4–P6.5 curated evidence packs, explicit event grouping and partial scoring implemented on the evidence-briefs branch. Conservative automatic topic clustering and the internal narrative queue are now implemented on the same branch; calibrated attention, public Source Watch integration and provider live-run validation remain pending.
 Updated: 2026-12-02.
 
 ## Editorial objective

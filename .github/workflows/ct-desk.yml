@@ -35,5 +35,8 @@ jobs:
           path: |
             .ct-cache/drafts.json
             .ct-cache/research-leads.json
+            .ct-cache/editorial-briefs.json
+            .ct-cache/narratives.json
+            .ct-cache/discovery-narratives.json
           if-no-files-found: ignore
           retention-days: 3

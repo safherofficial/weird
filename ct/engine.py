@@ -8,9 +8,13 @@ import io
 if __package__:
     from .market import enrich, token_refs
     from .multisource import collect, HOSTS
+    from .evidence import build_brief
+    from .narratives import build_narratives
 else:
     from market import enrich, token_refs
     from multisource import collect, HOSTS
+    from evidence import build_brief
+    from narratives import build_narratives
 import hashlib
 import html
 import json
@@ -214,7 +218,7 @@ def social(components):
     return (round(sum(w*x for w,x in zip(weights,components))/100) if coverage==100 else None,coverage)
 
 def clean(text):return html.unescape(re.sub("<[^>]+>"," ",text)).strip()
-def run(mode="full"):
+def run(mode="full", evidence_path=None):
     global DEADLINE
     # Reserve at most 50 seconds of the existing five-minute runner for P6.
     old_deadline=DEADLINE
@@ -224,6 +228,10 @@ def run(mode="full"):
         brief=collect(MULTI,jsonget,NOW,mode,lambda:time.monotonic()>=DEADLINE,backoff)
         atomic_json(CACHE/"multisource-backoff.json",brief["backoff"])
         atomic_json(CACHE/"research-leads.json",brief)
+        curated=json.loads((evidence_path or Path(__file__).with_name("review")/"evidence-packs.json").read_text(encoding="utf-8"))
+        review=build_brief(curated,dt.datetime.fromtimestamp(NOW,dt.timezone.utc).date(),brief["leads"])
+        atomic_json(CACHE/"editorial-briefs.json",review)
+        print("P6 curated evidence briefs:",len(review["events"]))
         print("P6 research leads:",len(brief["leads"]),"source status:",[(s["id"],s["status"],s["accepted"]) for s in brief["sources"]])
     finally:
         DEADLINE=old_deadline
@@ -234,9 +242,14 @@ def run(mode="full"):
         seeds.update(refs(lead["url"],NOW))
     atomic_json(CACHE / "seeds.json", seeds)
     if mode == "discovery":
+        # Do not replace the full research queue with a partial hourly scan.
+        atomic_json(CACHE/"discovery-narratives.json",build_narratives(brief["leads"],[],NOW))
         print("CT discovery links:", len(seeds))
         return
     rows=reporting(seeds)
+    narratives=build_narratives(brief["leads"],rows,NOW)
+    atomic_json(CACHE/"narratives.json",narratives)
+    print("P6 research narrative groups:",len(narratives["narratives"]))
     entities={actor:r["stamp"] for r in rows for actor in r["posts"].values()}
     if entities:atomic_json(CACHE / "entities.json", dict(sorted(entities.items(),key=lambda x:-x[1])[:16]))
     archive=CACHE / "drafts.json"
@@ -277,7 +290,7 @@ def run(mode="full"):
     if changed:
         atomic_json(archive, ledger)
     for p in CACHE.iterdir():
-        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
+        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json","editorial-briefs.json","narratives.json","discovery-narratives.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Discover CT evidence; never publish automatically.")
