@@ -54,12 +54,25 @@ try {
   }
   await page.goto(origin+'breaking-trenches/');
   assert.equal(await page.locator('.wire-masthead h1').count(),1);
-  assert.equal(await page.locator('.wire-leads article').count(),2);
+  const watchCount=await page.locator('.watch-card').count();
+  assert.ok(watchCount>0);
+  assert.equal(await page.locator('.watch-card [data-watch-state]').count(),watchCount);
+  assert.match(await page.locator('.watch-summary').textContent(),/NO LIVE ENGAGEMENT DATA/);
+  assert.equal(await page.locator('.watch-card .watch-sources summary').count(),watchCount);
+  await page.locator('.watch-card .watch-sources summary').first().click();
+  assert.equal(await page.locator('.watch-card .watch-sources[open]').count(),1);
+  await page.locator('.watch-card .watch-sources summary').first().click();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.equal(await page.locator('.cat-profile').count(),4);
   assert.equal(await page.locator('.cat-profile .cat-avatar').count(),4);
   assert.equal(await page.locator('#author-boss').count(),1);
   assert.equal(await page.locator('#market-confidence, #early-entry').count(),0);
-  assert.equal(await page.locator('.wire-leads a[href^="https://x.com/"]').count(),2);
+  assert.ok(await page.locator('.wire-leads a[href^="https://x.com/"]').count()>=1);
+  assert.equal((await page.request.get(origin+'ct/source-watch.json')).status(),404);
+  assert.equal((await page.request.get(origin+'.ct-cache/narratives.json')).status(),404);
+  // Advance the browser clock, not the public snapshot date.
+  const dated=await browser.newPage({viewport:{width:320,height:844}});
+  try{await dated.addInitScript(()=>{const RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:['2099-01-01T00:00:00Z']))}}});await dated.goto(origin+'breaking-trenches/');assert.equal(await dated.locator('.watch-card [data-watch-refresh]:visible').count(),watchCount);assert.ok(await dated.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}finally{await dated.close()}
   assert.equal((await page.request.get(origin+'ct/review/breaking-trenches-2026-12-02.md')).status(),404);
   for(const route of ['privacy','terms','sitemap.xml','robots.txt'])assert.equal((await page.request.get(origin+route)).status(),200);
   for(const id of ['block0-toll','orderbook-circus']){

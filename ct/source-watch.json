@@ -1,0 +1,54 @@
+[
+  {
+    "event_id": "pump-block0-2026-11-25",
+    "title": "Pump.fun announces a Block0 fee",
+    "summary": "The official fee schedule listed 0% when inspected on December 2. A nonzero charge was proposed for December 4; activation remained unconfirmed.",
+    "question": "Has the fee actually changed, and what does the on-chain launch distribution show?",
+    "checked_on": "2026-12-02",
+    "artwork_id": "block0-toll",
+    "sources": [
+      {
+        "url": "https://x.com/Pumpfun/status/2125719336228937841",
+        "label": "Original X announcement (referenced, not directly inspected)"
+      },
+      {
+        "url": "https://pump.fun/docs/fees",
+        "label": "Official fee schedule"
+      },
+      {
+        "url": "https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4",
+        "label": "Dated reporting — The Defiant"
+      },
+      {
+        "url": "https://pumpdata.fun/research/pump-fun-block-0-buys",
+        "label": "Commercial research — Pumpdata.fun"
+      },
+      {
+        "url": "https://www.reddit.com/r/pumpdatafun/comments/1y5stnr/pumpfuns_block0_fee_who_pays_how_much_and_the/",
+        "label": "Reddit cross-post of the same study"
+      }
+    ]
+  },
+  {
+    "event_id": "pump-orderbook-2026-11-29",
+    "title": "Pump.fun announces perps order books",
+    "summary": "November 29 announcement coverage describes a market-depth display with up to 20 levels on each side and selectable limit-order prices. Live execution quality has not been verified by WEIRD.",
+    "question": "Does the new interface improve execution, rather than only visibility?",
+    "checked_on": "2026-12-02",
+    "artwork_id": "orderbook-circus",
+    "sources": [
+      {
+        "url": "https://x.com/Pumpfun/status/2127116724034257103",
+        "label": "Original X announcement (referenced, not directly inspected)"
+      },
+      {
+        "url": "https://crypto.news/pump-fun-order-book-perpetual-futures-trading/",
+        "label": "Dated reporting — crypto.news"
+      },
+      {
+        "url": "https://www.pumpfunnews.com/news/pump-fun-perps-orderbooks-live.html",
+        "label": "Announcement coverage — Pump.fun News"
+      }
+    ]
+  }
+]
