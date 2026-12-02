@@ -8,7 +8,7 @@ import gsap from 'gsap';
 
 import config from './sections.json';
 const departments = config.sections;
-const aliases: Record<string, Route> = config.sceneAliases;
+const aliases = config.sceneAliases as Record<string, Route>;
 type Route = keyof typeof departments;
 const el = (id:string) => document.getElementById(id)!;
 const routeURL = (id:Route) => new URL('./'+id+'/', location.href).href;
@@ -45,7 +45,7 @@ function prepare(source:THREE.Object3D) {
   scene.traverse(node=>{
     if(!(node instanceof THREE.Mesh))return;
     let parent:THREE.Object3D|null=node,route:Route|undefined,boss=false;
-    while(parent){const raw=parent.userData.web_route?.replace(/\/$/,'');route ||= raw ? (aliases[raw] ?? raw) : undefined;boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
+    while(parent){const raw=parent.userData.web_route?.replace(/\/$/,'');if(typeof raw==='string'){const target=aliases[raw]??raw;if(Object.hasOwnProperty.call(departments,target))route ||= target as Route;}boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
     if(!route || !(route in departments))return;
     node.userData.route=route;node.userData.boss=boss;
     const mats=byRoute.get(route)??new Set();byRoute.set(route,mats);

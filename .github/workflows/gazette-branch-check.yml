@@ -1,0 +1,23 @@
+name: Gazette refactor branch check
+on:
+  push:
+    branches: ['refactor/four-desk-gazette']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix newsroom-runtime install --no-audit --no-fund
+      - run: node --check newsroom-runtime/build.mjs
+      - run: node newsroom-runtime/build.mjs _site
+      - run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
+      - run: node newsroom-runtime/smoke.mjs
+      - run: python3 -m unittest discover -s ct -v
+      - run: test ! -f _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend

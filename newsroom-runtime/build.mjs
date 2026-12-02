@@ -11,8 +11,8 @@ for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chi
 await cp(join(source,'index.html'),join(out,process.argv[3]==='next'?'newsroom-home.html':'index.html'));
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');
- const directory=page.match(/<nav class="directory-menu"[^>]*>([\\s\\S]*?)<\\/nav>/)?.[1];
- const links=[...(directory??'').matchAll(/href="\\.\\.\\/([^/]+)\\/"/g)].map(m=>m[1]);
+ const directory=page.match(/<nav class="directory-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+ const links=[...(directory??'').matchAll(/href="\.\.\/([^/]+)\/"/g)].map(m=>m[1]);
  if(JSON.stringify(links)!==JSON.stringify(Object.keys(config.sections)))throw Error('Non-canonical directory: '+key);
  await mkdir(join(out,key),{recursive:true});await writeFile(join(out,key,'index.html'),page);
 }
@@ -21,7 +21,7 @@ for(const [old,target] of Object.entries(config.redirects)){
  await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');
 }
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections)].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
-await writeFile(join(out,'robots.txt'),'User-agent: *\\nAllow: /\\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\\n');
+await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
 await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:String(process.argv[3]!=='next'),'process.env.NODE_ENV':'"production"'}});
 const bytes=await readFile(join(assets,'newsroom-with-chief.glb'));
