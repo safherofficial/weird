@@ -42,6 +42,18 @@ function activateSocial(){
   el('hint').textContent='X — official profile coming soon.';
 }
 socialButton.onclick=activateSocial;
+const audioButton = el('audio-toggle');
+let roomAudio: AudioContext | undefined;
+audioButton.hidden = !window.AudioContext;
+audioButton.onclick = async () => {
+  const enabled = audioButton.getAttribute('aria-pressed') !== 'true';
+  if (enabled) {
+    try { roomAudio ??= new AudioContext(); await roomAudio.resume(); }
+    catch { return; }
+  } else { await roomAudio?.suspend(); }
+  audioButton.setAttribute('aria-pressed', String(enabled));
+  audioButton.textContent = 'Room sound: ' + (enabled ? 'on' : 'off');
+};
 
 declare const NATIVE_DRACO: boolean;
 const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
@@ -215,7 +227,7 @@ function Room(){
     if(!reduced)for(const action of Object.values(actions))action?.play();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
-    const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':'always')};
+    const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':reduced?'demand':'always')};
     document.addEventListener('visibilitychange',visibility);visibility();
     return ()=>{document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
       roster.removeEventListener('click',choose);
@@ -296,6 +308,16 @@ function Room(){
     }
   });
   function selectCat(id: CatId) {
+    if (roomAudio?.state === 'running' && audioButton.getAttribute('aria-pressed') === 'true') {
+      const tone = roomAudio.createOscillator(), volume = roomAudio.createGain();
+      const now = roomAudio.currentTime;
+      tone.frequency.value = { boss: 196, wick: 294, byte: 392 }[id];
+      volume.gain.setValueAtTime(.035, now);
+      volume.gain.exponentialRampToValueAtTime(.0001, now + .12);
+      tone.connect(volume).connect(roomAudio.destination);
+      tone.onended = () => { tone.disconnect(); volume.disconnect(); };
+      tone.start(); tone.stop(now + .12);
+    }
     setSelected(id);
     setReplay(count => count + 1);
   }

@@ -16,6 +16,7 @@ if(config.socialXUrl!==null){
 }
 for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
+await cp(join(source,'assets/portraits'),join(assets,'portraits'),{recursive:true});
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');
