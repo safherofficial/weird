@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "breaking-trenches": "Breaking Trenches",
+    "rug-report": "Rug Report",
+    "community": "Community",
+    "manifest": "Manifest"
+  },
+  "redirects": {
+    "kol-watch": "rug-report",
+    "investigations": "rug-report",
+    "archives": "breaking-trenches",
+    "editorial": "breaking-trenches"
+  },
+  "sceneAliases": {
+    "kol-watch": "rug-report",
+    "investigations": "rug-report",
+    "editorial": "manifest",
+    "archives": "breaking-trenches"
+  },
+  "socialXUrl": null
+}

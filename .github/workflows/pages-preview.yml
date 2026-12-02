@@ -45,7 +45,7 @@ jobs:
             sleep 5
           done
           cmp /tmp/live.glb _site/assets/newsroom-with-chief.glb
-          for route in '' breaking-trenches kol-watch rug-report investigations archives community editorial; do
+          for route in '' breaking-trenches rug-report community manifest; do
             curl -fsSL "$base/${route:+$route/}" -o /tmp/page.html
             test -s /tmp/page.html
           done

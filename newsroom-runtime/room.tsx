@@ -6,10 +6,9 @@ import { DRACOLoader, type OrbitControls as Controls } from 'three-stdlib';
 import * as THREE from 'three';
 import gsap from 'gsap';
 
-const departments = {
-  'breaking-trenches':'Breaking Trenches', 'kol-watch':'KOL Watch', 'rug-report':'The Rug Report',
-  investigations:'Investigations', archives:'Archives', community:'Community', editorial:'Editorial',
-};
+import config from './sections.json';
+const departments = config.sections;
+const aliases: Record<string, Route> = config.sceneAliases;
 type Route = keyof typeof departments;
 const el = (id:string) => document.getElementById(id)!;
 const routeURL = (id:Route) => new URL('./'+id+'/', location.href).href;
@@ -18,8 +17,10 @@ function directory(open:boolean) {
   panel.hidden = !open; menu.setAttribute('aria-expanded', String(open));
   if(open) el('close-directory').focus(); else menu.focus();
 }
+// Static directory remains available before WebGL or JavaScript loads.
 for (const [id,label] of Object.entries(departments)) {
-  const link=document.createElement('a'); link.className='route'; link.href=routeURL(id as Route); link.textContent=label; el('routes').append(link);
+  const link=el('routes').querySelector<HTMLAnchorElement>('a[href="./'+id+'/"]');
+  if(link) { link.href=routeURL(id as Route); link.textContent=label; }
 }
 menu.onclick=()=>directory(panel.hidden); el('close-directory').onclick=()=>directory(false);
 window.addEventListener('keydown', e=>{if(e.key==='Escape' && !panel.hidden)directory(false)});
@@ -44,7 +45,7 @@ function prepare(source:THREE.Object3D) {
   scene.traverse(node=>{
     if(!(node instanceof THREE.Mesh))return;
     let parent:THREE.Object3D|null=node,route:Route|undefined,boss=false;
-    while(parent){route ||= parent.userData.web_route?.replace(/\/$/,'');boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
+    while(parent){const raw=parent.userData.web_route?.replace(/\/$/,'');route ||= raw ? (aliases[raw] ?? raw) : undefined;boss ||= parent.name.startsWith('CHIEF_EDITOR_');parent=parent.parent}
     if(!route || !(route in departments))return;
     node.userData.route=route;node.userData.boss=boss;
     const mats=byRoute.get(route)??new Set();byRoute.set(route,mats);

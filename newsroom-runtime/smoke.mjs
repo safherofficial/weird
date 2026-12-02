@@ -18,12 +18,13 @@ try {
   await page.locator('#reset').click();
   assert.equal(await page.locator('#enter-editorial').isVisible(),false);
   await page.mouse.click(376,431);
-  await page.waitForURL('**/kol-watch/');
+  await page.waitForURL('**/rug-report/');
   await page.goto('http://127.0.0.1:4173/');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#directory-toggle').click();
   const links=await page.locator('#routes a').evaluateAll(nodes=>nodes.map(n=>n.href));
-  assert.equal(links.length,7);
+  assert.equal(links.length,4);
+  assert.deepEqual(links.map(url=>new URL(url).pathname),['/breaking-trenches/','/rug-report/','/community/','/manifest/']);
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
-  console.log('Verified full viewport, chief click, camera reset, mesh navigation and seven routes.');
+  console.log('Verified full viewport, chief click, camera reset, mesh navigation and four routes.');
 } finally {await browser.close();server.kill()}
