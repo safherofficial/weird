@@ -127,18 +127,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .manifest-masthead{max-width:none;display:flow-root}.manifest-masthead .chief-portrait{float:right;width:36%;margin:0 0 1rem 3%;border-bottom:5px solid var(--accent)}
 .manifest-copy>p:first-child{font:italic 1.6em var(--serif)}.wire-prose{line-height:1.8}
 @media(max-width:720px){.desk-portrait{float:none;display:flex;width:fit-content;align-items:center;margin:0 0 1rem}.desk-portrait img{width:64px;height:50px}.manifest-masthead .chief-portrait{float:none;width:min(100%,360px);aspect-ratio:2.1;margin:0 0 1.6rem}.club-photo{transform:none;width:min(100%,380px)}}
-@view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
- ::view-transition-new(root){animation:desk-enter var(--reveal) var(--ease) both}
+ body[data-desk] main{animation:desk-enter var(--reveal) var(--ease) backwards}
  @keyframes desk-enter{from{opacity:.35;transform:translateY(7px)}}
  @media(hover:hover){.desk-portrait:hover,.watch-card:focus-within,.cat-profile:target{border-color:var(--accent)}.club-photo:hover{transform:rotate(0)}.club-photo{transition:transform var(--reveal) var(--ease)}}
 }
-@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 .reader-notes{margin-top:1.5rem;border-block:1px dashed var(--accent);padding:.5rem 0}.reader-notes summary{cursor:pointer;min-height:44px;padding:.65rem;color:var(--accent);font:700 .88rem/1.5 var(--mono)}.reader-notes li{margin-block:.65rem}
 @media(prefers-reduced-motion:no-preference){
- html:has([data-desk="incident"])::view-transition-new(root){animation-name:file-in}
- html:has([data-desk="club"])::view-transition-new(root){animation-name:club-in}
- html:has([data-desk="manifest"])::view-transition-new(root){animation-name:edition-in}
+ body[data-desk="incident"] main{animation-name:file-in}
+ body[data-desk="club"] main{animation-name:club-in}
+ body[data-desk="manifest"] main{animation-name:edition-in}
  @keyframes file-in{from{transform:translateX(-8px);opacity:.5}}
  @keyframes club-in{from{transform:scale(.99);opacity:.45}}
  @keyframes edition-in{from{opacity:0}}
