@@ -1,0 +1,26 @@
+/* Photographs of the newsroom cast. Type and evidence remain outside the artwork. */
+.desk-portrait img, .club-photo img, .manifest-masthead .chief-portrait, .case-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+.manifest-masthead .chief-portrait { width: 39%; }
+.case-banner { margin-bottom: 1.25rem; border-bottom: 3px solid #873b35; }
+@media (max-width: 720px) {
+  .desk-portrait { display: block; width: min(100%, 380px); }
+  .desk-portrait img { width: 100%; height: auto; }
+  .manifest-masthead .chief-portrait { width: min(100%, 380px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-portrait img, .club-photo img, .chief-portrait, .case-banner {
+    animation: studio-reveal 360ms ease-out both;
+  }
+  .desk-portrait img { transition: filter 180ms ease-out; }
+  .desk-portrait:is(:hover, :focus-visible) img { filter: brightness(1.09); }
+  @keyframes studio-reveal {
+    from { clip-path: inset(0 0 8%); opacity: .65; }
+    to { clip-path: inset(0); opacity: 1; }
+  }
+}
