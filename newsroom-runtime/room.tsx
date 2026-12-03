@@ -299,6 +299,7 @@ function Room(){
     window.addEventListener('pageshow',returned);
     const stop=()=>{if(!navigating.current && !previous.current)cameraAnim.current?.kill()};control.addEventListener('start',stop);
     if(!reduced)for(const action of Object.values(actions))action?.play();
+    control.update();camera.updateMatrixWorld();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':reduced?'demand':'always')};
@@ -348,7 +349,8 @@ function Room(){
     // The correspondent bounds include a tail to the left of the face.
     if (selected !== 'boss') focus.x += selected === 'byte' ? .43 : .30;
     const position=focus.clone().add(new THREE.Vector3(profile.offset,1.12,profile.distance+(narrow?1.4:0)));
-    move(focus,position,.65,()=>{if(!dialog.open)dialog.showModal()});
+    move(focus,position,.65);
+    if(!dialog.open)dialog.showModal();
   }, [selected,replay,model,camera]);
   useFrame(({clock,gl},dt)=>{
     if(!reduced){
