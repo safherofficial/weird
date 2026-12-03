@@ -20,54 +20,44 @@ try {
   await page.mouse.click((sign.x+1)*640,(1-sign.y)*360);
   await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('official profile coming soon'));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
-  // Click visible character meshes, then follow the link revealed by the close-up.
-  const roster = name => page.locator('[data-cat="' + name + '"]');
-  const enter = page.locator('#enter-editorial');
-  const nextFrame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  for (const [cat, x, y, destination] of [
-    ['boss', 630, 340, 'manifest/'],
-    ['wick', 325, 340, 'breaking-trenches/#author-wick'],
-    ['byte', 905, 342, 'breaking-trenches/#author-byte'],
-  ]) {
+  const dialog=page.locator('#profile-card');
+  for(const [id,x,y] of [['boss',630,340],['wick',363,354],['byte',905,342]]){
     await page.mouse.click(x,y);
-    await enter.waitFor({state:'visible'});
-    assert.equal(await roster(cat).getAttribute('aria-current'),'true');
-    assert.equal(await enter.getAttribute('href'),'./'+destination);
-    assert.equal(page.url(),'http://127.0.0.1:4173/');
-    await page.locator('#reset').click();
-    await enter.waitFor({state:'hidden'});
-    assert.equal(await roster(cat).getAttribute('aria-current'),null);
-    await nextFrame();
+    await dialog.locator('#author-'+id+':visible').waitFor();
+    assert.equal(new URL(page.url()).pathname,'/');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!document.querySelector('#cat-picker [aria-current]') && document.querySelector('#stage').dataset.camera==='ready');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
+  await page.mouse.click(565,540);
   await page.mouse.move(325,340);
-  await page.mouse.down();
-  await page.mouse.move(430,345,{steps:5});
-  await page.mouse.up();
-  assert.equal(await enter.isVisible(),false);
+  await page.mouse.down();await page.mouse.move(425,340,{steps:6});await page.mouse.up();
+  assert.equal(await dialog.isVisible(),false);
   await page.locator('#reset').click();
-  await nextFrame();
-  await page.mouse.click(325,340);
-  await enter.click();
-  await page.waitForURL('**/breaking-trenches/#author-wick');
-  assert.equal(await page.locator('#author-wick:target').count(),1);
+  for(const [route,x,y,label] of [
+    ['breaking-trenches',640,195,'BREAKING TRENCHES'],['rug-report',124,562,'RUG REPORT'],
+    ['community',1095,403,'COMMUNITY'],['manifest',844,270,'MANIFESTO'],
+  ]){
+    await page.locator('#cat-picker:visible').waitFor({timeout:90000});
+    await page.mouse.move(x,y);
+    await page.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.textContent===label},label);
+    await page.mouse.click(x,y);
+    await page.waitForURL('**/'+route+'/');
+    await page.goBack();
+  }
   const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
-  try {
+  try{
     await touch.goto('http://127.0.0.1:4173/');
     await touch.locator('[data-cat="byte"]').tap({timeout:90000});
-    const touchLink=touch.locator('#enter-editorial');
-    await touchLink.waitFor({state:'visible'});
-    assert.ok(await touch.locator('footer').evaluate(footer=>footer.scrollWidth<=footer.clientWidth+1));
-    await touchLink.tap();
-    await touch.waitForURL('**/breaking-trenches/#author-byte');
-    assert.equal(await touch.locator('#author-byte:target').count(),1);
-  } finally { await touch.close(); }
-  await page.goto('http://127.0.0.1:4173/');
+    await touch.locator('#profile-card #author-byte:visible').waitFor();
+    await touch.getByRole('button',{name:'Close profile'}).tap();
+    await touch.locator('#profile-card').waitFor({state:'hidden'});
+  }finally{await touch.close()}
   await page.setViewportSize({width:390,height:844});
-  await roster('boss').waitFor({state:'visible',timeout:90000});
-  await roster('boss').focus();
-  await page.keyboard.press('Enter');
-  await enter.waitFor({state:'visible'});
-  assert.equal(await enter.getAttribute('href'),'./manifest/');
+  await page.locator('[data-cat="boss"]').focus();await page.keyboard.press('Enter');
+  await dialog.locator('#author-boss:visible').waitFor();
+  await page.keyboard.press('Escape');
   await page.locator('#directory-toggle').click();
   const links=await page.locator('#routes a').evaluateAll(nodes=>nodes.map(n=>n.href));
   assert.equal(links.length,4);

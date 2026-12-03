@@ -23,7 +23,7 @@
     ready=true;picker.hidden=false;controls.forEach(b=>b.disabled=false);clearTimeout(timer);
   });
   window.addEventListener('weird:unavailable',()=>{
-    ready=false;picker.hidden=true;byId('enter-editorial').hidden=true;controls.forEach(b=>b.disabled=true);byId('loader').hidden=false;fail();
+    ready=false;picker.hidden=true;controls.forEach(b=>b.disabled=true);byId('loader').hidden=false;fail();
   });
   const timer=setTimeout(fail,15000);
   // Let the directory, room poster and title paint before initializing WebGL.
