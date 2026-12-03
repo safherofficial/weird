@@ -54,3 +54,9 @@ The homepage opens native profile dialogs for Boss, Wick and Byte, populated at 
 newsroom-runtime/interactions.ts registers character mesh prefixes, camera offsets and four environment portals. Hit testing resolves the nearest visible triangle against its named GLB ancestor and a world-space bounding box, since the Draco export batches many props into each mesh. The masthead opens Breaking Trenches, the litter tray opens Rug Report, the coffee machine opens Community, and Bulletin_Right opens Manifest. The GLB and the X wall sign are preserved.
 
 Visual QA: docs/visual-qa/scene-portals.webp. Chromium exercised direct mesh clicks on all four portals and all three cats, Escape and touch close, drag vs tap, keyboard access and history return. A software-renderer sample after repeated selections measured about 2 animation frames per second at desktop and mobile viewport sizes, with one WebGL canvas. Hardware GPU performance remains unmeasured.
+
+## Editorial character identity lock
+
+For internal pages, use the canonical Blender renders under `github-pages/assets/editorial/`. The staging and source fingerprint are documented in `blender/editorial/README.md`. This replaces the earlier portrait-crop workflow for desk headers, staff profiles, bylines, article artwork and social cards. Keep the homepage, its live GLB and its original profile photographs independent. Staff without an official mesh retain their typographic signature. Review sheets and draft social cards remain outside the published site.
+
+Visual reference: `docs/visual-qa/canonical-editorial-studio.webp`.
