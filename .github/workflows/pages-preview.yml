@@ -12,11 +12,12 @@ concurrency:
   group: github-pages-blender-build-v2
   cancel-in-progress: true
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+    outputs:
+      artifact_name: ${{ steps.package-name.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,11 +34,29 @@ jobs:
       - name: Test full-screen navigation in Chromium
         timeout-minutes: 4
         run: node newsroom-runtime/smoke.mjs
+      - id: package-name
+        run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: ${{ steps.package-name.outputs.name }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Retrieve the tested site for release verification
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: package
+      - run: mkdir _site && tar -xf package/artifact.tar -C _site
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
       - name: Verify the public GitHub Pages release
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
