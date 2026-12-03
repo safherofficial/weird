@@ -94,6 +94,13 @@ try {
   assert.equal(await page.locator('.cat-profile').count(),4);
   assert.equal(await page.locator('.cat-profile .cat-avatar').count(),4);
   assert.equal(await page.locator('#author-boss').count(),1);
+  for (const id of ['boss','wick','byte']) {
+    assert.equal(await page.locator('#author-'+id+' img').getAttribute('src'), '../assets/editorial/'+id+'-portrait.webp');
+  }
+  assert.equal(await page.locator('#author-cope img').count(),0);
+  const homeSource = await (await page.request.get(origin)).text();
+  assert.ok(!homeSource.includes('assets/editorial/'), 'Editorial renders leaked into the homepage');
+  for (const id of ['boss','wick','byte']) assert.ok(homeSource.includes('./assets/portraits/'+id+'.webp'));
   assert.equal(await page.locator('#market-confidence, #early-entry').count(),0);
   assert.ok(await page.locator('.wire-leads a[href^="https://x.com/"]').count()>=1);
   assert.equal((await page.request.get(origin+'ct/source-watch.json')).status(),404);

@@ -42,9 +42,9 @@ def author_for(a):
 
 def avatar(a, base=""):
     ident = a["id"]
-    if ident == "cope":
-        return '<span class="cat-avatar signature" aria-hidden="true">Cope</span>'
-    return f'<img class="cat-avatar" src="{base}../assets/portraits/{ident}.webp" width="480" height="420" alt="" loading="lazy" decoding="async">'
+    if ident not in {"boss", "wick", "byte"}:
+        return f'<span class="cat-avatar signature" aria-hidden="true">{html.escape(a["name"])}</span>'
+    return f'<img class="cat-avatar" src="{base}../assets/editorial/{ident}-portrait.webp" width="480" height="420" alt="" loading="lazy" decoding="async">'
 
 def byline(a,base=""):
     p=author_for(a)

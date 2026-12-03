@@ -17,6 +17,7 @@ if(config.socialXUrl!==null){
 for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 await cp(join(source,'assets/portraits'),join(assets,'portraits'),{recursive:true});
+await cp(join(source,'assets/editorial'),join(assets,'editorial'),{recursive:true});
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');
@@ -32,7 +33,13 @@ execFileSync('python3',[join(root,'ct/source_watch.py'),'--page',join(out,'break
 const deskHTML=await readFile(join(out,'breaking-trenches/index.html'),'utf8');
 const profiles=[...deskHTML.matchAll(/<article class="cat-profile" id="author-(?:boss|byte|wick)">[\s\S]*?<\/article>/g)];
 if(profiles.length!==3)throw Error('Missing official newsroom profile');
-const cards=profiles.map(([html])=>html.replace('<article ','<article hidden ').replaceAll('../assets/','./assets/').replaceAll('href="articles/','href="./breaking-trenches/articles/')).join('');
+// Home dialogs share the staff copy, but retain their original newsroom photographs.
+const cards = profiles.map(([html]) => html
+  .replace(/assets\/editorial\/(boss|byte|wick)-portrait\.webp/g, 'assets/portraits/$1.webp')
+  .replace('<article ', '<article hidden ')
+  .replaceAll('../assets/', './assets/')
+  .replaceAll('href="articles/', 'href="./breaking-trenches/articles/')
+).join('');
 const home=join(out,'index.html');
 await writeFile(home,(await readFile(home,'utf8')).replace('<!--PROFILE_CARDS-->',()=>cards));
 for(const [old,target] of Object.entries(config.redirects)){

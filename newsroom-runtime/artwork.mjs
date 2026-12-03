@@ -18,7 +18,7 @@ export async function buildArtwork(root,source,assets){
       if(!content.startsWith('<svg ')||!content.includes('viewBox="0 0 1200 630"')||/<script|<foreignObject|\bon[a-z]+\s*=|(?:href|src)\s*=/i.test(content))throw Error('Unsafe or invalid local artwork '+name);
       let rendered = content;
       for (const match of content.matchAll(/<rect data-portrait="(boss|byte|wick)" ([^>]*)\/>/g)) {
-        const portrait = await readFile(join(source,'assets/portraits',match[1]+'.webp'));
+        const portrait = await readFile(join(source,'assets/editorial',match[1]+'-portrait.webp'));
         rendered = rendered.replace(match[0], '<image '+match[2]+' href="data:image/webp;base64,'+portrait.toString('base64')+'"/>');
       }
       const output = join(dest,name+'.svg');
