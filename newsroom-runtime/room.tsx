@@ -9,13 +9,9 @@ import gsap from 'gsap';
 import config from './sections.json';
 const departments = config.sections;
 type Route = keyof typeof departments;
-const cats = {
-  boss: { name: 'Boss', route: 'manifest', fragment: '', prefix: 'CHIEF_EDITOR_' },
-  wick: { name: 'Wick', route: 'breaking-trenches', fragment: '#author-wick', prefix: 'WICK_Market_Correspondent_' },
-  byte: { name: 'Byte', route: 'breaking-trenches', fragment: '#author-byte', prefix: 'BYTE_Protocol_Correspondent_' },
-} as const;
+import { cats, portals, portalAt, type Portal } from './interactions';
 type CatId = keyof typeof cats;
-type Hotspot = CatId | 'social-x';
+type Hotspot = CatId | Portal | 'social-x';
 const catIds = Object.keys(cats) as CatId[];
 const configuredX:unknown=config.socialXUrl;
 function socialURL():string|null {
@@ -188,6 +184,41 @@ function reactToClick(id: CatId, character: ReturnType<typeof prepareCat>) {
   return reaction;
 }
 
+function PortalFrame({id}:{id:Portal}){
+  const cfg=portals[id];
+  const edges=useMemo(()=>{
+    const box=new THREE.BoxGeometry(...cfg.size);
+    const geometry=new THREE.EdgesGeometry(box);box.dispose();return geometry;
+  },[cfg]);
+  useEffect(()=>()=>edges.dispose(),[edges]);
+  const steam=useRef<THREE.Group>(null);
+  const mist=useMemo(()=>{
+    if(id!=='community' || reduced)return null;
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+    const ctx=canvas.getContext('2d')!;
+    const fade=ctx.createRadialGradient(16,16,0,16,16,16);
+    fade.addColorStop(0,'white');fade.addColorStop(1,'transparent');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,32,32);
+    return new THREE.CanvasTexture(canvas);
+  },[id]);
+  useEffect(()=>()=>mist?.dispose(),[mist]);
+  useFrame(({clock})=>{
+    if(!steam.current)return;
+    steam.current.children.forEach((sprite,i)=>{
+      const phase=(clock.elapsedTime*1.35+i/3)%1;
+      sprite.position.set(Math.sin(phase*3+i)*.12,.52+phase*.66,.32);
+      sprite.scale.set(.09+phase*.14,.12+phase*.22,1);
+      ((sprite as THREE.Sprite).material).opacity=.19*Math.sin(Math.PI*phase);
+    });
+  });
+  return <><lineSegments position={new THREE.Vector3(...cfg.center)} geometry={edges} raycast={()=>{}}>
+    <lineBasicMaterial color={cfg.color} transparent opacity={.55}/>
+  </lineSegments>
+  {id==='community' && !reduced && <group ref={steam} position={new THREE.Vector3(...cfg.center)}>
+    {[0,1,2].map(i=><sprite key={i} raycast={()=>{}}><spriteMaterial map={mist} color="#eddfce" transparent depthWrite={false} opacity={0}/></sprite>)}
+  </group>}</>;
+}
+
 function Room(){
   const gltf=useGLTF('./assets/newsroom-with-chief.glb', NATIVE_DRACO ? './assets/draco/' : false, true, loader => { if(fallbackDecoder)loader.setDRACOLoader(fallbackDecoder) });
   const model=useMemo(()=>prepare(gltf.scene),[gltf.scene]);
@@ -201,12 +232,40 @@ function Room(){
   const [hover,setHover]=useState<Hotspot|null>(null);
   const [selected,setSelected]=useState<CatId|null>(null);
   const [replay,setReplay]=useState(0);
+  const navigating=useRef(false);
+  const previous=useRef<{position:THREE.Vector3,target:THREE.Vector3}|null>(null);
+  const dialog=el('profile-card') as HTMLDialogElement;
+  function move(focus:THREE.Vector3, position:THREE.Vector3, duration:number, done?:()=>void){
+    const control=controls.current!;
+    cameraAnim.current?.kill();
+    if(reduced){
+      control.target.copy(focus);camera.position.copy(position);control.update();camera.updateMatrixWorld();done?.();
+      return;
+    }
+    cameraAnim.current=gsap.timeline({defaults:{duration,ease:'power2.inOut'},onUpdate:()=>control.update(),onComplete:done})
+      .to(control.target,{x:focus.x,y:focus.y,z:focus.z},0)
+      .to(camera.position,{x:position.x,y:position.y,z:position.z},0);
+  }
+  function restore(){
+    const saved=previous.current;previous.current=null;
+    setSelected(null);timeline.current?.revert();timeline.current=null;
+    if(saved)move(saved.target,saved.position,.42);
+  }
+  function navigate(id:Portal){
+    if(navigating.current)return;
+    navigating.current=true;controls.current!.enabled=false;el('tooltip').hidden=true;
+    const cfg=portals[id],focus=new THREE.Vector3(...cfg.center);
+    setHover(id);el('world').dataset.effect=cfg.effect;
+    el('hint').textContent=cfg.label;
+    move(focus,focus.clone().add(new THREE.Vector3(-focus.x*.1,1.45,7)),.48,()=>location.assign(routeURL(id)));
+  }
   useCursor(Boolean(hover),'pointer','grab',el('stage'));
   useEffect(()=>{
     const control=controls.current!;
-    const setAngle=(d:number)=>{cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
+    const setAngle=(d:number)=>{if(navigating.current || previous.current)return;cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
     el('reset').onclick=()=>{
+      previous.current=null;navigating.current=false;control.enabled=true;delete el('world').dataset.effect;setHover(null);
       cameraAnim.current?.kill();
       timeline.current?.revert();
       timeline.current = null;
@@ -223,13 +282,22 @@ function Room(){
       if (id && catIds.includes(id as CatId)) selectCat(id as CatId);
     };
     roster.addEventListener('click', choose);
-    const stop=()=>cameraAnim.current?.kill();control.addEventListener('start',stop);
+    dialog.addEventListener('close',restore);
+    const returned=(event:PageTransitionEvent)=>{
+      if(!event.persisted)return;
+      navigating.current=false;delete el('world').dataset.effect;
+      if(dialog.open)dialog.close();
+      el('reset').click();setHover(null);
+    };
+    window.addEventListener('pageshow',returned);
+    const stop=()=>{if(!navigating.current && !previous.current)cameraAnim.current?.kill()};control.addEventListener('start',stop);
     if(!reduced)for(const action of Object.values(actions))action?.play();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':reduced?'demand':'always')};
     document.addEventListener('visibilitychange',visibility);visibility();
     return ()=>{document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
+      window.removeEventListener('pageshow',returned);dialog.removeEventListener('close',restore);
       roster.removeEventListener('click',choose);
       timeline.current?.revert();
       cameraAnim.current?.kill();
@@ -240,56 +308,40 @@ function Room(){
     };
   },[model,actions,camera,setFrameloop]);
   useEffect(()=>{
-    if (!hover || hover === 'social-x') return;
-    const { materials } = model.characters[hover];
+    if (!hover || hover === 'social-x' || hover in portals) return;
+    const { materials } = model.characters[hover as CatId];
     const tint = new THREE.Color(0x5d7141);
     materials.forEach(m => m.emissive.lerp(tint, .36));
     return () => { materials.forEach(m => m.emissive.copy(m.userData.restGlow)); };
   },[hover,model]);
   useEffect(() => {
-    const link = el('enter-editorial') as HTMLAnchorElement;
+
     const hint = el('hint');
-    link.hidden = selected === null;
+
     el('cat-picker').querySelectorAll('button').forEach(button => {
       if (button.dataset.cat === selected) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
     if (!selected) {
-      hint.textContent = 'Select a cat to meet the newsroom.';
+      hint.textContent = 'Meet the cats or explore the sign, litter tray, coffee machine and policy board.';
       return;
     }
 
-    const { name, route, fragment } = cats[selected];
-    const label = departments[route];
-    link.setAttribute('href', './' + route + '/' + fragment);
-    link.textContent = route === 'manifest' ? 'Read the Manifest' : 'Read ' + name + '’s profile';
-    hint.textContent = name + ' · ' + label;
-
+    const profile=cats[selected];
+    hint.textContent=profile.name;
+    dialog.querySelectorAll<HTMLElement>('.cat-profile').forEach(card=>{card.hidden=card.id!=='author-'+selected});
+    dialog.setAttribute('aria-label',profile.name+' · Newsroom profile');
     timeline.current?.revert();
     cameraAnim.current?.kill();
     const character = model.characters[selected];
     timeline.current = reduced ? null : reactToClick(selected, character);
 
-    const control = controls.current!;
     const focus = character.focus.clone();
     const narrow = camera.aspect < .75;
     // The correspondent bounds include a tail to the left of the face.
     if (selected !== 'boss') focus.x += selected === 'byte' ? .43 : .30;
-    const position = {
-      x: focus.x + (selected === 'boss' ? .25 : -Math.sign(focus.x) * .85),
-      y: focus.y + 1.12,
-      z: focus.z + (narrow ? 8 : 6.6),
-    };
-    if (reduced) {
-      control.target.copy(focus);
-      camera.position.set(position.x, position.y, position.z);
-      control.update();
-      camera.updateMatrixWorld();
-    } else {
-      cameraAnim.current = gsap.timeline({ defaults: { duration: .85, ease: 'power2.inOut' }, onUpdate: () => control.update() })
-        .to(control.target, { x: focus.x, y: focus.y, z: focus.z }, 0)
-        .to(camera.position, position, 0);
-    }
+    const position=focus.clone().add(new THREE.Vector3(profile.offset,1.12,profile.distance+(narrow?1.4:0)));
+    move(focus,position,.65,()=>{if(!dialog.open)dialog.showModal()});
   }, [selected,replay,model,camera]);
   useFrame(({clock,gl},dt)=>{
     if(!reduced){
@@ -308,6 +360,9 @@ function Room(){
     }
   });
   function selectCat(id: CatId) {
+    if(navigating.current)return;
+    el('tooltip').hidden=true;
+    previous.current ??= {position:camera.position.clone(),target:controls.current!.target.clone()};
     if (roomAudio?.state === 'running' && audioButton.getAttribute('aria-pressed') === 'true') {
       const tone = roomAudio.createOscillator(), volume = roomAudio.createGain();
       const now = roomAudio.currentTime;
@@ -324,15 +379,23 @@ function Room(){
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
+    if(navigating.current || previous.current)return;
+    const portal=portalAt(e.object,e.point);if(portal){navigate(portal);return}
     if(e.object.userData.socialX){activateSocial();return}
     const id = e.object.userData.catId as CatId | undefined;
     if (id) selectCat(id);
   };
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
     <primitive object={model.scene} dispose={null} onClick={click}
-      onPointerDown={(e:ThreeEvent<PointerEvent>)=>{clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
-      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();setHover(e.object.userData.socialX?'social-x':e.object.userData.catId??null)}}
-      onPointerOut={()=>setHover(null)}/>
+      onPointerDown={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
+      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();if(navigating.current || previous.current)return;
+        const portal=portalAt(e.object,e.point);
+        setHover(portal??(e.object.userData.socialX?'social-x':e.object.userData.catId??null));
+        const tip=el('tooltip');tip.hidden=!portal;
+        if(portal){tip.textContent=portals[portal].label;tip.style.left=Math.max(8,Math.min(innerWidth-168,e.clientX+12))+'px';tip.style.top=Math.min(innerHeight-46,e.clientY+14)+'px';tip.dataset.effect=portals[portal].effect}
+      }}
+      onPointerOut={()=>{el('tooltip').hidden=true;if(!navigating.current)setHover(null)}}/>
+    {hover && hover in portals && <PortalFrame id={hover as Portal}/>}
     <OrbitControls ref={controls} makeDefault target={homeTarget} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
       minDistance={5} maxDistance={homeOffset.length()+.01} minPolarAngle={1.24} maxPolarAngle={1.51} minAzimuthAngle={-.48} maxAzimuthAngle={.48}/>
   </>;

@@ -24,14 +24,17 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 .panel{position:absolute;right:clamp(16px,3vw,48px);top:84px;z-index:4;width:min(460px,calc(100% - 32px));max-height:calc(100% - 170px);overflow:auto;background:#111c16f7;border:1px solid #81936a88;box-shadow:0 18px 70px #0009;padding:24px;backdrop-filter:blur(18px)}[hidden]{display:none!important}.panel h1{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel p{color:#c6cfc0}.panel a.route{display:block;padding:13px 0;border-bottom:1px solid #a1ae8030}.panel a.route:hover{color:#d6edac}.panel .close{float:right}.panel .note{border-top:1px solid #a1ae8030;padding-top:15px;font-size:12px;color:#aab8a3}
 #tooltip{position:absolute;z-index:3;pointer-events:none;padding:8px 12px;background:#111c16f0;border:1px solid #b8d38c99;color:#eaf4d6;font-size:12px;max-width:calc(100% - 32px);box-shadow:0 4px 20px #0006}
 #loader{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;background:#111c16f5;border:1px solid #8a9e77;color:#d6edac;text-align:center;max-width:85vw}
-#enter-editorial[hidden]{display:none} @media(max-width:600px){.brand small{display:none}.brand strong{font-size:17px}.mark{width:37px;height:37px;font-size:23px}#hint{font-size:11px;max-width:55%}.panel{top:72px;padding:18px}.controls .reset{display:inline-flex} footer{flex-wrap:wrap;gap:6px}}
+@media(max-width:600px){.brand small{display:none}.brand strong{font-size:17px}.mark{width:37px;height:37px;font-size:23px}#hint{font-size:11px;max-width:55%}.panel{top:72px;padding:18px}.controls .reset{display:inline-flex} footer{flex-wrap:wrap;gap:6px}}
 [hidden]{display:none!important} #stage>div{height:100%} #stage canvas{touch-action:none}.controls{pointer-events:auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn{min-height:44px}.btn:disabled{opacity:.55;cursor:default}#loader{min-width:min(260px,85vw)}#loader p{margin:0 0 10px}#loader a{text-decoration:underline;text-underline-offset:3px}.panel h2{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel .route:focus-visible{outline-offset:0}#fallback-navigation{position:absolute;z-index:3;left:16px;right:16px;bottom:110px;padding:12px;background:#111c16f7;border:1px solid #81936a;display:flex;flex-wrap:wrap;gap:12px}#fallback-navigation a{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}@media(max-width:600px){.btn{backdrop-filter:none}.panel{backdrop-filter:none}#hint{max-width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
 #directory-toggle{white-space:nowrap}.cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cat-picker .btn{min-width:58px}.cat-picker [aria-current="true"]{border-color:#d6edac;color:#d6edac;background:#263622}
-#enter-editorial{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;border-color:#a1ae80;background:#25321fe8}
-@media(max-width:600px){footer>div:first-child{width:100%}footer .controls{width:100%}#enter-editorial{font-size:12px;margin-right:auto}}
-@media(max-width:420px){#enter-editorial,.controls button{padding-inline:8px}}
+
+@media(max-width:600px){footer>div:first-child{width:100%}footer .controls{width:100%}}
+@media(max-width:420px){.controls button{padding-inline:8px}}
 @view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}}
+#profile-card{inset:auto max(14px,3vw) max(16px,5vh) auto;margin:0;width:min(330px,90vw);max-height:76dvh;overflow:auto;background:#122018;color:#f4f0e2;border:1px solid #879a76;padding:20px;box-shadow:0 12px 40px #0007}#profile-card::backdrop{background:#07120d42}#profile-card form{float:right}#profile-card .cat-avatar{width:90px;height:80px;object-fit:cover}#profile-card h3{font:700 2rem Georgia;margin:.4rem 0}#profile-card blockquote{margin:1rem 0;color:#d6edac;font:italic 1.15rem Georgia}#profile-card .cat-role,#profile-card .cat-stories-label{font:.76rem monospace;color:#c5d6ac}#profile-card a{text-decoration:underline}
+@media(max-width:600px){#profile-card{inset:auto 0 0;width:100%;max-height:51dvh;padding:14px 20px max(14px,env(safe-area-inset-bottom))}#profile-card .cat-avatar{width:58px;height:50px}#profile-card p{margin:.4rem 0}}
+@media(prefers-reduced-motion:no-preference){#world[data-effect]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;animation:signal .48s ease-out both;background:linear-gradient(180deg,transparent 48%,#bfdf8a66 50%,transparent 52%)}#world[data-effect=scan]::after{background:linear-gradient(90deg,transparent 48%,#daab6277 50%,transparent 52%);animation-name:scan}#world[data-effect=steam]::after,#tooltip[data-effect=steam]::after{background:radial-gradient(ellipse at 82% 55%,#ebdcc859,transparent 16%);animation-name:vapor}#tooltip[data-effect=steam]::after{content:"";position:absolute;inset:-1rem 0;pointer-events:none;animation:vapor 1s ease-out infinite}#world[data-effect=type] #hint{animation:policy .48s ease-out both}@keyframes signal{from{transform:translateY(-45%)}to{transform:translateY(45%);opacity:0}}@keyframes scan{from{transform:translateX(-45%)}to{transform:translateX(45%);opacity:0}}@keyframes vapor{from{transform:translateY(2%);opacity:0}50%{opacity:1}to{transform:translateY(-6%);opacity:0}}@keyframes policy{from{letter-spacing:.3em;opacity:.3}to{letter-spacing:.06em;opacity:1}}}
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 <header><a class="brand" href="./"><span class="mark">W.</span><span><strong>THE TRENCHES GAZETTE</strong><small>WEIRD / INDEPENDENT TRENCHES NEWSROOM</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false">NEWSROOM ▾</button></header>
 <footer>
   <div>
-    <div id="hint" aria-live="polite">Select a cat to meet the newsroom.</div>
+    <div id="hint" aria-live="polite">Meet the cats or explore the sign, litter tray, coffee machine and policy board.</div>
     <div class="cat-picker" id="cat-picker" role="group" aria-label="Meet the newsroom cats" hidden>
       <button class="btn" type="button" data-cat="wick">Wick</button>
       <button class="btn" type="button" data-cat="boss">Boss</button>
@@ -49,7 +52,6 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
     </div>
   </div>
   <div class="controls">
-    <a class="btn" id="enter-editorial" href="./manifest/" hidden>Read the Manifest</a>
     <button disabled class="btn" id="left" aria-label="Look left">←</button>
     <button disabled class="btn reset" id="reset" aria-label="Reset camera">CENTER</button>
     <button disabled class="btn" id="right" aria-label="Look right">→</button>
@@ -57,5 +59,5 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 </footer>
 <aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><button class="btn" id="social-x" type="button" aria-describedby="social-status" style="margin-top:14px;min-height:44px">X / COMING SOON</button><button type="button" class="btn" aria-pressed="false" id="audio-toggle">Room sound: off</button><p id="social-status" class="note" role="status">Official social profile not yet configured.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
 <noscript><nav aria-label="Newsroom navigation without JavaScript" style="position:absolute;z-index:5;inset:auto 12px 110px;background:#111c16;padding:12px;border:1px solid #81936a"><a class="route" href="./breaking-trenches/">Breaking Trenches</a> · <a class="route" href="./rug-report/">Rug Report</a> · <a class="route" href="./community/">Community</a> · <a class="route" href="./manifest/">Manifest</a></nav></noscript><div id="tooltip" hidden></div><div id="loader"><p id="load-status" role="status">Opening the newsroom…</p><a href="./breaking-trenches/">Skip 3D and read the Gazette ↗</a></div>
-</main>
+<dialog id="profile-card"><form method="dialog"><button class="btn" autofocus>Close profile</button></form><!--PROFILE_CARDS--></dialog></main>
 <script defer src="./assets/home-shell.js"></script></body></html>

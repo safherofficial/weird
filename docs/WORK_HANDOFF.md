@@ -46,3 +46,11 @@ Visual comparison: docs/visual-qa/desk-comparison.webp. Browser QA covered eight
 Local mobile Lighthouse 12, software Chromium, Performance / Accessibility / Best Practices / SEO: Breaking Trenches 100 / 100 / 100 / 100 (LCP 1.6 s, CLS 0); homepage 50 / 100 / 100 / 100 (LCP 7.1 s, CLS 0.009). The newsroom remains above the mobile loading target. Field INP and physical-device frame rates require representative device measurements.
 
 SwiftShader interaction sample at 1280 and 390 CSS pixels: 3 and 10 requestAnimationFrame callbacks per second respectively. Longest sampled interaction durations were 1936 and 624 ms. These software-renderer samples are not field INP.
+
+## Scene navigation checkpoint
+
+The homepage opens native profile dialogs for Boss, Wick and Byte, populated at build time from the published canonical staff cards and their approved dispatch links. Closing the card restores the pre-selection camera position and orbit target. The directory remains the screen-reader and touch alternative.
+
+newsroom-runtime/interactions.ts registers character mesh prefixes, camera offsets and four environment portals. Hit testing resolves the nearest visible triangle against its named GLB ancestor and a world-space bounding box, since the Draco export batches many props into each mesh. The masthead opens Breaking Trenches, the litter tray opens Rug Report, the coffee machine opens Community, and Bulletin_Right opens Manifest. The GLB and the X wall sign are preserved.
+
+Visual QA: docs/visual-qa/scene-portals.webp. Chromium exercised direct mesh clicks on all four portals and all three cats, Escape and touch close, drag vs tap, keyboard access and history return. A software-renderer sample after repeated selections measured about 2 animation frames per second at desktop and mobile viewport sizes, with one WebGL canvas. Hardware GPU performance remains unmeasured.

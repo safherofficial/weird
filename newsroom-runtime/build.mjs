@@ -28,6 +28,13 @@ for(const key of Object.keys(config.sections)){
 for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
 execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
 execFileSync('python3',[join(root,'ct/source_watch.py'),'--page',join(out,'breaking-trenches','index.html')],{stdio:'inherit'});
+// Use the publication engine's canonical staff cards, including approved dispatch links.
+const deskHTML=await readFile(join(out,'breaking-trenches/index.html'),'utf8');
+const profiles=[...deskHTML.matchAll(/<article class="cat-profile" id="author-(?:boss|byte|wick)">[\s\S]*?<\/article>/g)];
+if(profiles.length!==3)throw Error('Missing official newsroom profile');
+const cards=profiles.map(([html])=>html.replace('<article ','<article hidden ').replaceAll('../assets/','./assets/').replaceAll('href="articles/','href="./breaking-trenches/articles/')).join('');
+const home=join(out,'index.html');
+await writeFile(home,(await readFile(home,'utf8')).replace('<!--PROFILE_CARDS-->',()=>cards));
 for(const [old,target] of Object.entries(config.redirects)){
  await mkdir(join(out,old),{recursive:true});
  await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');
