@@ -21,13 +21,14 @@ try {
   await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('official profile coming soon'));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
   const dialog=page.locator('#profile-card');
-  for(const [id,x,y] of [['boss',630,340],['wick',325,340],['byte',905,342]]){
+  for(const [id,x,y] of [['boss',630,340],['wick',363,354],['byte',905,342]]){
     await page.mouse.click(x,y);
     await dialog.locator('#author-'+id+':visible').waitFor();
     assert.equal(new URL(page.url()).pathname,'/');
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    await page.waitForTimeout(650);
+    await page.waitForFunction(()=>!document.querySelector('#cat-picker [aria-current]') && document.querySelector('#stage').dataset.camera==='ready');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
   await page.mouse.click(565,540);
   await page.mouse.move(325,340);

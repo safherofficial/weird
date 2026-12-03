@@ -238,11 +238,18 @@ function Room(){
   function move(focus:THREE.Vector3, position:THREE.Vector3, duration:number, done?:()=>void){
     const control=controls.current!;
     cameraAnim.current?.kill();
+    const stage=el('stage');
+    function settled(){
+      camera.updateMatrixWorld();
+      stage.dataset.camera='ready';
+      done?.();
+    }
     if(reduced){
-      control.target.copy(focus);camera.position.copy(position);control.update();camera.updateMatrixWorld();done?.();
+      control.target.copy(focus);camera.position.copy(position);control.update();settled();
       return;
     }
-    cameraAnim.current=gsap.timeline({defaults:{duration,ease:'power2.inOut'},onUpdate:()=>control.update(),onComplete:done})
+    stage.dataset.camera='moving';
+    cameraAnim.current=gsap.timeline({defaults:{duration,ease:'power2.inOut'},onUpdate:()=>control.update(),onComplete:settled,onInterrupt:()=>{stage.dataset.camera='ready'}})
       .to(control.target,{x:focus.x,y:focus.y,z:focus.z},0)
       .to(camera.position,{x:position.x,y:position.y,z:position.z},0);
   }
