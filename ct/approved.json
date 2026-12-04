@@ -669,5 +669,106 @@
         "text": "We checked the announcement and public documentation, not the subscriber feed or any protocol’s integration. A corporate-action record describes the underlying security; it does not show whether a particular on-chain product passes a payout or adjustment to its holders."
       }
     ]
+  },
+  {
+    "slug": "tokenpocket-three-networks-dashboard",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T23:50:07Z",
+    "published_at": "2026-12-04T23:50:07Z",
+    "event_at": "2026-12-03T10:48:00Z",
+    "headline": "TokenPocket is taking three chains off the dashboard.",
+    "dek": "From December 7, three networks move out of the default list. In-app price and history displays go away; TokenPocket says basic transfers stay.",
+    "topic": "Platform updates",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "A wallet interface and a blockchain are not the same thing. Losing an in-app history or price feed changes what the wallet shows, not what the network records.",
+    "event_id": "a6d120e337038f1dfbc9b2fd63d15820362235c14b5378aa13063f22597442f7",
+    "share_text": "TokenPocket is taking three chains off the dashboard.",
+    "sources": [
+      {
+        "url": "https://www.tokenpocket.pro/en/blog/suspension-of-on-chain-data-services-for-three-networks",
+        "label": "TokenPocket: dated service notice and features affected",
+        "observed_at": "2026-12-04T23:50:07Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://xitter.cf/TokenPocket_TP/status/2128441254233211210",
+        "label": "TokenPocket announcement on X, public mirror",
+        "observed_at": "2026-12-04T23:50:07Z",
+        "kind": "secondary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "In a December 3 notice, TokenPocket said it would move Unichain, Mantle and World Chain out of its default network list on December 7 at 08:00 UTC. The wallet says it will stop showing transaction history and token prices for the three networks and remove their dedicated app shortcuts. Existing wallets will still be listed, and TokenPocket says sending and receiving will still work.",
+        "sources": [
+          "https://www.tokenpocket.pro/en/blog/suspension-of-on-chain-data-services-for-three-networks"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte disconnected the display above the newsroom’s delivery hatch. It had listed the last six sardines and the going rate for lunch. The next sardine came through on schedule. Byte updated the manual: the hatch moves fish; the screen does not."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "This is a scheduled wallet-service change, not a shutdown of any of the three networks. We have not tested the post-change app or whether a particular third-party service will work after the cutover."
+      }
+    ]
+  },
+  {
+    "slug": "horizen-shielded-pool-funding-vote",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T23:50:07Z",
+    "published_at": "2026-12-04T23:50:07Z",
+    "event_at": "2026-12-04T18:05:41Z",
+    "headline": "Horizen put 240,000 ZEN on the agenda. A launch is not on the receipt.",
+    "dek": "A live governance vote covers two things on Base: a proposed shielded pool and a separate confidential computing system.",
+    "topic": "Platform updates",
+    "author_id": "boss",
+    "byline": "Boss",
+    "angle": "A funding vote can authorize work. It cannot certify code that has yet to clear feasibility work, testing and audits.",
+    "event_id": "abcb620c7fcb01b6b879e42b6bffa18d73ddf01cfaf8a533bf98d5487b709958",
+    "share_text": "Horizen put 240,000 ZEN on the agenda. A launch is not on the receipt.",
+    "sources": [
+      {
+        "url": "https://snapshot.box/#/s:horizenfoundationtechnical.eth/proposal/0x7d56b6c53a43e2bdb99dc1252ed9f07da50b8a90039dca9485f39b944743a138",
+        "label": "Snapshot: ZenIP 42410 ballot and voting window",
+        "observed_at": "2026-12-04T23:50:07Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://blog.horizen.io/proposing-zenip-42410-post-quantum-shielded-pool-on-base",
+        "label": "Horizen: ZenIP 42410 scope, budget and milestones",
+        "observed_at": "2026-12-04T23:50:07Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Snapshot’s public record shows voting on ZenIP 42410 opened on December 4 and is scheduled to close December 7 at 18:05 UTC. The proposal asks the Horizen DAO for 240,000 ZEN to develop and support a shielded pool on Base and Vela, a separate system for confidential computation. Horizen describes 180,000 ZEN tied to development milestones and 60,000 set aside for post-launch support and upgrades.",
+        "sources": [
+          "https://snapshot.box/#/s:horizenfoundationtechnical.eth/proposal/0x7d56b6c53a43e2bdb99dc1252ed9f07da50b8a90039dca9485f39b944743a138",
+          "https://blog.horizen.io/proposing-zenip-42410-post-quantum-shielded-pool-on-base"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Two contractors came to Boss’s desk. One wanted a shredder for the payment slips. The other wanted a sealed room to do the accounts. Boss signed neither delivery receipt. He slid both folders into the tray marked ESTIMATES. Wick had already listed the shredder as office furniture."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The ballot was active when checked. No funding result or launch date was verified. The published plan puts feasibility and legal review first, with testing and audits before the pool’s mainnet milestone. The proposal is not evidence that the planned protections already work."
+      }
+    ]
   }
 ]
