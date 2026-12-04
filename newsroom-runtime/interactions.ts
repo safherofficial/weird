@@ -1,9 +1,9 @@
 import {Box3, Vector3, type Object3D} from 'three';
 
 export const cats = {
-  boss: {name:'Boss', prefix:'CHIEF_EDITOR_', distance:6.6, offset:.25},
-  wick: {name:'Wick', prefix:'WICK_Market_Correspondent_', distance:6.3, offset:.85},
-  byte: {name:'Byte', prefix:'BYTE_Protocol_Correspondent_', distance:6.8, offset:-.85},
+  boss: {name:'Boss', prefix:'CHIEF_EDITOR_', distance:6.6, pivotX:-.60, pivotZ:-.30},
+  wick: {name:'Wick', prefix:'WICK_Market_Correspondent_', distance:6.3, pivotX:.42, pivotZ:0},
+  byte: {name:'Byte', prefix:'BYTE_Protocol_Correspondent_', distance:6.8, pivotX:-.54, pivotZ:.20},
 } as const;
 
 export const portals = {
