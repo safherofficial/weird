@@ -9,20 +9,20 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 if __package__:
-    from .brand import NAME, POSITIONING, SUBTITLE
+    from .brand import NAME, POSITIONING, SUBTITLE, PUBLIC_BASE
     from .authors import author_for, byline as cat_byline, author_bio, roster, TOPICS
     from .artwork import artwork_for, image_html
     from .archive import render_archive
     from .sharing import valid_share_text, normalized, fit, intent, copy_button, share_box, verdict_tools
 else:
-    from brand import NAME, POSITIONING, SUBTITLE
+    from brand import NAME, POSITIONING, SUBTITLE, PUBLIC_BASE
     from authors import author_for, byline as cat_byline, author_bio, roster, TOPICS
     from artwork import artwork_for, image_html
     from archive import render_archive
     from sharing import valid_share_text, normalized, fit, intent, copy_button, share_box, verdict_tools
 
 SECTIONS = ("breaking-trenches", "rug-report", "community")
-SITE = "https://safherofficial.github.io/weird/"
+SITE = PUBLIC_BASE
 WIRE = "breaking-trenches"
 STATUSES = ("DOCUMENTED", "UNDER REVIEW", "DISPUTED", "INCONCLUSIVE", "CORRECTED", "CLOSED")
 KINDS = ("VERIFIED FACT", "ATTRIBUTED STATEMENT", "ALLEGATION", "EDITORIAL INTERPRETATION", "UNKNOWN")

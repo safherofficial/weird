@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url));
 const root=resolve(here,'..'), source=join(root,'github-pages'), out=resolve(process.argv[2]||'_site');
 const assets=join(out,'assets');
+const {publicBase}=JSON.parse(await readFile(join(here,'brand.json'),'utf8'));
 await mkdir(assets,{recursive:true});
 const config=JSON.parse(await readFile(join(here,'sections.json'),'utf8'));
 if(config.socialXUrl!==null){
@@ -58,13 +59,13 @@ const home=join(out,'index.html');
 await writeFile(home,(await readFile(home,'utf8')).replace('<!--PROFILE_CARDS-->',()=>cards));
 for(const [old,target] of Object.entries(config.redirects)){
  await mkdir(join(out,old),{recursive:true});
- await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="https://safherofficial.github.io/weird/'+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');
+ await writeFile(join(out,old,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../'+target+'/"><link rel="canonical" href="'+publicBase+target+'/"><title>Desk moved</title><p>This desk has moved. <a href="../'+target+'/">Continue to the newsroom desk</a>.</p></html>');
 }
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
-await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
-await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');
+await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>'+publicBase+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
+await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+publicBase+'sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
 await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:'true','process.env.NODE_ENV':'"production"'}});
 const bytes=await readFile(join(assets,'newsroom-with-chief.glb'));

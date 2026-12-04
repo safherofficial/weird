@@ -4,9 +4,9 @@ import re
 from urllib.parse import urlencode
 
 if __package__:
-    from .brand import NAME
+    from .brand import NAME, PUBLIC_BASE
 else:
-    from brand import NAME
+    from brand import NAME, PUBLIC_BASE
 
 # Conservative Unicode budget: non-ASCII characters count as two.
 # Reserve 23 characters for the shortened canonical URL and a separator.
@@ -35,12 +35,11 @@ def fit(s):
     return prefix+"…"
 
 LEGACY_PUBLIC_BASE = "https://safherofficial.github.io/weird/"
-PUBLIC_SHARE_BASE = "https://hisswire.xyz/"
 
 def public_share_url(url):
     """Keep the original article path and anchors; replace only our legacy site base."""
     if url.startswith(LEGACY_PUBLIC_BASE):
-        return PUBLIC_SHARE_BASE + url[len(LEGACY_PUBLIC_BASE):]
+        return PUBLIC_BASE + url[len(LEGACY_PUBLIC_BASE):]
     return url
 
 def intent(text,url):

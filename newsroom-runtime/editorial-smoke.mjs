@@ -135,8 +135,9 @@ publish(ledger,root)
       return route.fulfill({status:404});
     });
     for(const protocol of ['http','https']){
-      const expected=protocol+'://hisswire.xyz'+sharePath;
-      await page.goto(expected);
+      await page.goto(protocol+'://hisswire.xyz'+sharePath);
+      // A Chromium runner may upgrade HTTP navigations before fulfilling our fixture.
+      const expected=new URL(page.url()).origin+sharePath;
       await page.locator('#share-tools button[data-copy]').waitFor();
       const links=await page.locator('.wire-article-byline a.control, #share-tools .share-primary').evaluateAll(nodes=>nodes.map(a=>new URL(a.href).searchParams.get('url')));
       assert.deepEqual(links,[expected,expected]);

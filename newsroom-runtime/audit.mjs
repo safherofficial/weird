@@ -11,7 +11,7 @@ for(const [file,max] of Object.entries(budget)){
   assert.ok(bytes.length<=max,file+' exceeds budget '+max);
   measurements[file]={bytes:bytes.length,gzip_bytes:gzipSync(bytes).length,budget:max};
 }
-const canonical='https://safherofficial.github.io/weird/';
+const canonical=brand.publicBase;
 const sitemap=await readFile(join(root,'sitemap.xml'),'utf8');
 const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
 assert.equal(new Set(urls).size,urls.length,'duplicate sitemap URL');
@@ -20,6 +20,15 @@ for(const url of urls){
   const path=url.slice(canonical.length);
   const text=await readFile(join(root,path,'index.html'),'utf8');
   assert.equal((text.match(/<h1(?:\s|>)/gi)||[]).length,1,'h1 count '+path);
+  assert.doesNotMatch(text,/safherofficial\.github\.io(?:\/|%2f)weird/i,'legacy public address '+path);
+  assert.match(text,/<meta property="og:url" content="https:\/\/hisswire\.xyz\//,'social preview domain '+path);
+  for(const [_,encoded] of text.matchAll(/href="(https:\/\/twitter\.com\/intent\/tweet\?[^"]+)"/g)){
+    const dest=new URL(encoded.replaceAll('&amp;','&')).searchParams.get('url');
+    assert.ok(dest?.startsWith(canonical),'old share destination '+path);
+  }
+  for(const [_,copy] of text.matchAll(/data-copy="([^"]+)"/g)){
+    assert.ok(copy.includes(canonical),'old clipboard URL '+path);
+  }
   assert.ok(text.includes('rel="canonical" href="'+url+'"'),'canonical '+path);
   assert.match(text,/<meta name="description" content="[^"]+"/,'missing description '+path);
   assert.match(text,/<meta name="viewport"/);

@@ -64,14 +64,23 @@ jobs:
         run: |
           set -eu
           base="${SITE%/}"
+          canonical="$(python3 -c 'import xml.etree.ElementTree as ET; print(next(ET.parse("_site/sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")).text.rstrip("/"))')"
+          test "$canonical" = "https://hisswire.xyz"
+          verified=no
           for attempt in {1..12}; do
-            if curl -fsSL "$base/breaking-trenches/?rev=$GITHUB_SHA" -o /tmp/live.html && cmp -s /tmp/live.html _site/breaking-trenches/index.html && curl -fsSL "$base/assets/newsroom-with-chief.glb?rev=$GITHUB_SHA" -o /tmp/live.glb && cmp -s /tmp/live.glb _site/assets/newsroom-with-chief.glb; then break; fi
+            for candidate in "$canonical" "$base" "http://hisswire.xyz"; do
+              if curl --max-time 8 -fsSL "$candidate/breaking-trenches/?rev=$GITHUB_SHA" -o /tmp/live.html && cmp -s /tmp/live.html _site/breaking-trenches/index.html && curl --max-time 8 -fsSL "$candidate/assets/newsroom-with-chief.glb?rev=$GITHUB_SHA" -o /tmp/live.glb && cmp -s /tmp/live.glb _site/assets/newsroom-with-chief.glb; then
+                base="$candidate"
+                verified=yes
+                break 2
+              fi
+            done
             sleep 5
           done
-          cmp /tmp/live.glb _site/assets/newsroom-with-chief.glb
-          python3 -c 'import xml.etree.ElementTree as ET; print("\n".join(e.text for e in ET.parse("_site/sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")))' > /tmp/routes.txt
-          while IFS= read -r canonical; do
-            route="${canonical#https://safherofficial.github.io/weird/}"
+          test "$verified" = yes
+          if [[ "$base" == http:* ]]; then echo "::warning::Release verified over HTTP while the custom-domain certificate is pending."; fi
+          python3 -c 'import sys, urllib.parse as u, xml.etree.ElementTree as ET; base=sys.argv[1]+"/"; paths=[e.text for e in ET.parse("_site/sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]; assert all(p.startswith(base) for p in paths); print("\n".join(p.removeprefix(base) for p in paths))' "$canonical" > /tmp/routes.txt
+          while IFS= read -r route; do
             curl -fsSL "$base/$route?rev=$GITHUB_SHA" -o /tmp/page.html
             cmp /tmp/page.html "_site/${route}index.html"
           done < /tmp/routes.txt

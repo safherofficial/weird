@@ -6,3 +6,4 @@ _identity = json.loads((Path(__file__).resolve().parents[1] / "newsroom-runtime/
 NAME = _identity["name"]
 SUBTITLE = _identity["subtitle"]
 POSITIONING = _identity["positioning"]
+PUBLIC_BASE = _identity["publicBase"]
