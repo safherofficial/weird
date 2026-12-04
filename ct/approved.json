@@ -500,5 +500,64 @@
         "text": "The original X page did not load when we checked, so we used a public mirror for the reply. A matching phrase does not establish who controls the token or whether the person who wrote the reply endorsed it. We did not independently verify engagement counts."
       }
     ]
+  },
+  {
+    "slug": "dydx-ten-perps-final-settlement-vote",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T20:47:24Z",
+    "published_at": "2026-12-04T20:47:24Z",
+    "event_at": "2026-12-04T08:01:32Z",
+    "headline": "dYdX voted ten perps off the menu. The tokens weren’t on the ballot.",
+    "dek": "Proposal 402 passed on December 4. It covers ten dYdX perpetual markets, including PENGU-USD and JTO-USD, not the underlying tokens.",
+    "topic": "Market culture",
+    "author_id": "wick",
+    "byline": "Wick",
+    "angle": "A ticker can still be familiar while one venue’s order book goes quiet. The vote concerns contracts on dYdX, not whether the associated token can trade somewhere else.",
+    "event_id": "cf705dfabbcfe07ede73c7d079fac72ab3f77aab659e8d91c05d9e402e32c304",
+    "share_text": "dYdX voted ten perps off the menu. The tokens weren’t on the ballot.",
+    "sources": [
+      {
+        "url": "https://dydx-ops-rest.kingnodes.com/cosmos/gov/v1/proposals/402",
+        "label": "dYdX Chain: proposal 402 and its final status",
+        "observed_at": "2026-12-04T20:47:24Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://dydx.forum/t/drc-wind-down-10-low-activity-markets/5393",
+        "label": "The wind-down proposal and its rationale",
+        "observed_at": "2026-12-04T20:47:24Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://help.dydx.trade/en/articles/166974-winding-down-markets-and-final-settlement",
+        "label": "dYdX Help Center: final settlement",
+        "observed_at": "2026-12-04T20:47:24Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The dYdX Chain record marks proposal 402 as passed, with voting ending on December 4. The proposal moves ten perpetual markets, including PENGU-USD and JTO-USD, to final settlement. Its authors cited low activity and limited liquidity. In dYdX’s documented process, final settlement cancels outstanding orders, blocks new trades and closes open positions on the affected market.",
+        "sources": [
+          "https://dydx-ops-rest.kingnodes.com/cosmos/gov/v1/proposals/402",
+          "https://dydx.forum/t/drc-wind-down-10-low-activity-markets/5393",
+          "https://help.dydx.trade/en/articles/166974-winding-down-markets-and-final-settlement"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Wick propped the PENGU sticker up against his bowl. Great logo. Terrible bid. He called the gap between the rim and the last kibble a healthy spread, then leaned in and fell through it. The sticker stayed up. It was never the order book."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the recorded vote and the venue’s process, not individual settlements or the exact moment each market stopped trading. The vote does not tell us what happened to spot liquidity on any other venue."
+      }
+    ]
   }
 ]
