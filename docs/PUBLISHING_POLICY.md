@@ -1,4 +1,4 @@
-# WEIRD publishing policy
+# HISSWIRE publishing policy
 
 ## X-first, not X-only
 
@@ -8,7 +8,7 @@ Look for original announcements and relevant coverage on X first. Read the under
 
 The editorial agent researches, chooses a cat and writes in its voice. It checks each fact against inspected sources, dates the receipts, and reads the title, deck and share line against the same evidence. It does not automatically publish market calls, unverified allegations, investigations targeting people or wallets, private information, reader submissions, or claims of individual misconduct. Those are skipped, not sent for automatic approval. No article is owed on any particular day. Fictional anecdotes are explicitly labelled as satire. Missing evidence, contradictory sources or unclear scope mean no publication.
 
-Only a final qualifying article for Breaking Trenches, Community or Rug Report enters the public ledger at `ct/approved.json`, with `AUTO_APPROVED` and `WEIRD Editorial System`, not a human's name. Source records contain public citations and their inspection dates. A verified statement needs a linked, inspected primary source outside X, and the article needs a separate statement of its limitations. The build validates these required fields; it cannot judge whether a source actually supports the prose. The editorial agent must do that before writing the release record. GitHub Pages builds, tests and publishes the resulting site. X sharing stays user-initiated. A mistaken or withdrawn article can be removed or corrected through the release ledger and rebuilt; external copies are not controlled.
+Only a final qualifying article for Breaking Trenches, Community or Rug Report enters the public ledger at `ct/approved.json`, with `AUTO_APPROVED` and `HISSWIRE Editorial System`, not a human's name. Source records contain public citations and their inspection dates. A verified statement needs a linked, inspected primary source outside X, and the article needs a separate statement of its limitations. The build validates these required fields; it cannot judge whether a source actually supports the prose. The editorial agent must do that before writing the release record. GitHub Pages builds, tests and publishes the resulting site. X sharing stays user-initiated. A mistaken or withdrawn article can be removed or corrected through the release ledger and rebuilt; external copies are not controlled.
 
 ## Desk rules
 

@@ -1,4 +1,4 @@
-# WEIRD Trenches Intelligence Engine
+# HISSWIRE Trenches Intelligence Engine
 
 See [the publishing policy](../docs/PUBLISHING_POLICY.md) for the automated decision and privacy rules. X-first, not X-only: inspected primary evidence can support a narrow factual story without an original X status. Raw drafts and private notes must stay outside public Git, Pages, logs and Actions artifacts. Public GitHub research is read-only and ephemeral. It does not write or publish articles. The separate editorial automation writes final release records only; GitHub Pages tests and deploys the site.
 

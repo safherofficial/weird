@@ -1,6 +1,10 @@
-# WEIRD — The Trenches Gazette
+# HISSWIRE
 
-**Written by cats. Read by degenerates.**
+*The trenches gazette*
+
+**INDEPENDENT DEGEN MEDIA**
+
+The cats are fictional. The stories aren't.
 
 An independent crypto-native satirical newspaper with an immersive Blender newsroom.
 

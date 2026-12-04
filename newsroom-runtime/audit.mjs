@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 const root=process.argv[2]||'_site';
+const brand=JSON.parse(await readFile(new URL('./brand.json',import.meta.url),'utf8'));
 const budget={'newsroom-with-chief.glb':6500000,'newsroom-preview.jpg':250000,'newsroom.js':2400000,'gazette-desks.css':45000,'home-shell.js':5000,'archive.js':10000,'share.js':5000,'source-watch.js':5000};
 const measurements={};
 for(const [file,max] of Object.entries(budget)){
@@ -22,6 +23,16 @@ for(const url of urls){
   assert.ok(text.includes('rel="canonical" href="'+url+'"'),'canonical '+path);
   assert.match(text,/<meta name="description" content="[^"]+"/,'missing description '+path);
   assert.match(text,/<meta name="viewport"/);
+  assert.ok(text.match(/<title>(.*?)<\/title>/)?.[1].includes(brand.name),'unbranded title '+path);
+  for(const [key,attr] of [['og:site_name','property'],['application-name','name']]){
+    assert.ok(text.includes('<meta '+attr+'="'+key+'" content="'+brand.name+'">'),'brand metadata '+path);
+  }
+  if(text.includes('class="brand"')){
+    assert.ok(text.includes('<strong>'+brand.name+'</strong><small>'+brand.subtitle+'<br>'+brand.positioning+'</small>'),'masthead identity '+path);
+  }
+  const imageURL=text.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  assert.ok(imageURL?.startsWith(canonical+'assets/social/'),'social image URL '+path);
+  assert.ok((await stat(join(root,imageURL.slice(canonical.length)))).isFile(),'missing social card '+path);
   if(path)assert.ok(!text.includes('newsroom.js'),'3D bundle loaded on editorial route '+path);
   for(const match of text.matchAll(/<(?:script|img|link)\b[^>]*?(?:src|href)="([^"]+)"[^>]*>/gi)){
     const value=match[1];if(!value.startsWith('.')||!value.includes('/assets/'))continue;

@@ -20,7 +20,7 @@ FINAL_GLB = OUTPUT_DIR / "newsroom-with-chief.glb"
 PREVIEW_PNG = OUTPUT_DIR / "newsroom-preview.png"
 
 def fail(message: str) -> None:
-    print(f"[WEIRD BUILD ERROR] {message}", file=sys.stderr)
+    print(f"[HISSWIRE BUILD ERROR] {message}", file=sys.stderr)
     raise RuntimeError(message)
 
 def world_bounds(objects):
@@ -138,7 +138,7 @@ def render_character_diagnostics(scene, character_objects, target: Vector) -> li
         if not output.is_file() or output.stat().st_size < 15000:
             fail(f"Missing Chief Editor diagnostic render: {output}")
         outputs.append(output)
-        print(f"[WEIRD QA] {label} view: {output} ({output.stat().st_size} bytes)")
+        print(f"[HISSWIRE QA] {label} view: {output} ({output.stat().st_size} bytes)")
 
     # Restore the entire newsroom scene exactly as it was before the diagnostic.
     for obj, hidden in hidden_state.items():
@@ -282,7 +282,7 @@ def main() -> None:
             socket = bsdf.inputs.get(key)
             if socket and not socket.is_linked:
                 socket.default_value = value
-        print(f"[WEIRD PBR] Refined {mat.name}")
+        print(f"[HISSWIRE PBR] Refined {mat.name}")
 
     # Generate packed UV textures rather than relying on Blender-only procedural
     # shaders, which the GLB exporter cannot reproduce.
@@ -342,7 +342,7 @@ def main() -> None:
             links.remove(link)
         links.new(nm.outputs["Normal"],bsdf.inputs["Normal"])
         textures[mat.name] = True
-        print("[WEIRD WEB TEXTURE]",mat.name)
+        print("[HISSWIRE WEB TEXTURE]",mat.name)
     # Default primitive UVs are retained; add UVs to custom meshes if missing.
     for obj in scene.objects:
         if obj.type != "MESH" or obj in imported_set:
@@ -371,7 +371,7 @@ def main() -> None:
         check_existing=False,
         compress=True,
     )
-    print(f"[WEIRD BUILD] Editable Blender scene saved: {FINAL_BLEND}")
+    print(f"[HISSWIRE BUILD] Editable Blender scene saved: {FINAL_BLEND}")
 
     # Render a real preview from the Blender scene, not a CSS reconstruction.
     bpy.ops.render.render(write_still=True)
@@ -416,14 +416,14 @@ def main() -> None:
     if not FINAL_GLB.is_file() or FINAL_GLB.stat().st_size < 1000000:
         fail("The integrated newsroom GLB export is missing or unexpectedly small.")
 
-    print("[WEIRD BUILD] COMPLETE")
-    print(f"[WEIRD BUILD] Imported chief editor objects: {len(imported)}")
-    print(f"[WEIRD BUILD] Character height: {target_height:.2f} m (scale {scale:.5f})")
-    print(f"[WEIRD BUILD] Chair seat target: ({target.x:.3f}, {target.y:.3f}, {target.z:.2f})")
-    print(f"[WEIRD BUILD] Final GLB: {FINAL_GLB} ({FINAL_GLB.stat().st_size} bytes)")
-    print(f"[WEIRD BUILD] Final BLEND: {FINAL_BLEND} ({FINAL_BLEND.stat().st_size} bytes)")
-    print(f"[WEIRD BUILD] Preview: {PREVIEW_PNG} ({PREVIEW_PNG.stat().st_size} bytes)")
-    print(f"[WEIRD BUILD] Chief Editor diagnostic views: {len(diagnostic_paths)}")
+    print("[HISSWIRE BUILD] COMPLETE")
+    print(f"[HISSWIRE BUILD] Imported chief editor objects: {len(imported)}")
+    print(f"[HISSWIRE BUILD] Character height: {target_height:.2f} m (scale {scale:.5f})")
+    print(f"[HISSWIRE BUILD] Chair seat target: ({target.x:.3f}, {target.y:.3f}, {target.z:.2f})")
+    print(f"[HISSWIRE BUILD] Final GLB: {FINAL_GLB} ({FINAL_GLB.stat().st_size} bytes)")
+    print(f"[HISSWIRE BUILD] Final BLEND: {FINAL_BLEND} ({FINAL_BLEND.stat().st_size} bytes)")
+    print(f"[HISSWIRE BUILD] Preview: {PREVIEW_PNG} ({PREVIEW_PNG.stat().st_size} bytes)")
+    print(f"[HISSWIRE BUILD] Chief Editor diagnostic views: {len(diagnostic_paths)}")
 
 if __name__ == "__main__":
     main()

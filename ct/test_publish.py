@@ -160,7 +160,7 @@ class PublicationGateTests(unittest.TestCase):
         a=self.wire_fixture()
         for key in ("case_status","right_of_reply"):
             a.pop(key)
-        a.update(approval="AUTO_APPROVED",reviewer="WEIRD Editorial System")
+        a.update(approval="AUTO_APPROVED",reviewer="HISSWIRE Editorial System")
         a["sources"]=[dict(a["sources"][1],kind="primary",access="inspected")]
         a["paragraphs"][0]["sources"]=[self.report]
         a["paragraphs"].append(dict(kind="UNKNOWN",text="The fictional test has no field observations."))
@@ -254,6 +254,14 @@ class PublicationGateTests(unittest.TestCase):
                 del a["right_of_reply"]
             with self.subTest(variant=variant):
                 with self.assertRaises(ValueError):validate([a],self.now)
+
+    def test_historical_system_approval_preserves_provenance(self):
+        record = self.automated()
+        record["reviewer"] = "WEIRD Editorial System"
+        self.assertEqual(validate([record], self.now), [record])
+        record["approval"] = "APPROVED"
+        with self.assertRaises(ValueError):
+            validate([record], self.now)
 
     def test_auto_no_desk_duplication_or_static_anchor_collision(self):
         other=self.automated();other.update(section="community",slug="fixture-community")

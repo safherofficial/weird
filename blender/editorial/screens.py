@@ -1,9 +1,12 @@
 """Generate fictional set dressing for the editorial Blender stage (Pillow)."""
 from pathlib import Path
+import json
 import math
 import random
 import sys
 from PIL import Image, ImageDraw, ImageFont
+
+BRAND = json.loads((Path(__file__).resolve().parents[2] / "newsroom-runtime" / "brand.json").read_text(encoding="utf-8"))
 
 DESKS = {
     "byte": ("PROTOCOL", "SOURCE TERMINAL", (45, 237, 191)),
@@ -26,7 +29,7 @@ def display(key, destination):
 
     d.rectangle((15, 15, 944, 584), outline=(47, 76, 80), width=3)
     d.rectangle((32, 32, 50, 50), fill=accent)
-    label(64, 27, "WEIRD  /  THE TRENCHES GAZETTE", 20)
+    label(64, 27, f"{BRAND['name']}  /  {BRAND['subtitle']}", 20)
     label(38, 63, heading, 100, accent, bold)
     label(44, 178, station + "   //   STUDIO FEED", 19, (159, 180, 193))
     for x in range(40, 920, 43):
@@ -44,7 +47,7 @@ def display(key, destination):
             for x in range(175, 900, 85):
                 d.rectangle((x, y+5, x+rng.randint(12, 70), y+12), fill=(73, 100, 104))
     d.line((40, 506, 916, 506), fill=accent, width=2)
-    label(42, 530, "INTERNAL SIGNAL   /   WEIRD", 22)
+    label(42, 530, f"INTERNAL SIGNAL   /   {BRAND['name']}", 22)
     for x in range(703, 907, 6):
         d.rectangle((x, 534, x+rng.randrange(1, 5), 557), fill=accent)
     for y in range(0, 600, 4):

@@ -1,4 +1,4 @@
-"""WEIRD — The Trenches Gazette | Character-free Blender environment builder.
+"""HISSWIRE — The trenches gazette | Character-free Blender environment builder.
 
 Run with Blender 3.6+ / 4.x:
     blender --background --python build_weird_gazette_environment.py
@@ -9,6 +9,7 @@ Outputs: output/WEIRD_Trenches_Gazette_Environment.blend, .glb, preview.png
 """
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 import bpy
@@ -67,6 +68,10 @@ def choose_fresh_output_paths(output_dir):
 
 
 SCRIPT_DIR = resolve_script_dir()
+BRAND_FILE = SCRIPT_DIR.parent / "newsroom-runtime" / "brand.json"
+BRAND = json.loads(BRAND_FILE.read_text(encoding="utf-8")) if BRAND_FILE.is_file() else {
+    "name": "HISSWIRE", "subtitle": "The trenches gazette", "positioning": "INDEPENDENT DEGEN MEDIA",
+}
 OUTPUT_DIR = make_safe_output_dir(SCRIPT_DIR)
 BLEND_PATH, GLB_PATH, PREVIEW_PATH = choose_fresh_output_paths(OUTPUT_DIR)
 
@@ -80,7 +85,7 @@ RENDER_SAMPLES = 96
 # Coordinates: front of set is -Y, backdrop is +Y, Z is up.
 # The centre foreground remains open for later character placement.
 
-# Palette — WEIRD / The Trenches Gazette
+# Palette — HISSWIRE / The trenches gazette
 COLORS = {
     "ink": (0.018, 0.028, 0.025, 1),
     "deep_green": (0.035, 0.105, 0.078, 1),
@@ -1113,8 +1118,12 @@ def build_environment():
     bevelled_box("Masthead_Plaque", (0, 4.30, 5.54), (8.3, 0.18, 1.48), mats["ink"], graphics, 0.12, 5)
     bevelled_box("Masthead_Inner_Border", (0, 4.19, 5.54), (8.05, 0.04, 1.25), mats["brass"], graphics, 0.06, 3)
     bevelled_box("Masthead_Inner_Field", (0, 4.16, 5.54), (7.92, 0.045, 1.12), mats["deep_green"], graphics, 0.04, 3)
-    text_obj("Masthead_Title", "THE TRENCHES GAZETTE", (0, 4.115, 5.73), 0.64, mats["paper_light"], graphics)
-    text_obj("Masthead_Subtitle", "THE MARKET IS A JOKE. WE JUST REPORT IT.", (0, 4.105, 5.22), 0.19, mats["lime"], graphics)
+    title = text_obj("Masthead_Title", BRAND["name"], (0, 4.115, 5.79), 0.70, mats["paper_light"], graphics)
+    title.data.space_character = 1.20
+    subtitle = text_obj("Masthead_Subtitle", BRAND["subtitle"], (0, 4.105, 5.43), 0.29, mats["lime"], graphics)
+    subtitle.data.shear = 0.12
+    positioning = text_obj("Masthead_Positioning", BRAND["positioning"], (0, 4.105, 5.14), 0.185, mats["lime"], graphics)
+    positioning.data.space_character = 1.12
 
     # Auxiliary wall graphics: old-school bulletin board / daily dispatches.
     bevelled_box("Bulletin_Left_Frame", (-4.65, 4.24, 3.92), (2.55, 0.16, 1.55), mats["brass"], graphics, 0.08, 4)
@@ -1343,7 +1352,7 @@ def build_environment():
                                   export_cameras=False, export_lights=False,
                                   export_apply=True, export_materials="EXPORT")
 
-    print("\nWEIRD environment build complete.")
+    print("\nHISSWIRE environment build complete.")
     print(f"OUTPUT DIRECTORY: {OUTPUT_DIR}")
     print(f"BLEND: {BLEND_PATH}")
     if RENDER_PREVIEW:

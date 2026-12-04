@@ -3,6 +3,11 @@ import html
 import re
 from urllib.parse import urlencode
 
+if __package__:
+    from .brand import NAME
+else:
+    from brand import NAME
+
 # Conservative Unicode budget: non-ASCII characters count as two.
 # Reserve 23 characters for the shortened canonical URL and a separator.
 BUDGET=255
@@ -42,7 +47,7 @@ def share_box(a,canonical,card_path):
 
 def verdict_tools(a,canonical):
     e=html.escape
-    quote="“"+normalized(a["verdict"])+"” — Boss, WEIRD"
+    quote="“"+normalized(a["verdict"])+f"” — Boss, {NAME}"
     # Never silently truncate a quotation. Long verdicts are copyable instead.
     share=f'<a class="control" href="{e(intent(quote,canonical+"#chief-verdict"),quote=True)}" rel="noopener noreferrer">SHARE QUOTE ON X ↗</a>' if weight(quote)<=BUDGET else ""
     return f'<div class="share-actions">{share}{copy_button(quote+" "+canonical+"#chief-verdict","COPY QUOTE")}</div><div class="share-feedback" role="status" aria-live="polite"></div>'

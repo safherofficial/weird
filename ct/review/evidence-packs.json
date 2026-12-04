@@ -67,7 +67,7 @@
         "origin": "pumpdata-block0-study",
         "date": "2026-11-26",
         "observed": "2026-12-02",
-        "note": "Original commercial data-provider study of same-block purchases on SOL-quoted launches, covering November 1–23. The provider reports 169455 of 746909 launches had a non-deployer wallet buy in the creation block (22.7%). WEIRD has not independently replicated this count; wallet timing does not establish common control."
+        "note": "Original commercial data-provider study of same-block purchases on SOL-quoted launches, covering November 1–23. The provider reports 169455 of 746909 launches had a non-deployer wallet buy in the creation block (22.7%). HISSWIRE has not independently replicated this count; wallet timing does not establish common control."
       },
       {
         "url": "https://www.reddit.com/r/pumpdatafun/comments/1y5stnr/pumpfuns_block0_fee_who_pays_how_much_and_the/",
@@ -126,7 +126,7 @@
         "origin": "pump-orderbook-announcement",
         "date": "2026-11-30",
         "observed": "2026-12-02",
-        "note": "Reproduces the same announcement. Reported engagement snapshot is not directly verified by WEIRD, so excluded from scoring."
+        "note": "Reproduces the same announcement. Reported engagement snapshot is not directly verified by HISSWIRE, so excluded from scoring."
       }
     ]
   },
