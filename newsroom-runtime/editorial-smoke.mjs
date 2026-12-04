@@ -66,7 +66,10 @@ publish(ledger,root)
       assert.equal(await illustration.evaluate(img=>img.naturalWidth),1200);
       assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'),/assets\/social\/story-second-dispatch\.png$/);
       const share=new URL(await page.locator('.wire-article-byline a.control').getAttribute('href'));
-      assert.equal(share.searchParams.get('url'),'https://safherofficial.github.io/weird/breaking-trenches/articles/second-dispatch/');
+      assert.equal(share.searchParams.get('url'),'https://hisswire.xyz/breaking-trenches/articles/second-dispatch/');
+      const footerShare=new URL(await page.locator('#share-tools .share-primary').getAttribute('href'));
+      assert.equal(footerShare.searchParams.get('url'),share.searchParams.get('url'));
+      assert.equal(await page.locator('#share-tools button[data-copy]').getAttribute('data-copy'),share.searchParams.get('url'));
       const card=await page.request.get(base+'assets/social/story-second-dispatch.png');
       assert.equal(card.status(),200);
       const bytes=await card.body();assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
@@ -121,6 +124,28 @@ publish(ledger,root)
       assert.equal(await p.locator('.archive-item:visible').count(),2);
       assert.equal(await p.locator('#archive-filters').isVisible(),false);
     }finally{await noJS.close()}
+    // Exercise both public protocols without contacting HISSWIRE or the X composer.
+    const sharePath='/breaking-trenches/articles/second-dispatch/';
+    const articleHTML=await readFile(join(temp,sharePath.slice(1),'index.html'),'utf8');
+    const shareScript=await readFile(join(temp,'assets','share.js'),'utf8');
+    await page.route(/https?:\/\/hisswire\.xyz\//, async(route)=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path===sharePath)return route.fulfill({contentType:'text/html',body:articleHTML});
+      if(path==='/assets/share.js')return route.fulfill({contentType:'text/javascript',body:shareScript});
+      return route.fulfill({status:404});
+    });
+    for(const protocol of ['http','https']){
+      const expected=protocol+'://hisswire.xyz'+sharePath;
+      await page.goto(expected);
+      await page.locator('#share-tools button[data-copy]').waitFor();
+      const links=await page.locator('.wire-article-byline a.control, #share-tools .share-primary').evaluateAll(nodes=>nodes.map(a=>new URL(a.href).searchParams.get('url')));
+      assert.deepEqual(links,[expected,expected]);
+      const quote=new URL(await page.locator('#chief-verdict a.control').getAttribute('href'));
+      assert.equal(quote.searchParams.get('url'),expected+'#chief-verdict');
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}},configurable:true}));
+      await page.locator('#share-tools button[data-copy]').click();
+      assert.equal(await page.locator('#share-tools textarea').inputValue(),expected);
+    }
     assert.deepEqual(errors,[]);
     console.log('Verified lead cards, article routes, receipts, X sharing, related stories, navigation and five mobile/desktop widths in isolated fixtures.');
   }finally{if(page)await page.close();if(server)server.kill();await rm(temp,{recursive:true,force:true})}
