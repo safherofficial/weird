@@ -559,5 +559,64 @@
         "text": "We checked the recorded vote and the venue’s process, not individual settlements or the exact moment each market stopped trading. The vote does not tell us what happened to spot liquidity on any other venue."
       }
     ]
+  },
+  {
+    "slug": "pump-fun-block0-one-percent-onchain",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T21:18:18Z",
+    "published_at": "2026-12-04T21:18:18Z",
+    "event_at": "2026-12-04T21:17:58Z",
+    "headline": "Pump.fun’s Block0 setting moved from zero to 1%.",
+    "dek": "A finalized Solana read at 21:17 UTC returned 100 basis points. The setting is not a receipt for any individual trade.",
+    "topic": "Launchpads",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "The first nonzero setting we observed answers what was configured at the time. It does not answer who paid, when the setting first changed, or whether the fee changed launch behaviour.",
+    "event_id": "903f3699dadf352b3b63bc1cef4b9024f48c4985b59415d42672909f5775f990",
+    "share_text": "Pump.fun’s Block0 setting moved from zero to 1%.",
+    "sources": [
+      {
+        "url": "https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md",
+        "label": "Pump.fun: Block0 programme and account layout",
+        "observed_at": "2026-12-04T21:17:58Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://explorer.solana.com/address/4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+        "label": "Pump.fun Global account, read via finalized Solana mainnet RPC",
+        "observed_at": "2026-12-04T21:17:58Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://pump.fun/docs/fees",
+        "label": "Pump.fun: fee schedule and Block0 eligibility",
+        "observed_at": "2026-12-04T21:17:58Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "At 21:17 UTC on December 4, two finalized reads of Pump.fun’s public Global account returned 100 basis points (1%) for its Block0 setting, at slots 477521795 and 477521862. Our earlier check at 18:50 UTC returned zero. Pump.fun’s documentation describes the field as an additional charge for eligible trades on the bonding curve in the same block as token creation. It excludes the designated creator wallet and trades in later blocks.",
+        "sources": [
+          "https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md",
+          "https://explorer.solana.com/address/4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+          "https://pump.fun/docs/fees"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte moved one kibble from the hundred-kibble tray to the Block0 dish. The kitten wearing the CREATOR badge retained all its kibble. A cat from the next queue asked whether it was missing a piece. Byte checked its ticket. Wrong block. The manual was considerably shorter than the argument."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We read the configured rate, not trade receipts. The samples do not establish the exact activation time, the fee paid by any one trader, whether the setting stayed at 1%, or whether it changed who bought first."
+      }
+    ]
   }
 ]
