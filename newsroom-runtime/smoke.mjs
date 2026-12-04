@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { spawn } from 'node:child_process';
+import {observeEncounter,sampleEncounter,checkEncounter,checkRestored,interruptedEncounter} from './encounter-smoke.mjs';
 import { testEditorialPages } from './editorial-smoke.mjs';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -9,6 +10,7 @@ const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
 const errors=[];page.on('pageerror',err=>errors.push(err.message));
 try {
+  await observeEncounter(page);
   await page.goto('http://127.0.0.1:4173/');
   await page.waitForFunction(()=>document.querySelector('#loader').hidden,{},{timeout:90000});
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -22,14 +24,17 @@ try {
   assert.equal(page.url(),'http://127.0.0.1:4173/');
   const dialog=page.locator('#profile-card');
   for(const [id,x,y] of [['boss',630,340],['wick',363,354],['byte',905,342]]){
+    const initial=await sampleEncounter(page,id);
     await page.mouse.click(x,y);
     await dialog.locator('#author-'+id+':visible').waitFor();
+    await checkEncounter(page,id,initial);
     assert.equal(new URL(page.url()).pathname,'/');
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    await page.waitForFunction(()=>!document.querySelector('#cat-picker [aria-current]') && document.querySelector('#stage').dataset.camera==='ready');
+    await checkRestored(page,id,initial);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
+  await interruptedEncounter(page);
   await page.mouse.click(565,540);
   await page.mouse.move(325,340);
   await page.mouse.down();await page.mouse.move(425,340,{steps:6});await page.mouse.up();
@@ -48,9 +53,12 @@ try {
   }
   const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
+    await observeEncounter(touch);
     await touch.goto('http://127.0.0.1:4173/');
     await touch.locator('[data-cat="byte"]').tap({timeout:90000});
     await touch.locator('#profile-card #author-byte:visible').waitFor();
+    const shot=await sampleEncounter(touch,'byte');
+    assert.ok(shot.dot>.999 && shot.clear,'Reduced-motion touch framing');
     await touch.getByRole('button',{name:'Close profile'}).tap();
     await touch.locator('#profile-card').waitFor({state:'hidden'});
   }finally{await touch.close()}

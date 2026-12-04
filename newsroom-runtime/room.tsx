@@ -10,7 +10,7 @@ import config from './sections.json';
 const departments = config.sections;
 type Route = keyof typeof departments;
 import { cats, portals, portalAt, type Portal } from './interactions';
-type CatId = keyof typeof cats;
+import { createEncounter, type CatId } from './encounter';
 type Hotspot = CatId | Portal | 'social-x';
 const catIds = Object.keys(cats) as CatId[];
 const configuredX:unknown=config.socialXUrl;
@@ -99,10 +99,19 @@ function prepareCat(scene: THREE.Object3D, id: CatId) {
   const focus = bounds.getCenter(new THREE.Vector3());
   const cat = new THREE.Group();
   const breath = new THREE.Group();
-  cat.position.copy(focus);
+  // The merged correspondent mesh bounds include the tail. Swivel around the seat.
+  cat.name='SeatPivot_'+id;
+  cat.position.copy(id==='boss'?focus:body.getWorldPosition(new THREE.Vector3()));
+  const eyes = cat.position.clone();
+  eyes.y = bounds.min.y+(bounds.max.y-bounds.min.y)*.65;
+  // Pivot beneath the planted paw so the turn clears the edge of the desk.
+  cat.position.x+=cats[id].pivotX;
+  cat.position.z+=cats[id].pivotZ;
+  const pose=new THREE.Group();
+  pose.name='Signature_'+id;
   cat.position.y = bounds.min.y;
   scene.add(cat);
-  cat.add(breath);
+  cat.add(pose); pose.add(breath);
   const accents: THREE.Group[] = [];
   let tail: THREE.Group | undefined;
   const materials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
@@ -139,7 +148,7 @@ function prepareCat(scene: THREE.Object3D, id: CatId) {
     if (isTail) tail = wrapper;
     else accents.push(wrapper);
   }
-  return { cat, breath, focus, accents, tail, materials };
+  return {cat,pose,breath,focus:eyes,glasses:accents[0],tail,materials};
 }
 
 function prepare(source: THREE.Object3D) {
@@ -152,36 +161,6 @@ function prepare(source: THREE.Object3D) {
   const social = makeSocialSign();
   scene.add(social);
   return { scene, characters, social };
-}
-
-function reactToClick(id: CatId, character: ReturnType<typeof prepareCat>) {
-  const { cat, accents } = character;
-  const reaction = gsap.timeline();
-  if (id === 'boss') {
-    reaction.to(cat.scale, { x: 1.04, y: .94, z: 1.04, duration: .10 })
-      .to(cat.scale, { x: 1, y: 1, z: 1, duration: .85, ease: 'elastic.out(1, 0.3)' });
-    accents.forEach((accent, i) => {
-      const restY = accent.position.y;
-      const at = .09 + i * .055;
-      reaction.to(accent.position, { y: restY + .105, duration: .13 }, at)
-        .to(accent.position, { y: restY, duration: .65, ease: 'elastic.out(1, 0.3)' }, at + .13)
-        .to(accent.rotation, { z: -.045, duration: .13 }, at)
-        .to(accent.rotation, { z: 0, duration: .65, ease: 'elastic.out(1, 0.3)' }, at + .13);
-    });
-  } else if (id === 'wick') {
-    // A quick hop and two staggered landings, like a volatile candle.
-    reaction.to(cat.scale, { x: 1.08, y: .88, z: 1.08, duration: .12 })
-      .to(cat.position, { y: cat.position.y + .31, duration: .18, ease: 'power2.out' })
-      .to(cat.scale, { x: .96, y: 1.08, z: .96, duration: .16 }, '<')
-      .to(cat.position, { y: cat.position.y, duration: .32, ease: 'bounce.out' }, .30)
-      .to(cat.scale, { x: 1, y: 1, z: 1, duration: .40, ease: 'elastic.out(1, 0.5)' }, .43);
-  } else {
-    // A sideways study of the visitor, followed by two short nods.
-    reaction.to(cat.rotation, { y: -.22, z: .15, duration: .23, ease: 'power2.out' })
-      .to(cat.rotation, { x: .14, duration: .12, repeat: 3, yoyo: true }, .22)
-      .to(cat.rotation, { y: 0, z: 0, duration: .30, ease: 'power2.inOut' }, .66);
-  }
-  return reaction;
 }
 
 function PortalFrame({id}:{id:Portal}){
@@ -227,14 +206,12 @@ function Room(){
   const setDpr=useThree(s=>s.setDpr);
   const setFrameloop=useThree(s=>s.setFrameloop);
   const controls=useRef<Controls>(null);
-  const timeline=useRef<gsap.core.Timeline|null>(null),cameraAnim=useRef<gsap.core.Timeline|null>(null);
+  const invalidate=useThree(s=>s.invalidate);
+  const encounter=useRef<ReturnType<typeof createEncounter>|null>(null);
+  const cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
   const [hover,setHover]=useState<Hotspot|null>(null);
-  const [selected,setSelected]=useState<CatId|null>(null);
-  const [replay,setReplay]=useState(0);
   const navigating=useRef(false);
-  const previous=useRef<{position:THREE.Vector3,target:THREE.Vector3}|null>(null);
-  const dialog=el('profile-card') as HTMLDialogElement;
   function move(focus:THREE.Vector3, position:THREE.Vector3, duration:number, done?:()=>void){
     const control=controls.current!;
     cameraAnim.current?.kill();
@@ -253,11 +230,6 @@ function Room(){
       .to(control.target,{x:focus.x,y:focus.y,z:focus.z},0)
       .to(camera.position,{x:position.x,y:position.y,z:position.z},0);
   }
-  function restore(){
-    const saved=previous.current;previous.current=null;
-    setSelected(null);timeline.current?.revert();timeline.current=null;
-    if(saved)move(saved.target,saved.position,.42);
-  }
   function navigate(id:Portal){
     if(navigating.current)return;
     navigating.current=true;controls.current!.enabled=false;el('tooltip').hidden=true;
@@ -269,18 +241,19 @@ function Room(){
   useCursor(Boolean(hover),'pointer','grab',el('stage'));
   useEffect(()=>{
     const control=controls.current!;
-    const setAngle=(d:number)=>{if(navigating.current || previous.current)return;cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
+    const meeting=createEncounter(camera,control,model.characters,invalidate);
+    encounter.current=meeting;
+    const setAngle=(d:number)=>{if(navigating.current || encounter.current?.active)return;cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
     el('reset').onclick=()=>{
-      previous.current=null;navigating.current=false;control.enabled=true;delete el('world').dataset.effect;setHover(null);
+      if(meeting.active){meeting.dismiss();return;}
+      navigating.current=false;control.enabled=true;delete el('world').dataset.effect;setHover(null);
       cameraAnim.current?.kill();
-      timeline.current?.revert();
-      timeline.current = null;
       camera.position.copy(homePosition);
       control.target.copy(homeTarget);
       control.update();
       camera.updateMatrixWorld();
-      setSelected(null);
+
     };
     const roster = el('cat-picker');
     const choose = (event: MouseEvent) => {
@@ -289,15 +262,17 @@ function Room(){
       if (id && catIds.includes(id as CatId)) selectCat(id as CatId);
     };
     roster.addEventListener('click', choose);
-    dialog.addEventListener('close',restore);
+    const directoryButton=el('directory-toggle');
+    directoryButton.addEventListener('click',meeting.dismiss);
+
     const returned=(event:PageTransitionEvent)=>{
       if(!event.persisted)return;
       navigating.current=false;delete el('world').dataset.effect;
-      if(dialog.open)dialog.close();
-      el('reset').click();setHover(null);
+      meeting.reset();control.enabled=true;setHover(null);
+      if(cameraAnim.current){el('reset').click();cameraAnim.current=null;}
     };
     window.addEventListener('pageshow',returned);
-    const stop=()=>{if(!navigating.current && !previous.current)cameraAnim.current?.kill()};control.addEventListener('start',stop);
+    const stop=()=>{if(!navigating.current && !encounter.current?.active)cameraAnim.current?.kill()};control.addEventListener('start',stop);
     if(!reduced)for(const action of Object.values(actions))action?.play();
     control.update();camera.updateMatrixWorld();
     el('loader').hidden=true;
@@ -305,16 +280,15 @@ function Room(){
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':reduced?'demand':'always')};
     document.addEventListener('visibilitychange',visibility);visibility();
     return ()=>{document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
-      window.removeEventListener('pageshow',returned);dialog.removeEventListener('close',restore);
-      roster.removeEventListener('click',choose);
-      timeline.current?.revert();
+      window.removeEventListener('pageshow',returned);meeting.destroy();encounter.current=null;
+      roster.removeEventListener('click',choose);directoryButton.removeEventListener('click',meeting.dismiss);
       cameraAnim.current?.kill();
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
       catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
     };
-  },[model,actions,camera,setFrameloop]);
+  },[model,actions,camera,setFrameloop,invalidate]);
   useEffect(()=>{
     if (!hover || hover === 'social-x' || hover in portals) return;
     const { materials } = model.characters[hover as CatId];
@@ -322,42 +296,14 @@ function Room(){
     materials.forEach(m => m.emissive.lerp(tint, .36));
     return () => { materials.forEach(m => m.emissive.copy(m.userData.restGlow)); };
   },[hover,model]);
-  useEffect(() => {
-
-    const hint = el('hint');
-
-    el('cat-picker').querySelectorAll('button').forEach(button => {
-      if (button.dataset.cat === selected) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-    if (!selected) {
-      hint.textContent = 'Meet the cats or explore the sign, litter tray, coffee machine and policy board.';
-      return;
-    }
-
-    const profile=cats[selected];
-    hint.textContent=profile.name;
-    dialog.querySelectorAll<HTMLElement>('.cat-profile').forEach(card=>{card.hidden=card.id!=='author-'+selected});
-    dialog.setAttribute('aria-label',profile.name+' · Newsroom profile');
-    timeline.current?.revert();
-    cameraAnim.current?.kill();
-    const character = model.characters[selected];
-    timeline.current = reduced ? null : reactToClick(selected, character);
-
-    const focus = character.focus.clone();
-    const narrow = camera.aspect < .75;
-    // The correspondent bounds include a tail to the left of the face.
-    if (selected !== 'boss') focus.x += selected === 'byte' ? .43 : .30;
-    const position=focus.clone().add(new THREE.Vector3(profile.offset,1.12,profile.distance+(narrow?1.4:0)));
-    move(focus,position,.65);
-    if(!dialog.open)dialog.showModal();
-  }, [selected,replay,model,camera]);
   useFrame(({clock,gl},dt)=>{
     if(!reduced){
       const t=clock.elapsedTime;
       catIds.forEach((id, i) => {
+        if(encounter.current?.active===id)return;
         const { breath, tail } = model.characters[id];
         breath.scale.y = 1 + .009 * Math.sin(t * 2 + i);
+        breath.rotation.x = .012*Math.sin(t*(.88+i*.13)+i);
         if (tail) tail.rotation.y = .065 * Math.sin(t * 1.35);
       });
     }
@@ -371,7 +317,8 @@ function Room(){
   function selectCat(id: CatId) {
     if(navigating.current)return;
     el('tooltip').hidden=true;
-    previous.current ??= {position:camera.position.clone(),target:controls.current!.target.clone()};
+    if(encounter.current?.active===id && el('stage').dataset.phase==='PROFILE_OPEN')return;
+    setHover(null);
     if (roomAudio?.state === 'running' && audioButton.getAttribute('aria-pressed') === 'true') {
       const tone = roomAudio.createOscillator(), volume = roomAudio.createGain();
       const now = roomAudio.currentTime;
@@ -382,22 +329,22 @@ function Room(){
       tone.onended = () => { tone.disconnect(); volume.disconnect(); };
       tone.start(); tone.stop(now + .12);
     }
-    setSelected(id);
-    setReplay(count => count + 1);
+    encounter.current?.select(id);
   }
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
-    if(navigating.current || previous.current)return;
+    if(navigating.current)return;
+    const id=e.object.userData.catId as CatId|undefined;
+    if(id){selectCat(id);return}
+    if(encounter.current?.active)return;
     const portal=portalAt(e.object,e.point);if(portal){navigate(portal);return}
-    if(e.object.userData.socialX){activateSocial();return}
-    const id = e.object.userData.catId as CatId | undefined;
-    if (id) selectCat(id);
+    if(e.object.userData.socialX)activateSocial();
   };
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
     <primitive object={model.scene} dispose={null} onClick={click}
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
-      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();if(navigating.current || previous.current)return;
+      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();if(navigating.current || encounter.current?.active)return;
         const portal=portalAt(e.object,e.point);
         setHover(portal??(e.object.userData.socialX?'social-x':e.object.userData.catId??null));
         const tip=el('tooltip');tip.hidden=!portal;

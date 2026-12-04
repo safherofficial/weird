@@ -14,7 +14,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 await cp(join(source,'index.html'),join(out,'index.html'));
 await cp(join(source,'assets/portraits'),join(assets,'portraits'),{recursive:true});
 await cp(join(source,'assets/editorial'),join(assets,'editorial'),{recursive:true});
@@ -34,12 +34,17 @@ const deskHTML=await readFile(join(out,'breaking-trenches/index.html'),'utf8');
 const profiles=[...deskHTML.matchAll(/<article class="cat-profile" id="author-(?:boss|byte|wick)">[\s\S]*?<\/article>/g)];
 if(profiles.length!==3)throw Error('Missing official newsroom profile');
 // Home dialogs share the staff copy, but retain their original newsroom photographs.
-const cards = profiles.map(([html]) => html
-  .replace(/assets\/editorial\/(boss|byte|wick)-portrait\.webp/g, 'assets/portraits/$1.webp')
-  .replace('<article ', '<article hidden ')
-  .replaceAll('../assets/', './assets/')
-  .replaceAll('href="articles/', 'href="./breaking-trenches/articles/')
-).join('');
+const staff = JSON.parse(await readFile(join(root,'ct/authors.json'),'utf8'));
+const cards = profiles.map(([html]) => {
+  const author = staff.find(row => html.includes('id="author-'+row.id+'"'));
+  const voice = author.voice.split('. ')[0].replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  return html
+    .replace(/assets\/editorial\/(boss|byte|wick)-portrait\.webp/g, 'assets/portraits/$1.webp')
+    .replace('<article ', '<article hidden ')
+    .replace('<blockquote>', '<p class="cat-voice">Voice · '+voice.replace(/\.$/,'')+'.</p><blockquote>')
+    .replaceAll('../assets/', './assets/')
+    .replaceAll('href="articles/', 'href="./breaking-trenches/articles/');
+}).join('');
 const home=join(out,'index.html');
 await writeFile(home,(await readFile(home,'utf8')).replace('<!--PROFILE_CARDS-->',()=>cards));
 for(const [old,target] of Object.entries(config.redirects)){
