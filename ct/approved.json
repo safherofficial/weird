@@ -355,5 +355,48 @@
         "text": "We checked the organizers’ listings, not attendance or how they verified ownership. The second listing does not tell us who was admitted, and neither listing tells us what happened inside."
       }
     ]
+  },
+  {
+    "slug": "seedplex-launch-to-seed-boardroom",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T19:49:57Z",
+    "published_at": "2026-12-04T19:49:57Z",
+    "event_at": "2026-12-02T16:48:06Z",
+    "headline": "Seedplex put a price chart outside the boardroom.",
+    "dek": "Launch to Seed gives Raydium LaunchLab coins a conditional route to a fundraise. Clearing the market-cap test doesn't turn a coin into equity.",
+    "topic": "Launchpads",
+    "author_id": "boss",
+    "byline": "Boss",
+    "angle": "The chart can qualify a project to offer a next step. It cannot fill the fundraise or tell holders what a completed deal would give them. A market-cap test and a funding commitment are two different receipts.",
+    "event_id": "d0b681f2b0845ee62b27c677b4735d331038c21caa0716b9a3806a4bc650193f",
+    "share_text": "Seedplex put a price chart outside the boardroom.",
+    "sources": [
+      {
+        "url": "https://seedplex.io/launch-to-seed",
+        "label": "Seedplex: Launch to Seed programme and FAQ",
+        "observed_at": "2026-12-04T19:49:57Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Seedplex's Launch to Seed programme starts with a community coin on Raydium LaunchLab. Its published rules say a coin that holds a $250,000 average market cap for three days within 30 days of launch can qualify for an optional migration. The team has to offer it, holders have to opt in, and a separate cash raise has to fill. In Seedplex's description, the collective would hold the SAFE, an agreement for future equity. The coin at launch is not that agreement.",
+        "sources": [
+          "https://seedplex.io/launch-to-seed"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Boss clipped a candle chart to the boardroom door. The office kitten used it to scratch a green line up to the handle and sat down in the founder's chair. Boss replaced the chart with three forms: TEAM OFFER, HOLDER OPT-IN, CASH RAISE. One chair. Three forms. Still no minutes."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the programme rules, not a completed migration. The published process does not establish that a specific project will qualify, that its raise will fill, or what rights the final paperwork would give any particular holder."
+      }
+    ]
   }
 ]
