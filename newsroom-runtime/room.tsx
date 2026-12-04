@@ -11,7 +11,7 @@ const departments = config.sections;
 type Route = keyof typeof departments;
 import { cats, portals, portalAt, isRecruitmentHit, type Portal } from './interactions';
 import { createEncounter, type CatId } from './encounter';
-type Hotspot = CatId | Portal | 'social-x' | 'recruitment';
+import {hoverCues, type Hotspot} from './hotspot-cues';
 const catIds = Object.keys(cats) as CatId[];
 const configuredX:unknown=config.socialXUrl;
 function socialURL():string|null {
@@ -87,6 +87,45 @@ export function makeSocialSign(){
   group.traverse(o=>{o.userData.socialX=true});
   return group;
 }
+// Decorative wayfinding plaques. Neither is an outbound link or a raycast target.
+const platformPlacards = [
+  { id:'DEXSCREENER', texture:'dexscreener.svg', color:0x151819, z:-2.52 },
+  { id:'PUMPFUN', texture:'pump-fun.png', color:0x14241d, z:-.24 },
+] as const;
+function makePlatformPlacards(redraw:()=>void){
+  const group=new THREE.Group();
+  group.name='WEIRD_PLATFORM_PLACEHOLDERS';
+  const loader=new THREE.TextureLoader();
+  for(const {id,texture,color,z} of platformPlacards){
+    const mount=new THREE.Group();
+    mount.name='WEIRD_'+id+'_PLACEHOLDER';
+    // Inside face of the room's right side wall is at x=9.28.
+    mount.position.set(9.21,5.32,z);
+    mount.rotation.y=-Math.PI/2;
+    const plate=new THREE.Mesh(
+      new THREE.BoxGeometry(1.59,1.18,.14),
+      new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.22}),
+    );
+    plate.raycast=()=>{};mount.add(plate);
+
+    const inset=new THREE.Mesh(
+      new THREE.PlaneGeometry(1.49,1.08),
+      new THREE.MeshBasicMaterial({color:0x0b1110}),
+    );
+    inset.position.z=.071;inset.raycast=()=>{};mount.add(inset);
+    // Serve both marks with the site. No external requests or runtime tracing.
+    const map=loader.load('./assets/platform-brands/'+texture,()=>redraw());
+    map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+    const mark=new THREE.Mesh(
+      new THREE.PlaneGeometry(.96,.96),
+      new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.02,toneMapped:false}),
+    );
+    mark.position.z=.074;mark.raycast=()=>{};mount.add(mark);
+    group.add(mount);
+  }
+  return group;
+}
+
 // Hang the notice on the camera-facing side of the empty chair's backrest.
 function makeEmptyChairNotice(){
   const sign=new THREE.Group();
@@ -109,7 +148,7 @@ function makeEmptyChairNotice(){
     ctx.fillStyle='#efe1ad';ctx.fillRect(0,0,512,224);
     ctx.strokeStyle='#403122';ctx.lineWidth=7;ctx.strokeRect(12,12,488,200);
     ctx.fillStyle='#55453b';ctx.font='bold 22px monospace';ctx.fillText('WEIRD  /  DESK 04',34,48);
-    ctx.fillStyle='#251c15';ctx.font='900 58px system-ui';ctx.fillText('SEAT EMPTY.',29,115);
+    ctx.fillStyle='#251c15';ctx.font='900 70px system-ui';ctx.fillText('SEAT EMPTY.',29,115);
     ctx.fillStyle='#542f22';ctx.font='900 47px system-ui';ctx.fillText('FOR NOW.',32,168);
     ctx.fillStyle='#514034';ctx.font='bold 16px monospace';ctx.fillText('READ THE NOTICE   →',34,197);
     const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
@@ -179,7 +218,7 @@ function prepareCat(scene: THREE.Object3D, id: CatId) {
   return {cat,pose,breath,focus:eyes,glasses:accents[0],tail,materials};
 }
 
-function prepare(source: THREE.Object3D) {
+function prepare(source: THREE.Object3D, redraw:()=>void) {
   const scene = source.clone(true);
   const characters = {
     boss: prepareCat(scene, 'boss'),
@@ -188,54 +227,57 @@ function prepare(source: THREE.Object3D) {
   };
   const social = makeSocialSign();
   const recruitment=makeEmptyChairNotice();
-  scene.add(social,recruitment);
-  return { scene, characters, social, recruitment };
+  const platformSigns=makePlatformPlacards(redraw);
+  scene.add(social,recruitment,platformSigns);
+  return { scene, characters, social, recruitment, platformSigns };
 }
 
-function PortalFrame({id}:{id:Portal}){
-  const cfg=portals[id];
-  const edges=useMemo(()=>{
-    const box=new THREE.BoxGeometry(...cfg.size);
-    const geometry=new THREE.EdgesGeometry(box);box.dispose();return geometry;
-  },[cfg]);
-  useEffect(()=>()=>edges.dispose(),[edges]);
-  const steam=useRef<THREE.Group>(null);
-  const mist=useMemo(()=>{
-    if(id!=='community' || motion.matches)return null;
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-    const ctx=canvas.getContext('2d')!;
-    const fade=ctx.createRadialGradient(16,16,0,16,16,16);
-    fade.addColorStop(0,'white');fade.addColorStop(1,'transparent');
-    ctx.fillStyle=fade;ctx.fillRect(0,0,32,32);
-    return new THREE.CanvasTexture(canvas);
-  },[id]);
-  useEffect(()=>()=>mist?.dispose(),[mist]);
-  useFrame(({clock})=>{
-    if(!steam.current)return;
-    steam.current.children.forEach((sprite,i)=>{
-      const phase=(clock.elapsedTime*1.35+i/3)%1;
-      sprite.position.set(Math.sin(phase*3+i)*.12,.52+phase*.66,.32);
-      sprite.scale.set(.09+phase*.14,.12+phase*.22,1);
-      ((sprite as THREE.Sprite).material).opacity=.19*Math.sin(Math.PI*phase);
-    });
-  });
-  return <><lineSegments position={new THREE.Vector3(...cfg.center)} geometry={edges} raycast={()=>{}}>
-    <lineBasicMaterial color={cfg.color} transparent opacity={.55}/>
-  </lineSegments>
-  {id==='community' && !motion.matches && <group ref={steam} position={new THREE.Vector3(...cfg.center)}>
-    {[0,1,2].map(i=><sprite key={i} raycast={()=>{}}><spriteMaterial map={mist} color="#eddfce" transparent depthWrite={false} opacity={0}/></sprite>)}
-  </group>}</>;
+// Two stacked ink layers, no depth-writing glass and no raycast targets.
+function cornerInk(width:number,height:number,stroke:number){
+  const vertices:number[]=[];
+  const rect=(x0:number,y0:number,x1:number,y1:number)=>{
+    vertices.push(x0,y0,0,x1,y0,0,x1,y1,0,x0,y0,0,x1,y1,0,x0,y1,0);
+  };
+  const rectFrom=(x0:number,y0:number,x1:number,y1:number)=>rect(Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1));
+  const length=Math.min(.48,height*.27,width*.22);
+  for(const xSign of [-1,1])for(const ySign of [-1,1]){
+    const x=xSign*width/2,y=ySign*height/2;
+    rectFrom(x,y,x-xSign*length,y-ySign*stroke);
+    rectFrom(x,y-ySign*stroke,x-xSign*stroke,y-ySign*length);
+    const tick=x-xSign*(length+.07);
+    rectFrom(tick,y,tick-xSign*.058,y-ySign*stroke);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  return geo;
+}
+function HotspotFrame({id}:{id:Hotspot}){
+  const cfg=hoverCues[id];
+  const [width,height,depth]=cfg.size;
+  const [shadow,accent]=useMemo(()=>[
+    cornerInk(width+.18,height+.18,.063),
+    cornerInk(width+.14,height+.14,.023)
+  ],[width,height]);
+  useEffect(()=>()=>{shadow.dispose();accent.dispose()},[shadow,accent]);
+  return <group name="WEIRD_HOTSPOT_FRAME" position={[cfg.center[0],cfg.center[1],cfg.center[2]+depth/2+.065]}>
+    <mesh geometry={shadow} raycast={()=>{}} renderOrder={4}>
+      <meshBasicMaterial color="#060d0a" opacity={.88} transparent depthWrite={false} toneMapped={false}/>
+    </mesh>
+    <mesh geometry={accent} position-z={.006} raycast={()=>{}} renderOrder={5}>
+      <meshBasicMaterial color={cfg.color} transparent opacity={.97} depthWrite={false} toneMapped={false}/>
+    </mesh>
+  </group>;
 }
 
 function Room(){
   const gltf=useGLTF('./assets/newsroom-with-chief.glb', NATIVE_DRACO ? './assets/draco/' : false, true, loader => { if(fallbackDecoder)loader.setDRACOLoader(fallbackDecoder) });
-  const model=useMemo(()=>prepare(gltf.scene),[gltf.scene]);
+  const invalidate=useThree(s=>s.invalidate);
+  const model=useMemo(()=>prepare(gltf.scene,invalidate),[gltf.scene,invalidate]);
   const {actions}=useAnimations(gltf.animations,model.scene);
   const camera=useThree(s=>s.camera) as THREE.PerspectiveCamera;
   const setDpr=useThree(s=>s.setDpr);
   const setFrameloop=useThree(s=>s.setFrameloop);
   const controls=useRef<Controls>(null);
-  const invalidate=useThree(s=>s.invalidate);
   const encounter=useRef<ReturnType<typeof createEncounter>|null>(null);
   const cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
@@ -319,7 +361,7 @@ function Room(){
       catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
       const signMaterials=new Set<THREE.Material>();
-      model.recruitment.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();signMaterials.add(o.material as THREE.Material)}});
+      for(const props of [model.recruitment,model.platformSigns])props.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();signMaterials.add(o.material as THREE.Material)}});
       for(const mat of signMaterials){if(mat instanceof THREE.MeshBasicMaterial)mat.map?.dispose();mat.dispose()}
     };
   },[model,actions,camera,setFrameloop,invalidate]);
@@ -366,6 +408,10 @@ function Room(){
     }
     encounter.current?.select(id);
   }
+  function hotspotAt(e:ThreeEvent<PointerEvent>):Hotspot|null {
+    const cat=e.object.userData.catId as CatId|undefined;
+    return cat ?? portalAt(e.object,e.point) ?? (isRecruitmentHit(e.object,e.point) ? 'recruitment' : e.object.userData.socialX && xUrl ? 'social-x' : null);
+  }
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
@@ -379,22 +425,33 @@ function Room(){
   };
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
     <primitive object={model.scene} dispose={null} onClick={click}
-      onPointerDown={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
-      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();if(navigating.current || encounter.current?.active)return;
-        const portal=portalAt(e.object,e.point);
-        const recruitment=isRecruitmentHit(e.object,e.point);
-        setHover(portal??(recruitment?'recruitment':e.object.userData.socialX?'social-x':e.object.userData.catId??null));
-        const social=e.object.userData.socialX && xUrl;
-        const tip=el('tooltip');tip.hidden=!portal&&!recruitment&&!social;
-        if(portal||recruitment||social){
-          tip.textContent=portal?portals[portal].label:recruitment?'EMPTY CHAIR / READ THE NOTICE':'X / OPENS IN A NEW TAB';
-          tip.style.left=Math.max(8,Math.min(innerWidth-248,e.clientX+12))+'px';
-          tip.style.top=Math.min(innerHeight-46,e.clientY+14)+'px';
-          if(portal)tip.dataset.effect=portals[portal].effect;else delete tip.dataset.effect;
+      onPointerDown={(e:ThreeEvent<PointerEvent>)=>{
+        e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY;
+        if(e.pointerType==='touch' && !navigating.current && !encounter.current?.active)setHover(hotspotAt(e));
+      }}
+      onPointerMove={(e:ThreeEvent<PointerEvent>)=>{
+        e.stopPropagation();if(navigating.current || encounter.current?.active || e.pointerType==='touch')return;
+        const id=hotspotAt(e);
+        setHover(id);
+        const tip=el('tooltip');
+        tip.hidden=!id;
+        if(!id)return;
+        if(tip.dataset.hotspot!==id){
+          const cfg=hoverCues[id];
+          tip.dataset.hotspot=id;
+          tip.style.setProperty('--cue',cfg.color);
+          el('tooltip-index').textContent=cfg.stamp;
+          el('tooltip-label').textContent=cfg.label;
+          el('tooltip-action').textContent=cfg.action;
         }
+        const w=Math.min(220,innerWidth-24), h=83;
+        const left=e.clientX+w+18<innerWidth ? e.clientX+16 : e.clientX-w-16;
+        const top=e.clientY+h+20<innerHeight ? e.clientY+16 : e.clientY-h-16;
+        tip.style.left=Math.max(12,left)+'px';
+        tip.style.top=Math.max(12,top)+'px';
       }}
       onPointerOut={()=>{el('tooltip').hidden=true;if(!navigating.current)setHover(null)}}/>
-    {hover && hover in portals && <PortalFrame id={hover as Portal}/>}
+    {hover && <HotspotFrame id={hover}/>}
     <OrbitControls ref={controls} makeDefault target={homeTarget} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
       minDistance={5} maxDistance={homeOffset.length()+.01} minPolarAngle={1.24} maxPolarAngle={1.51} minAzimuthAngle={-.48} maxAzimuthAngle={.48}/>
   </>;

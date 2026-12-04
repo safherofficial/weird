@@ -23,6 +23,7 @@ const renderSocial = async (file) => {
 await renderSocial('index.html');
 await cp(join(source,'assets/portraits'),join(assets,'portraits'),{recursive:true});
 await cp(join(source,'assets/editorial'),join(assets,'editorial'),{recursive:true});
+await cp(join(source,'assets/platform-brands'),join(assets,'platform-brands'),{recursive:true});
 await buildArtwork(root,source,assets);
 for(const key of Object.keys(config.sections)){
  const page=await readFile(join(source,key,'index.html'),'utf8');

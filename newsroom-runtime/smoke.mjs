@@ -62,7 +62,7 @@ try {
   ]){
     await page.locator('#cat-picker:visible').waitFor({timeout:90000});
     await page.mouse.move(x,y);
-    await page.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.textContent===label},label);
+    await page.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.querySelector("#tooltip-label")?.textContent===label},label);
     await page.mouse.click(x,y);
     await page.waitForURL('**/'+route+'/');
     await page.goBack();
