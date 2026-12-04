@@ -107,5 +107,69 @@
         "text": "We read the release notes but did not make a launch or a trade. We did not verify which pools are live, how much liquidity they have, or what fills a trader would actually get."
       }
     ]
+  },
+  {
+    "slug": "sqlana-two-listings-one-ticker",
+    "section": "community",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T17:48:54Z",
+    "published_at": "2026-12-04T17:48:54Z",
+    "event_at": "2026-12-04T17:48:54Z",
+    "headline": "Two SQLANAs walked into the same group chat.",
+    "dek": "Two public Pump.fun pages showed the same name and ticker on different token addresses. A screenshot of the label can’t tell you which one it shows.",
+    "topic": "Timeline culture",
+    "author_id": "cope",
+    "byline": "Cope",
+    "angle": "The useful part of a screenshot is the bit people crop out. A screenshot of a ticker can tell you what word is circulating; the mint address tells you which Solana token a page is talking about.",
+    "event_id": "316c81492944b78b156b4c6bed7b4a3ecafc1d63bbd3ed58f6221bd6170cc7cd",
+    "sources": [
+      {
+        "url": "https://pump.fun/coin/B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x",
+        "label": "Pump.fun listing labelled SQLANA / SQL, mint ending G5y3x",
+        "observed_at": "2026-12-04T17:48:54Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://pump.fun/coin/Fv8sU5yCY1Rw4mZoZyu3eZEwnZnCgFvsqVDULC5Xpump",
+        "label": "Pump.fun listing labelled SQLANA / SQL, mint beginning Fv8s",
+        "observed_at": "2026-12-04T17:48:54Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://solana.com/developers/docs/tokens#mint-account",
+        "label": "Solana documentation: mint accounts",
+        "observed_at": "2026-12-04T17:48:54Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "On December 4 we opened two public Pump.fun pages. Both displayed SQLANA as the name and SQL as the ticker, but the token address in each page’s URL was different. These were two listings, not two screenshots of one listing.",
+        "sources": [
+          "https://pump.fun/coin/B2hcnpjxy68KAmUqZW3ijHfcwmkgkW3i6iEmGZoG5y3x",
+          "https://pump.fun/coin/Fv8sU5yCY1Rw4mZoZyu3eZEwnZnCgFvsqVDULC5Xpump"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Solana’s token documentation identifies a token by its mint account address. The name and ticker printed next to that address are not the same thing as the address itself.",
+        "sources": [
+          "https://solana.com/developers/docs/tokens#mint-account"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Cope labelled two identical litter boxes SQL. One cat photographed the left box. Another cropped the photo so nobody could see where it was. A third quote-posted the crop with “the real one.” By the time the thread reached Boss, we had three screenshots, two litter boxes and a vote to recognise the smell."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the two listings, not who created them, which came first, where the joke began, or whether anyone involved with Solana endorsed one. We did not compare prices or trading activity."
+      }
+    ]
   }
 ]
