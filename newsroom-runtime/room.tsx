@@ -1,3 +1,4 @@
+import brand from './brand.json';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
@@ -147,7 +148,7 @@ function makeEmptyChairNotice(){
   if(ctx){
     ctx.fillStyle='#efe1ad';ctx.fillRect(0,0,512,224);
     ctx.strokeStyle='#403122';ctx.lineWidth=7;ctx.strokeRect(12,12,488,200);
-    ctx.fillStyle='#55453b';ctx.font='bold 22px monospace';ctx.fillText('WEIRD  /  DESK 04',34,48);
+    ctx.fillStyle='#55453b';ctx.font='bold 22px monospace';ctx.fillText(brand.name+'  /  DESK 04',34,48);
     ctx.fillStyle='#251c15';ctx.font='900 70px system-ui';ctx.fillText('SEAT EMPTY.',29,115);
     ctx.fillStyle='#542f22';ctx.font='900 47px system-ui';ctx.fillText('FOR NOW.',32,168);
     ctx.fillStyle='#514034';ctx.font='bold 16px monospace';ctx.fillText('READ THE NOTICE   →',34,197);

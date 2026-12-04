@@ -1,4 +1,4 @@
-# WEIRD — Editorial Quality Engine
+# HISSWIRE — Editorial Quality Engine
 
 ## Editorial contract
 

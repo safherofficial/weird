@@ -8,7 +8,7 @@ import {readFile} from 'node:fs/promises';
 
 // Browser fixtures are created in a temporary directory, never in _site.
 export async function testEditorialPages(browser) {
-  const temp=await mkdtemp(join(tmpdir(),'weird-wire-smoke-'));
+  const temp=await mkdtemp(join(tmpdir(),'hisswire-wire-smoke-'));
   let server,page;
   try {
     for(const dir of ['breaking-trenches','rug-report','community','assets']){
@@ -72,7 +72,7 @@ publish(ledger,root)
       const bytes=await card.body();assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
       const quote=new URL(await page.locator('#chief-verdict a.control').getAttribute('href'));
       assert.equal(quote.searchParams.get('url'),share.searchParams.get('url')+'#chief-verdict');
-      assert.match(quote.searchParams.get('text'),/Boss, WEIRD/);
+      assert.match(quote.searchParams.get('text'),/Boss, HISSWIRE/);
       if(width===390){
         await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}},configurable:true}));
         await page.locator('#share-tools button[data-copy]').click();

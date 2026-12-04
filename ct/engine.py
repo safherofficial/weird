@@ -6,11 +6,13 @@ import tempfile
 import gzip
 import io
 if __package__:
+    from .brand import NAME
     from .market import enrich, token_refs
     from .multisource import collect, HOSTS
     from .evidence import build_brief
     from .narratives import build_narratives
 else:
+    from brand import NAME
     from market import enrich, token_refs
     from multisource import collect, HOSTS
     from evidence import build_brief
@@ -89,7 +91,7 @@ def get(url, ttl):
     if not isinstance(item, dict): item = {}
     if NOW-item.get("checked",0)<ttl:
         return item.get("body","")
-    headers={"User-Agent":"WEIRD-editorial/1.0 (public metadata; github.com/safherofficial/weird)"}
+    headers={"User-Agent":f"{NAME}-editorial/1.0 (public metadata; github.com/safherofficial/weird)"}
     for key,header in [("etag","If-None-Match"),("modified","If-Modified-Since")]:
         if item.get(key): headers[header]=item[key]
     try:

@@ -1,4 +1,4 @@
-name: WEIRD Trenches Intelligence
+name: HISSWIRE Trenches Intelligence
 on:
   schedule:
     - cron: '17 */3 * * *'

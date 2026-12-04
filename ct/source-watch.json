@@ -32,7 +32,7 @@
   {
     "event_id": "pump-orderbook-2026-11-29",
     "title": "Pump.fun announces perps order books",
-    "summary": "November 29 announcement coverage describes a market-depth display with up to 20 levels on each side and selectable limit-order prices. Live execution quality has not been verified by WEIRD.",
+    "summary": "November 29 announcement coverage describes a market-depth display with up to 20 levels on each side and selectable limit-order prices. Live execution quality has not been verified by HISSWIRE.",
     "question": "Does the new interface improve execution, rather than only visibility?",
     "checked_on": "2026-12-02",
     "artwork_id": "orderbook-circus",

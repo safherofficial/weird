@@ -1,6 +1,18 @@
-# WEIRD — Work handoff
+# HISSWIRE — Work handoff
 
 The four desks and GitHub Pages remain canonical. Preserve the Blender newsroom and its character assets. See [the current publishing policy](PUBLISHING_POLICY.md): X-first, not X-only, automatic release of qualifying dispatches, no drafts in public Git or artifacts. Treat the snapshots below as historical design notes, not release instructions.
+
+## HISSWIRE brand checkpoint · 4 December 2026
+
+The public identity is **HISSWIRE** / *The trenches gazette* / **INDEPENDENT DEGEN MEDIA**. The editorial philosophy is “The cats are fictional. The stories aren't.” Use `newsroom-runtime/brand.json` for generated content. The build audit checks the pre-rendered mastheads, titles, publisher metadata and social-card destinations on every canonical page. New automatic release records use `HISSWIRE Editorial System`.
+
+Compatibility and provenance:
+
+- The repository name, Pages base URL, encoded share destinations, redirects and official X account retain their existing addresses.
+- The historical approval records in `ct/approved.json` retain the historical reviewer. The validator reserves both system names for automated approval. Public copy and publisher metadata use the current identity.
+- Existing runtime event names, scene object IDs, Blender custom properties and historical source filenames remain stable for scene tools, integrations and archival links. These identifiers are not public mastheads.
+- The visual QA images linked by the earlier checkpoints below document those revisions. Current browser captures: [desktop newsroom](visual-qa/hisswire-newsroom-desktop.webp), [tablet](visual-qa/hisswire-newsroom-tablet.webp), [mobile](visual-qa/hisswire-newsroom-mobile.webp) and [all four desks](visual-qa/hisswire-desks.webp).
+- Passport, Rewards and Collectibles, a PWA manifest and RSS were absent from this release baseline.
 
 ## Newsroom design checkpoint
 

@@ -3,7 +3,7 @@ Status: P6.1–P6.5 and internal narrative queue integrated. P6.6 curated public
 Updated: 2026-12-02.
 
 ## Editorial objective
-Keep X-first editorial relevance, but not X-only discovery. Detect genuine topics across memecoins, Solana, other chains, crypto markets, protocols, security incidents, launchpads, product releases and community culture. Prioritize Solana/memecoin relevance to WEIRD; general crypto belongs only when its implications for the trenches are clear.
+Keep X-first editorial relevance, but not X-only discovery. Detect genuine topics across memecoins, Solana, other chains, crypto markets, protocols, security incidents, launchpads, product releases and community culture. Prioritize Solana/memecoin relevance to HISSWIRE; general crypto belongs only when its implications for the trenches are clear.
 
 ## Source coverage
 | Layer | Planned sources | Access and interpretation |
