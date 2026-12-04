@@ -171,5 +171,63 @@
         "text": "We checked the two listings, not who created them, which came first, where the joke began, or whether anyone involved with Solana endorsed one. We did not compare prices or trading activity."
       }
     ]
+  },
+  {
+    "slug": "solana-v0-retirement-no-date",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T18:17:59Z",
+    "published_at": "2026-12-04T18:17:59Z",
+    "event_at": "2026-12-04T18:17:59Z",
+    "headline": "Solana has a v0 retirement plan. Nobody booked the party.",
+    "dek": "SIMD-0741 proposes retiring v0 transactions. The Solana Foundation still lists no activation date; the change is for software that builds those transactions.",
+    "topic": "Solana",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "There are two distinct jobs: stop handing validators new v0 transactions if the change activates, and keep being able to read old ones. Retiring a format does not mean erasing what was written in it.",
+    "event_id": "5a3c8b842842252be582b3c4a4c80310c28d22801c82d5d275f5e2ec4411ecd7",
+    "share_text": "Solana has a v0 retirement plan. Nobody booked the party.",
+    "sources": [
+      {
+        "url": "https://solana.com/upgrades/transaction-v0-removal",
+        "label": "Solana Foundation upgrade tracker: Transaction V0 Removal",
+        "observed_at": "2026-12-04T18:17:59Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/741",
+        "label": "SIMD-0741: original proposal record",
+        "observed_at": "2026-12-04T18:17:59Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "SIMD-0741 proposes removing Solana’s v0 transaction format. The proposal is recorded in the improvement documents, and the Solana Foundation’s December upgrade page still lists it as under review, with no activation date or feature gate assigned.",
+        "sources": [
+          "https://github.com/solana-foundation/solana-improvement-documents/pull/741",
+          "https://solana.com/upgrades/transaction-v0-removal"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Under the proposal, apps that build v0 transactions would move those paths to v1. Older legacy-format transactions and v1 would still be accepted. Explorers would still need to read v0 transactions in historical blocks.",
+        "sources": [
+          "https://solana.com/upgrades/transaction-v0-removal"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte hung a retirement card over the office’s v0 cat flap. Boss saw the memo had been filed and reached for the plywood. Byte took it away: the flap is still open, the work order has no date, and Archives still needs to read the old pawprints."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "There is no confirmed cutoff to put on a calendar. We did not test any specific wallet or swap app, and the proposal is not evidence that a swap is failing today."
+      }
+    ]
   }
 ]
