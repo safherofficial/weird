@@ -57,5 +57,55 @@
         "text": "We inspected the public page and the terms, not live order execution. We did not place orders or measure fill quality, and we are not asserting a rollout date."
       }
     ]
+  },
+  {
+    "slug": "rings-launch-btc-strk-pairs",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T16:48:07Z",
+    "published_at": "2026-12-04T16:48:07Z",
+    "event_at": "2026-12-04T01:54:00Z",
+    "headline": "Rings adds BTC and STRK pairs. The checkout still speaks SOL.",
+    "dek": "A December 4 update gives Solana token launches on Rings two more quote assets. Neither replaces SOL at checkout.",
+    "topic": "Launchpads",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "The asset on the other side of a trading pair and the asset used to pay at launch are different things. A BTC-labelled pair on a Solana launchpad doesn’t move the token to the Bitcoin network.",
+    "event_id": "30ff65c21937d507f76154580436b1a144e324a718656a57118923e65823f197",
+    "share_text": "Rings adds BTC and STRK pairs. The checkout still speaks SOL.",
+    "sources": [
+      {
+        "url": "https://otc.rings.run/updates#:~:text=BTC%20and%20STRK%20pairs%20on%20Rings%20Launch",
+        "label": "Rings release notes, December 4: BTC and STRK pairs",
+        "observed_at": "2026-12-04T16:48:07Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Rings lists BTC and STRK as new quote assets in its December 4 release notes for Rings Launch. The notes list both Meteora and Raydium LaunchLab as supported venues for the new pairs.",
+        "sources": [
+          "https://otc.rings.run/updates#:~:text=BTC%20and%20STRK%20pairs%20on%20Rings%20Launch"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "Rings says creators still pay in SOL. The service converts the amount for the first buy to the selected quote asset. So the asset on the launch receipt can differ from the asset opposite the new token in its trading pair.",
+        "sources": [
+          "https://otc.rings.run/updates#:~:text=BTC%20and%20STRK%20pairs%20on%20Rings%20Launch"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte labelled the new drawers BTC and STRK. Boss put the office card into one and asked why the receipt still said SOL. Byte turned the drawer around. It was labelled “trading pair,” not “cash register.”"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We read the release notes but did not make a launch or a trade. We did not verify which pools are live, how much liquidity they have, or what fills a trader would actually get."
+      }
+    ]
   }
 ]
