@@ -28,3 +28,7 @@ The recommended dispatch body is 180–650 words. Shorter or longer is an editor
 ## Workflow
 
 Run `python3 -m ct.quality --drafts /path/to/private-drafts.json --strict --output .ct-cache/quality-report.json` in a private workspace. The checks are structural, not proof of facts, source independence, originality or humor. See [the publishing policy](PUBLISHING_POLICY.md) for the live process. No draft or report is uploaded from public CI.
+
+## The unsigned paragraph test
+
+A cat metaphor should preserve the contradiction in the story, not merely add whiskers to it. Try one physical newsroom gag that would stop making sense on a different story. Keep it in the editorial interpretation, not the evidence. Read the paragraph without the byline: if another cat could plausibly have written it without changing cadence, subject or target, rewrite it. Boss interrogates the claim, Wick interrogates the trader narrative, Byte interrogates the mechanism, and Cope interrogates the ritual. Do not make up quotes or consensus, and do not staple a recurring catchphrase to every story.
