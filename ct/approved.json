@@ -229,5 +229,131 @@
         "text": "There is no confirmed cutoff to put on a calendar. We did not test any specific wallet or swap app, and the proposal is not evidence that a swap is failing today."
       }
     ]
+  },
+  {
+    "slug": "pump-fun-block0-toll-zero-check",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T18:51:06Z",
+    "published_at": "2026-12-04T18:51:06Z",
+    "event_at": "2026-12-04T18:50:27Z",
+    "headline": "Pump.fun built a toll booth. The sign still read zero.",
+    "dek": "Pump.fun’s fee page listed 0% on December 4. We checked the public Solana configuration at 18:50 UTC and found the same rate.",
+    "topic": "Launchpads",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "A fee mechanism can exist without collecting a fee. The setting is a snapshot, not a record of what every trade paid or proof the number will stay there.",
+    "event_id": "411539ef74d0af38684dcd746d16548820b199ba2c86ff1281d081881189e4ca",
+    "artwork_id": "block0-toll",
+    "share_text": "Pump.fun built a toll booth. The sign still read zero.",
+    "sources": [
+      {
+        "url": "https://pump.fun/docs/fees#:~:text=The%20Block0%20Fee%20is%20currently",
+        "label": "Pump.fun official fee schedule",
+        "observed_at": "2026-12-04T18:51:06Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md",
+        "label": "Pump.fun public Block0 program documentation",
+        "observed_at": "2026-12-04T18:51:06Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://explorer.solana.com/address/4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+        "label": "Pump.fun Global account, read via Solana mainnet RPC",
+        "observed_at": "2026-12-04T18:50:27Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4",
+        "label": "The Defiant’s November report on the proposed date",
+        "observed_at": "2026-12-04T18:51:06Z",
+        "kind": "secondary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Pump.fun’s published fee schedule still listed its Block0 rate at 0% on December 4. A read of the public Global account via Solana’s mainnet RPC at 18:50 UTC also returned zero basis points for the documented Block0 field, at finalized slot 477480758.",
+        "sources": [
+          "https://pump.fun/docs/fees#:~:text=The%20Block0%20Fee%20is%20currently",
+          "https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md",
+          "https://explorer.solana.com/address/4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf"
+        ]
+      },
+      {
+        "kind": "ATTRIBUTED STATEMENT",
+        "text": "The Defiant reported that Pump.fun had planned a December 4 rollout. Pump.fun’s fee page says the extra charge can apply to eligible bonding-curve trades in the same block as token creation; it does not apply to the designated creator wallet or to later blocks.",
+        "sources": [
+          "https://thedefiant.io/news/defi/pump-fun-plans-block0-fee-on-new-launches-from-dec-4",
+          "https://pump.fun/docs/fees#:~:text=The%20Block0%20Fee%20is%20currently"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte built a toll booth out of desk trays. The sign said zero. Boss pushed a desk toy through and asked whether it had beaten the toll. Byte checked the ledger. It hadn’t beaten anything. The booth simply wasn’t charging at the setting we read."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the configured rate at one finalized slot, not a sample of fees paid by individual traders. This does not establish whether the rate changed earlier, will change later, or affects who buys first."
+      }
+    ]
+  },
+  {
+    "slug": "pudgy-penguins-miami-two-doors",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T18:51:06Z",
+    "published_at": "2026-12-04T18:51:06Z",
+    "event_at": "2026-12-04T18:51:06Z",
+    "headline": "Pudgy Penguins put a velvet rope on the Miami calendar.",
+    "dek": "The December 4 meetup was listed for holders and required host approval. The following day’s calendar shows a separate candy-store event.",
+    "topic": "Timeline culture",
+    "author_id": "cope",
+    "byline": "Cope",
+    "angle": "An NFT brand can show up in the same city as both a members’ club and a retail character. The two listings are a small illustration of how differently those audiences are invited in.",
+    "event_id": "ded05acdc8cfd5d0e6e6986153d83efe350a31e744de0e272769d4882b0ceb86",
+    "share_text": "Pudgy Penguins put a velvet rope on the Miami calendar.",
+    "sources": [
+      {
+        "url": "https://huddle.pudgypenguins.com/events",
+        "label": "The Pudgy Huddle’s official event calendar",
+        "observed_at": "2026-12-04T18:51:06Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://luma.com/HoldersOnly",
+        "label": "Pudgy Penguins’ Holders Only event listing",
+        "observed_at": "2026-12-04T18:51:06Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Pudgy Huddle calendar lists a December 4 Holders Only meetup. The organizers’ event listing places it in Miami and says registration needs host approval. The same calendar lists a separate December 5 event at IT’SUGAR.",
+        "sources": [
+          "https://huddle.pudgypenguins.com/events",
+          "https://luma.com/HoldersOnly"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Cope drew two doors on a cardboard box. One said HOLDERS. The other had a gummy worm in the window. Three cats asked what was behind the first door. The fourth ate the window and reported he had bypassed onboarding."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the organizers’ listings, not attendance or how they verified ownership. The second listing does not tell us who was admitted, and neither listing tells us what happened inside."
+      }
+    ]
   }
 ]
