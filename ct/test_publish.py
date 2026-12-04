@@ -169,6 +169,10 @@ class PublicationGateTests(unittest.TestCase):
     def test_automated_primary_source_without_x(self):
         a=self.automated()
         self.assertEqual(validate([a],self.now),[a])
+        from ct.publish import wire_detail
+        rendered=wire_detail(a,[a])
+        self.assertNotIn("automated editorial checks",rendered)
+        self.assertIn("The Receipts",rendered)
 
     def test_automated_rejects_unverified_content(self):
         def replace(path,value):
@@ -224,7 +228,9 @@ class PublicationGateTests(unittest.TestCase):
             self.assertNotIn("fixture-rug",desk)
             self.assertIn('href="#fixture-rug"',case)
             self.assertIn("DOCUMENTED",case)
-            self.assertIn("AUTOMATED EDITORIAL REVIEW",case)
+            self.assertIn("NEWSROOM DISPATCH",case)
+            self.assertNotIn("AUTOMATED EDITORIAL REVIEW",case)
+            self.assertIn("By Byte",desk)
             self.assertNotIn("fixture-community",case)
             self.assertNotIn('fixture-rug',(root/"breaking-trenches/archive/index.html").read_text())
             self.assertNotIn('fixture-community',(root/"breaking-trenches/index.html").read_text())
