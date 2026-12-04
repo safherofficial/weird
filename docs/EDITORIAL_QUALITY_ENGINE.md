@@ -27,8 +27,4 @@ The recommended dispatch body is 180–650 words. Shorter or longer is an editor
 
 ## Workflow
 
-Run python3 -m ct.quality --strict --output .ct-cache/quality-report.json from the repository root. The input quality-drafts.json contains structured, unapproved working copies tied to existing evidence packs. The output checks source references, dates, source access, factual labels, opening, uncertainty, repeated prose, word count, potential filler and share-copy constraints. It records numeric tokens for manual fact-checking; it does not verify them. It does not measure humor or originality and never creates an approval record.
-
-The two initial Byte dispatches are rewritten using only the already recorded December 2 source observations. The Block0 piece opens with the documented 0% fee, not a future activation. The order-book dispatch uses attributed reporting only: no directly inspected primary source is recorded for it, so it remains blocked by the existing publication requirement for a verified factual paragraph. Both retain explicit limitations and require human review. Historical draft markdown is preserved.
-
-No raw draft, checklist, or quality report is deployed to Pages. The research workflow exports the report alongside other review artifacts on manual dispatch. The existing publication gate remains unchanged.
+Run `python3 -m ct.quality --drafts /path/to/private-drafts.json --strict --output .ct-cache/quality-report.json` in a private workspace. The checks are structural, not proof of facts, source independence, originality or humor. See [the publishing policy](PUBLISHING_POLICY.md) for the live process. No draft or report is uploaded from public CI.

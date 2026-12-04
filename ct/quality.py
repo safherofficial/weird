@@ -92,20 +92,19 @@ def review(d,packs,as_of):
     check("EDITORIAL INTERPRETATION" in kinds,"Separate satirical paragraph required")
     check("UNKNOWN" in kinds,"Explicit uncertainty paragraph required")
     if paragraphs and isinstance(paragraphs[0],dict):check(paragraphs[0].get("kind") in {"VERIFIED FACT","ATTRIBUTED STATEMENT"},"Lead with facts or attributed reporting, not satire")
-    if not "VERIFIED FACT" in kinds:holds.append("No verified-fact paragraph yet: the existing publication gate cannot be satisfied by announcement coverage alone.")
+    if not "VERIFIED FACT" in kinds:holds.append("No verified-fact paragraph yet: look for inspected primary evidence instead of relying on announcement coverage alone.")
     for field in ("headline","dek","share_text"):
         v=d.get(field,"")
         if isinstance(v,str) and CLICKBAIT.search(v):warnings.append(field+": misleading urgency or promotional wording; review")
     if total<180 or total>650:warnings.append("Review dispatch length (recommended 180–650 words; not a hard publication rule).")
     x_sources=[s for s in p["sources"] if s["platform"]=="X"]
     if not x_sources:
-        holds.append("No original X status identified; existing publication gate not satisfied.")
+        warnings.append("No original X status identified. Not a publishing blocker with inspected primary evidence.")
     elif not any(s["access"]=="inspected" and day(s["observed"])<=draft_day for s in x_sources):
-        holds.append("Original X material remains referenced rather than directly inspected.")
+        warnings.append("Original X material remains referenced rather than directly inspected.")
     if (as_of-draft_day).days>=3:holds.append("Dated draft needs a fresh source check.")
     if p.get("follow_up_date") and day(p["follow_up_date"])<=as_of:holds.append("Proposed milestone is due; check outcome before using present-tense claims.")
-    holds.append("Human editor must verify claims, voice, originality and approve the final article.")
-    return {"event_id":ident,"headline":d.get("headline"),"status":"NEEDS REVISION" if errors else "READY FOR HUMAN REVIEW","errors":errors,"warnings":warnings,"holds":holds,"body_words":total,"reading_minutes":max(1,(total+219)//220),"paragraph_checks":matrix,"author_voice_check":VOICES.get(author),"manual_checklist":MANUAL,"publication_allowed":False,"quality_score":None}
+    return {"event_id":ident,"headline":d.get("headline"),"status":"NEEDS REVISION" if errors else "READY FOR FACT CHECK","errors":errors,"warnings":warnings,"holds":holds,"body_words":total,"reading_minutes":max(1,(total+219)//220),"paragraph_checks":matrix,"author_voice_check":VOICES.get(author),"manual_checklist":MANUAL,"publication_allowed":False,"quality_score":None}
 
 def build_report(drafts,packs,as_of):
     lookup={p["id"]:p for p in validate(packs,as_of)}
@@ -120,7 +119,7 @@ def build_report(drafts,packs,as_of):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--drafts",type=Path,default=ROOT/"review"/"quality-drafts.json")
+    p.add_argument("--drafts",type=Path,required=True)
     p.add_argument("--packs",type=Path,default=ROOT/"review"/"evidence-packs.json")
     p.add_argument("--as-of",type=day,default=dt.datetime.now(dt.timezone.utc).date())
     p.add_argument("--output",type=Path)

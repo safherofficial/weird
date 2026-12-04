@@ -20,3 +20,7 @@ npm-debug.log*
 .ct-cache/
 _site/
 __pycache__/
+_review-artwork/
+.ct-research-log
+ct/review/*
+!ct/review/evidence-packs.json

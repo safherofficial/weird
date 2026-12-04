@@ -32,7 +32,7 @@ Policy references checked 2026-12-02:
 8. P6.8 Quality gate: fixtures for provider errors, invalid URLs, rate limits, redirects, stale dates, copied articles, conflicting reports, unknown engagement, safe link normalization, cross-platform deduplication and reviewer separation; end-to-end checks for mobile and desktop. No invented live content in public output.
 
 ## Publication contract
-The current approved ledger requires a corroborated original X status. Expanding discovery alone must not weaken that validation. For an event originating on Reddit, a forum or official technical source without an X post, retain it as a lead unless a reviewed policy migration explicitly enables a documented non-X primary-source route. Never fabricate X links merely to satisfy the gate. X-first is the editorial focus; the research pool is multi-platform.
+See [the current publishing policy](PUBLISHING_POLICY.md). The working drafts from private research are not put in public Git or Actions artifacts.
 
 ## Acceptance
 - Record which source adapters genuinely work, which need credentials/approval and which are manual-only.

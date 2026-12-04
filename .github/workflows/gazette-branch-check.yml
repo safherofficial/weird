@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - run: python3 ct/check_public_boundary.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -21,13 +22,5 @@ jobs:
       - run: newsroom-runtime/node_modules/.bin/tsc -p newsroom-runtime
       - run: node newsroom-runtime/smoke.mjs
       - run: python3 -m unittest discover -s ct -v
-      - name: Render editorial review gallery outside Pages
-        run: node newsroom-runtime/review-artwork.mjs _review-artwork
-      - name: Preserve editorial review gallery
-        uses: actions/upload-artifact@v4
-        with:
-          name: editorial-art-review
-          path: _review-artwork
-          retention-days: 7
       - run: test ! -f _site/assets/WEIRD_Trenches_Gazette_Environment_With_Chief.blend
       - run: test ! -d app && test ! -d _site/ct && test ! -d _site/content

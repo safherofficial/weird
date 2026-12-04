@@ -1,3 +1,4 @@
+import {readFile} from "node:fs/promises";
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -155,8 +156,14 @@ try {
   assert.equal(await page.locator('.desk-share button[data-copy]').isVisible(),true);
   await page.goto(origin+'breaking-trenches/archive/');
   assert.equal(await page.locator('h1').count(),1);
-  assert.equal(await page.locator('.archive-empty:visible').count(),1);
-  assert.match(await page.locator('#archive-count').textContent(),/0 published/);
+  const released = JSON.parse(await readFile('ct/approved.json','utf8')).filter(a => a.section === 'breaking-trenches');
+  assert.equal(await page.locator('.archive-empty:visible').count(), released.length ? 0 : 1);
+  assert.match(await page.locator('#archive-count').textContent(), new RegExp(released.length + ' published'));
+  for (const article of released) {
+    const route = 'breaking-trenches/articles/' + article.slug + '/';
+    assert.equal((await page.request.get(origin + route)).status(), 200);
+    assert.equal((await page.request.get(origin + 'assets/social/story-' + article.slug + '.png')).status(), 200);
+  }
   assert.match(await (await page.request.get(origin+'sitemap.xml')).text(),/breaking-trenches\/archive\//);
   // A failed 3D module must not block the ordinary links.
   const failed=await browser.newPage({viewport:{width:390,height:844}});

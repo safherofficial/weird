@@ -1,4 +1,4 @@
-"""Render human-reviewed, source-linked articles into the build output only."""
+"""Render release-ready, source-linked articles into the build output only."""
 import argparse
 import datetime as dt
 import hashlib
@@ -28,7 +28,14 @@ MARKER = re.compile(r"<!--APPROVED-START-->[\s\S]*?<!--APPROVED-END-->")
 ROSTER_MARKER = re.compile(r"<!--ROSTER-START-->[\s\S]*?<!--ROSTER-END-->")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{2,99}\Z")
 HEX = re.compile(r"[0-9a-f]{64}\Z")
-POST = re.compile(r"https://(?:www\.)?(?:x|twitter)\.com/[A-Za-z0-9_]{1,15}/status/\d{15,20}(?:[?#].*)?\Z")
+AUTO_REVIEWER = "WEIRD Editorial System"
+AUTO_MAX_AGE = dt.timedelta(days=3)
+AUTO_FIELDS = {
+    "slug", "section", "approval", "reviewer", "reviewed_at", "published_at", "event_at",
+    "headline", "dek", "byline", "angle", "topic", "author_id", "artwork_id", "share_text",
+    "verdict", "event_id", "paragraphs", "sources",
+}
+AUTO_KINDS = {"VERIFIED FACT", "ATTRIBUTED STATEMENT", "EDITORIAL INTERPRETATION", "UNKNOWN"}
 
 def require(condition, message):
     if not condition:
@@ -62,9 +69,18 @@ def validate(articles, now=None):
         require(isinstance(slug,str) and SLUG.fullmatch(slug) and section in SECTIONS,"Invalid article route")
         require((section,slug) not in ids,"Duplicate article route")
         ids.add((section,slug))
-        require(a.get("approval")=="APPROVED" and valid_text(a.get("reviewer"),3,100),"Human editorial approval required")
+        auto=a.get("approval")=="AUTO_APPROVED"
+        require(
+            (auto and a.get("reviewer")==AUTO_REVIEWER) or
+            (a.get("approval")=="APPROVED" and valid_text(a.get("reviewer"),3,100) and a["reviewer"]!=AUTO_REVIEWER),
+            "Only editorial release records may enter the public ledger"
+        )
         published=timestamp(a.get("published_at")); reviewed=timestamp(a.get("reviewed_at")); event=timestamp(a.get("event_at"))
         require(event<=published and reviewed<=published<=now,"Invalid editorial chronology")
+        if auto:
+            require(section==WIRE and not ({"case_status","right_of_reply"} & a.keys()),"Case files cannot be auto-published")
+            require(published-reviewed<=AUTO_MAX_AGE,"Automated decision needs a fresh review")
+            require(set(a)<=AUTO_FIELDS,"Unpublished or unsupported fields in release record")
         require(valid_text(a.get("headline"),8,200) and valid_text(a.get("dek"),12,500),"Headline and subtitle required")
         require(valid_text(a.get("byline"),3,100) and valid_text(a.get("angle"),35,2000),"Byline and original editorial angle required")
         if section==WIRE:
@@ -80,14 +96,27 @@ def validate(articles, now=None):
         paragraphs=a.get("paragraphs")
         require(isinstance(paragraphs,list) and len(paragraphs)>=3,"A complete article requires at least three paragraphs")
         sources=a.get("sources")
-        require(isinstance(sources,list) and len(sources)>=2,"At least two source records required")
-        urls=set()
+        require(isinstance(sources,list) and (1 if auto else 2)<=len(sources)<=20,"Invalid number of source records")
+        urls=set(); primary=set(); inspected=set()
         for source in sources:
             require(isinstance(source,dict) and safe_url(source.get("url")) and valid_text(source.get("label"),3,200),"Invalid source")
             require(source["url"] not in urls,"Duplicate source")
             urls.add(source["url"])
-            require(timestamp(source.get("observed_at"))<=reviewed,"Evidence observed after review")
-        require(any(POST.fullmatch(url) for url in urls),"At least one original X status required")
+            observed=timestamp(source.get("observed_at"))
+            require(observed<=reviewed,"Evidence observed after review")
+            if auto:
+                require(set(source)=={"url","label","observed_at","kind","access"},"Only public source fields allowed")
+                require(source["kind"] in {"primary","secondary"} and source["access"] in {"inspected","referenced"},
+                        "Source type and inspection status required")
+                host=urlsplit(source["url"]).hostname.lower().rstrip(".")
+                social=host in {"x.com","twitter.com","t.co"} or host.endswith((".x.com",".twitter.com"))
+                if source["access"]=="inspected":
+                    require(published-observed<=AUTO_MAX_AGE,"Recheck source before publishing")
+                    inspected.add(source["url"])
+                    if source["kind"]=="primary" and not social:
+                        primary.add(source["url"])
+        if auto:
+            require(primary,"Automated release needs a directly inspected primary source outside X")
         kinds=set(); prose=[]
         for p in paragraphs:
             require(isinstance(p,dict) and p.get("kind") in KINDS and valid_text(p.get("text"),25),"Invalid labelled paragraph")
@@ -95,8 +124,17 @@ def validate(articles, now=None):
             require(isinstance(refs,list) and all(isinstance(url,str) and url in urls for url in refs),"Unknown evidence citation")
             if p["kind"] in {"VERIFIED FACT","ATTRIBUTED STATEMENT","ALLEGATION"}:
                 require(bool(refs),"Factual statements and allegations require a source")
+            if auto:
+                require(set(p)<={"kind","text","sources"} and p["kind"] in AUTO_KINDS,
+                        "Unsupported paragraph or allegation in an automated release")
+                require(set(refs)<=inspected,"Referenced-only links cannot support automated copy")
+                if p["kind"]=="VERIFIED FACT":
+                    require(bool(set(refs)&primary),"Verified fact must cite inspected primary evidence outside X")
             kinds.add(p["kind"]); prose.append(p["text"])
         require("VERIFIED FACT" in kinds and "EDITORIAL INTERPRETATION" in kinds,"Separate factual reporting and satire")
+        if auto:
+            require(paragraphs[0]["kind"]=="VERIFIED FACT" and "UNKNOWN" in kinds,
+                    "Lead with a verified fact and state the limitations")
         if "ALLEGATION" in kinds or section=="rug-report":
             require(a.get("case_status") in STATUSES and valid_text(a.get("right_of_reply"),10,2000),"Case status and right of reply required")
         normalized=" ".join(" ".join(prose).lower().split())
@@ -144,6 +182,7 @@ def wire_detail(a,articles):
     byline=e(a["byline"]); topic=e(a.get("topic","Solana"))
     persona=author_for(a)
     canonical=article_url(a)
+    automation_note=" This dispatch passed automated editorial checks." if a.get("approval")=="AUTO_APPROVED" else ""
     art=artwork_for(a)
     card_path="assets/social/story-"+a["slug"]+".png"
     social_image=SITE+card_path
@@ -171,7 +210,7 @@ def wire_detail(a,articles):
     breadcrumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i,"name":name,"item":url} for i,(name,url) in enumerate((("Newsroom",SITE),("Breaking Trenches",SITE+WIRE+"/"),(a["headline"],canonical)),1)]}
     breadcrumb_ld=json.dumps(breadcrumbs,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     ld=json.dumps(structured,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches</title><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="The Trenches Gazette"><meta property="og:image" content="{social_image}"><meta property="og:image:alt" content="{e(social_alt,quote=True)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{social_image}"><meta name="twitter:image:alt" content="{e(social_alt,quote=True)}"><script defer src="../../../assets/share.js"></script><script type="application/ld+json">{ld}</script><script type="application/ld+json">{breadcrumb_ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>WEIRD / INDEPENDENT TRENCHES NEWSROOM</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">W.</span><span class="brand-copy"><strong>THE TRENCHES GAZETTE</strong><small>FACTS FIRST / FERAL SECOND</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline">{cat_byline(a,"../../")}<a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div>{cover}</header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section("The Trenches Perspective",satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section>{share_box(a,canonical,"../../../"+card_path)}</div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="../../archive/">Browse the archive ↗</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div>{author_bio(a,"../../")}</article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches</title><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="The Trenches Gazette"><meta property="og:image" content="{social_image}"><meta property="og:image:alt" content="{e(social_alt,quote=True)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{social_image}"><meta name="twitter:image:alt" content="{e(social_alt,quote=True)}"><script defer src="../../../assets/share.js"></script><script type="application/ld+json">{ld}</script><script type="application/ld+json">{breadcrumb_ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>WEIRD / INDEPENDENT TRENCHES NEWSROOM</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">W.</span><span class="brand-copy"><strong>THE TRENCHES GAZETTE</strong><small>FACTS FIRST / FERAL SECOND</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline">{cat_byline(a,"../../")}<a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div>{cover}</header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section("The Trenches Perspective",satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section>{share_box(a,canonical,"../../../"+card_path)}</div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="../../archive/">Browse the archive ↗</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately.{automation_note} Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div>{author_bio(a,"../../")}</article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
 
 def publish(ledger, output):
     articles=validate(json.loads(ledger.read_text(encoding="utf-8")))

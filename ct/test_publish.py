@@ -156,6 +156,45 @@ class PublicationGateTests(unittest.TestCase):
         self.assertNotIn("SHARE QUOTE ON X",verdict_tools(a,url))
         self.assertIn("COPY QUOTE",verdict_tools(a,url))
 
+    def automated(self):
+        a=self.wire_fixture()
+        for key in ("case_status","right_of_reply"):
+            a.pop(key)
+        a.update(approval="AUTO_APPROVED",reviewer="WEIRD Editorial System")
+        a["sources"]=[dict(a["sources"][1],kind="primary",access="inspected")]
+        a["paragraphs"][0]["sources"]=[self.report]
+        a["paragraphs"].append(dict(kind="UNKNOWN",text="The fictional test has no field observations."))
+        return a
+
+    def test_automated_primary_source_without_x(self):
+        a=self.automated()
+        self.assertEqual(validate([a],self.now),[a])
+
+    def test_automated_rejects_unverified_content(self):
+        def replace(path,value):
+            a=self.automated()
+            target=a
+            for key in path[:-1]:
+                target=target[key]
+            target[path[-1]]=value
+            return a
+        for path,value in (
+            (["sources",0,"url"],self.x),
+            (["sources",0,"access"],"referenced"),
+            (["sources",0,"kind"],"secondary"),
+            (["paragraphs",1,"kind"],"ALLEGATION"),
+            (["paragraphs",3,"kind"],"EDITORIAL INTERPRETATION"),
+            (["section"],"rug-report"),
+            (["private_notes"],"Never enter the public ledger"),
+            (["sources",0,"internal_evidence"],"Never publish"),
+            (["reviewer"],"Boss"),
+            (["reviewed_at"],"2026-11-20T10:00:00Z"),
+            (["sources",0,"observed_at"],"2026-11-20T10:00:00Z"),
+        ):
+            with self.subTest(path=path):
+                with self.assertRaises(ValueError):
+                    validate([replace(path,value)],self.now)
+
     def test_archive_approved_only_and_escape(self):
         from ct.archive import render_archive
         from ct.publish import SITE,wire_front
