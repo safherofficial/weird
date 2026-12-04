@@ -9,9 +9,9 @@ import gsap from 'gsap';
 import config from './sections.json';
 const departments = config.sections;
 type Route = keyof typeof departments;
-import { cats, portals, portalAt, type Portal } from './interactions';
+import { cats, portals, portalAt, isRecruitmentHit, type Portal } from './interactions';
 import { createEncounter, type CatId } from './encounter';
-type Hotspot = CatId | Portal | 'social-x';
+type Hotspot = CatId | Portal | 'social-x' | 'recruitment';
 const catIds = Object.keys(cats) as CatId[];
 const configuredX:unknown=config.socialXUrl;
 function socialURL():string|null {
@@ -29,15 +29,12 @@ for (const [id,label] of Object.entries(departments)) {
   const link=el('routes').querySelector<HTMLAnchorElement>('a[href="./'+id+'/"]');
   if(link) { link.href=routeURL(id as Route); link.textContent=label; }
 }
-const socialButton=el('social-x');
 const xUrl=socialURL();
-socialButton.textContent=xUrl?'X / OFFICIAL PROFILE':'X / COMING SOON';
 function activateSocial(){
   if(xUrl){window.open(xUrl,'_blank','noopener,noreferrer');return}
   el('social-status').textContent='Official X profile coming soon.';
   el('hint').textContent='X — official profile coming soon.';
 }
-socialButton.onclick=activateSocial;
 const audioButton = el('audio-toggle');
 let roomAudio: AudioContext | undefined;
 audioButton.hidden = !window.AudioContext;
@@ -89,6 +86,37 @@ export function makeSocialSign(){
   mark.name='WEIRD_X_EXTRUDED_MARK';mark.position.z=.061;group.add(mark);
   group.traverse(o=>{o.userData.socialX=true});
   return group;
+}
+// Hang the notice on the camera-facing side of the empty chair's backrest.
+function makeEmptyChairNotice(){
+  const sign=new THREE.Group();
+  sign.name='WEIRD_04_EMPTY_CHAIR_NOTICE';
+  sign.userData.recruitment=true;
+  sign.position.set(-4.51,1.04,6.14);
+  sign.rotation.set(-.05,-.1745,-.035);
+  const wood = new THREE.MeshStandardMaterial({color:0x49351e,roughness:.72});
+  const board=new THREE.Mesh(new THREE.BoxGeometry(1.38,.60,.044),wood);
+  sign.add(board);
+  const cords=new THREE.MeshStandardMaterial({color:0x99805b,roughness:.8});
+  for(const x of [-.49,.49]){
+    const loop=new THREE.Mesh(new THREE.BoxGeometry(.045,.15,.084),cords);
+    loop.position.set(x,.31,-.04);sign.add(loop);
+  }
+  const canvas=document.createElement('canvas');
+  canvas.width=512;canvas.height=224;
+  const ctx=canvas.getContext('2d');
+  if(ctx){
+    ctx.fillStyle='#efe1ad';ctx.fillRect(0,0,512,224);
+    ctx.strokeStyle='#403122';ctx.lineWidth=7;ctx.strokeRect(12,12,488,200);
+    ctx.fillStyle='#55453b';ctx.font='bold 22px monospace';ctx.fillText('WEIRD  /  DESK 04',34,48);
+    ctx.fillStyle='#251c15';ctx.font='900 58px system-ui';ctx.fillText('SEAT EMPTY.',29,115);
+    ctx.fillStyle='#542f22';ctx.font='900 47px system-ui';ctx.fillText('FOR NOW.',32,168);
+    ctx.fillStyle='#514034';ctx.font='bold 16px monospace';ctx.fillText('READ THE NOTICE   →',34,197);
+    const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+    const face=new THREE.Mesh(new THREE.PlaneGeometry(1.37,.59),new THREE.MeshBasicMaterial({map}));
+    face.name='WEIRD_04_NOTICE_FACE';face.position.z=.024;sign.add(face);
+  }
+  return sign;
 }
 function prepareCat(scene: THREE.Object3D, id: CatId) {
   const parts = scene.children.filter(node => node.name.startsWith(cats[id].prefix));
@@ -159,8 +187,9 @@ function prepare(source: THREE.Object3D) {
     byte: prepareCat(scene, 'byte'),
   };
   const social = makeSocialSign();
-  scene.add(social);
-  return { scene, characters, social };
+  const recruitment=makeEmptyChairNotice();
+  scene.add(social,recruitment);
+  return { scene, characters, social, recruitment };
 }
 
 function PortalFrame({id}:{id:Portal}){
@@ -289,10 +318,13 @@ function Room(){
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
       catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
+      const signMaterials=new Set<THREE.Material>();
+      model.recruitment.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();signMaterials.add(o.material as THREE.Material)}});
+      for(const mat of signMaterials){if(mat instanceof THREE.MeshBasicMaterial)mat.map?.dispose();mat.dispose()}
     };
   },[model,actions,camera,setFrameloop,invalidate]);
   useEffect(()=>{
-    if (!hover || hover === 'social-x' || hover in portals) return;
+    if (!hover || hover === 'social-x' || hover === 'recruitment' || hover in portals) return;
     const { materials } = model.characters[hover as CatId];
     const tint = new THREE.Color(0x5d7141);
     materials.forEach(m => m.emissive.lerp(tint, .36));
@@ -342,6 +374,7 @@ function Room(){
     if(id){selectCat(id);return}
     if(encounter.current?.active)return;
     const portal=portalAt(e.object,e.point);if(portal){navigate(portal);return}
+    if(isRecruitmentHit(e.object,e.point)){location.assign(new URL('./recruitment/',location.href));return}
     if(e.object.userData.socialX)activateSocial();
   };
   return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
@@ -349,9 +382,16 @@ function Room(){
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY}}
       onPointerMove={(e:ThreeEvent<PointerEvent>)=>{e.stopPropagation();if(navigating.current || encounter.current?.active)return;
         const portal=portalAt(e.object,e.point);
-        setHover(portal??(e.object.userData.socialX?'social-x':e.object.userData.catId??null));
-        const tip=el('tooltip');tip.hidden=!portal;
-        if(portal){tip.textContent=portals[portal].label;tip.style.left=Math.max(8,Math.min(innerWidth-168,e.clientX+12))+'px';tip.style.top=Math.min(innerHeight-46,e.clientY+14)+'px';tip.dataset.effect=portals[portal].effect}
+        const recruitment=isRecruitmentHit(e.object,e.point);
+        setHover(portal??(recruitment?'recruitment':e.object.userData.socialX?'social-x':e.object.userData.catId??null));
+        const social=e.object.userData.socialX && xUrl;
+        const tip=el('tooltip');tip.hidden=!portal&&!recruitment&&!social;
+        if(portal||recruitment||social){
+          tip.textContent=portal?portals[portal].label:recruitment?'EMPTY CHAIR / READ THE NOTICE':'X / OPENS IN A NEW TAB';
+          tip.style.left=Math.max(8,Math.min(innerWidth-248,e.clientX+12))+'px';
+          tip.style.top=Math.min(innerHeight-46,e.clientY+14)+'px';
+          if(portal)tip.dataset.effect=portals[portal].effect;else delete tip.dataset.effect;
+        }
       }}
       onPointerOut={()=>{el('tooltip').hidden=true;if(!navigating.current)setHover(null)}}/>
     {hover && hover in portals && <PortalFrame id={hover as Portal}/>}

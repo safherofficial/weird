@@ -15,7 +15,12 @@ if(config.socialXUrl!==null){
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
 for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
-await cp(join(source,'index.html'),join(out,'index.html'));
+const renderSocial = async (file) => {
+ const html=await readFile(join(source,file),'utf8');
+ if(!config.socialXUrl || !html.includes('__OFFICIAL_X_PROFILE__'))throw Error('Missing official X profile for '+file);
+ await writeFile(join(out,file),html.replace('__OFFICIAL_X_PROFILE__',config.socialXUrl));
+};
+await renderSocial('index.html');
 await cp(join(source,'assets/portraits'),join(assets,'portraits'),{recursive:true});
 await cp(join(source,'assets/editorial'),join(assets,'editorial'),{recursive:true});
 await buildArtwork(root,source,assets);
@@ -27,6 +32,9 @@ for(const key of Object.keys(config.sections)){
  await mkdir(join(out,key),{recursive:true});await writeFile(join(out,key,'index.html'),page);
 }
 for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
+await mkdir(join(out,'recruitment'),{recursive:true});
+for(const file of ['pitch-template.txt','recruitment.css'])await cp(join(source,'recruitment',file),join(out,'recruitment',file));
+await renderSocial('recruitment/index.html');
 execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
 execFileSync('python3',[join(root,'ct/source_watch.py'),'--page',join(out,'breaking-trenches','index.html')],{stdio:'inherit'});
 // Use the publication engine's canonical staff cards, including approved dispatch links.
@@ -54,7 +62,7 @@ for(const [old,target] of Object.entries(config.redirects)){
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
-await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','privacy','terms',...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
+await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>https://safherofficial.github.io/weird/'+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://safherofficial.github.io/weird/sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
 await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:'true','process.env.NODE_ENV':'"production"'}});

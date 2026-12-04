@@ -8,6 +8,17 @@ const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
+const officialX='https://x.com/TrenchesGazette';
+await page.context().route(officialX,route=>route.fulfill({contentType:'text/html',body:'<title>Official X link fixture</title>'}));
+async function assertOfficialXPopup(activate) {
+  const parentURL=page.url();
+  const [popup]=await Promise.all([page.waitForEvent('popup'),activate()]);
+  await popup.waitForURL(officialX);
+  assert.equal(await popup.evaluate(()=>window.opener),null);
+  assert.equal(page.url(),parentURL);
+  await popup.close();
+}
+
 const errors=[];page.on('pageerror',err=>errors.push(err.message));
 try {
   await observeEncounter(page);
@@ -25,8 +36,7 @@ try {
   const camera=new THREE.PerspectiveCamera(44.5793,1280/720,.05,100);
   camera.position.set(0,5.65,16.8);camera.lookAt(0,2.52,-.17);camera.updateMatrixWorld(true);
   const sign=new THREE.Vector3(4.90,5.63,-4.24).project(camera);
-  await page.mouse.click((sign.x+1)*640,(1-sign.y)*360);
-  await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('official profile coming soon'));
+  await assertOfficialXPopup(()=>page.mouse.click((sign.x+1)*640,(1-sign.y)*360));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
   const dialog=page.locator('#profile-card');
   for(const [id,x,y] of [['boss',630,340],['wick',363,354],['byte',905,342]]){
@@ -75,11 +85,16 @@ try {
   await page.locator('#directory-toggle').click();
   const links=await page.locator('#routes a').evaluateAll(nodes=>nodes.map(n=>n.href));
   assert.equal(links.length,4);
-  await page.locator('#social-x').focus();await page.keyboard.press('Enter');
-  assert.match(await page.locator('#social-status').textContent(),/coming soon/i);
+  await page.locator('#social-x').focus();
+  await assertOfficialXPopup(()=>page.keyboard.press('Enter'));
+  assert.match(await page.locator('#social-status').textContent(),/opens in a new tab/i);
   assert.deepEqual(links.map(url=>new URL(url).pathname),['/breaking-trenches/','/rug-report/','/community/','/manifest/']);
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
   const origin='http://127.0.0.1:4173/';
+  await page.goto(origin+'recruitment/');
+  assert.match(await page.locator('.apply-steps').innerText(),/Follow @TrenchesGazette[\s\S]*in a DM/);
+  await assertOfficialXPopup(()=>page.getByRole('link',{name:/Open @TrenchesGazette on X/}).click());
+
   for(const width of [320,390,768,1024,1440,1920]){
     await page.setViewportSize({width,height:844});
     for(const route of ['breaking-trenches','rug-report','community','manifest']){

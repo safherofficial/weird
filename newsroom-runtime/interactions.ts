@@ -24,3 +24,15 @@ export function portalAt(mesh:Object3D,point:Vector3) {
     if(hit)return hit.id;
   }
 }
+
+// The GLB batches all props at the unoccupied front-left workstation into
+// one mesh. Native Blender bounds isolate the chair from the desk/drawers.
+const emptyChairGroup = 'EMPLOYEE_LEFT_FRONT_WebMesh';
+const emptyChairBounds = new Box3(new Vector3(-5.31,-.015,4.56),new Vector3(-3.54,1.37,6.14));
+export function isRecruitmentHit(mesh:Object3D,point:Vector3) {
+  for(let node:Object3D|null=mesh;node;node=node.parent) {
+    if(node.userData.recruitment === true)return true;
+    if(node.name === emptyChairGroup)return emptyChairBounds.containsPoint(point);
+  }
+  return false;
+}
