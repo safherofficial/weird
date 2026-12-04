@@ -195,6 +195,73 @@ class PublicationGateTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate([replace(path,value)],self.now)
 
+    def auto_rug(self):
+        a=self.automated()
+        cite="https://evidence.example.net/public-case"
+        a.update(section="rug-report",slug="fixture-rug",event_id="c"*64,
+                 case_status="DOCUMENTED",right_of_reply="Fixture response status: no public statement.")
+        a["paragraphs"][0]["text"]="The synthetic primary records describe an observed fictional incident."
+        a["sources"].append(dict(url=cite,label="Second fixture record",observed_at=a["reviewed_at"],
+                                 kind="primary",access="inspected"))
+        a["paragraphs"][0]["sources"].append(cite)
+        return a
+
+    def test_automated_community_and_documented_rug_route_only_to_their_desks(self):
+        community=self.automated()
+        community.update(section="community",slug="fixture-community")
+        rug=self.auto_rug()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for section in SECTIONS:
+                (root/section).mkdir()
+                (root/section/"index.html").write_text("<!--APPROVED-START--><!--APPROVED-END-->"+("<!--ROSTER-START--><!--ROSTER-END-->" if section=="breaking-trenches" else ""))
+            ledger=root/"ledger.json"
+            ledger.write_text(json.dumps([community,rug]))
+            self.assertEqual(publish(ledger,root),2)
+            desk=(root/"community/index.html").read_text()
+            case=(root/"rug-report/index.html").read_text()
+            self.assertIn('href="#fixture-community"',desk)
+            self.assertNotIn("fixture-rug",desk)
+            self.assertIn('href="#fixture-rug"',case)
+            self.assertIn("DOCUMENTED",case)
+            self.assertIn("AUTOMATED EDITORIAL REVIEW",case)
+            self.assertNotIn("fixture-community",case)
+            self.assertNotIn('fixture-rug',(root/"breaking-trenches/archive/index.html").read_text())
+            self.assertNotIn('fixture-community',(root/"breaking-trenches/index.html").read_text())
+
+    def test_automated_rug_blocks_weak_sources_accusations_and_pending_cases(self):
+        for variant in ("status","allegation","one","same-host","unused","no-reply"):
+            a=self.auto_rug()
+            if variant=="status":
+                a["case_status"]="DISPUTED"
+            elif variant=="allegation":
+                a["paragraphs"][1]["kind"]="ALLEGATION"
+            elif variant=="one":
+                a["sources"].pop();a["paragraphs"][0]["sources"].pop()
+            elif variant=="same-host":
+                url="https://www.example.org/second"
+                a["sources"][1]["url"]=url
+                a["paragraphs"][0]["sources"][1]=url
+            elif variant=="unused":
+                a["paragraphs"][0]["sources"].pop()
+            else:
+                del a["right_of_reply"]
+            with self.subTest(variant=variant):
+                with self.assertRaises(ValueError):validate([a],self.now)
+
+    def test_auto_no_desk_duplication_or_static_anchor_collision(self):
+        other=self.automated();other.update(section="community",slug="fixture-community")
+        with self.assertRaisesRegex(ValueError,"across desks"):
+            validate([self.automated(),other],self.now)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for section in SECTIONS:
+                (root/section).mkdir()
+                (root/section/"index.html").write_text('<div id="fixture-community"></div><!--APPROVED-START--><!--APPROVED-END--><!--ROSTER-START--><!--ROSTER-END-->')
+            ledger=root/"ledger.json";ledger.write_text(json.dumps([other]))
+            with self.assertRaisesRegex(ValueError,"collides"):
+                publish(ledger,root)
+
     def test_archive_approved_only_and_escape(self):
         from ct.archive import render_archive
         from ct.publish import SITE,wire_front

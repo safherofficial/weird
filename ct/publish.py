@@ -30,6 +30,8 @@ SLUG = re.compile(r"[a-z0-9][a-z0-9-]{2,99}\Z")
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 AUTO_REVIEWER = "WEIRD Editorial System"
 AUTO_MAX_AGE = dt.timedelta(days=3)
+AUTO_SECTIONS = frozenset(SECTIONS)
+AUTO_RUG_MIN_HOSTS = 2
 AUTO_FIELDS = {
     "slug", "section", "approval", "reviewer", "reviewed_at", "published_at", "event_at",
     "headline", "dek", "byline", "angle", "topic", "author_id", "artwork_id", "share_text",
@@ -62,7 +64,7 @@ def timestamp(value):
 def validate(articles, now=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     require(isinstance(articles,list),"Approved ledger must be a list")
-    ids=set(); fingerprints=set(); events=set()
+    ids=set(); fingerprints=set(); events=set(); automated_events=set()
     for a in articles:
         require(isinstance(a,dict),"Article must be an object")
         slug=a.get("slug",""); section=a.get("section")
@@ -78,13 +80,19 @@ def validate(articles, now=None):
         published=timestamp(a.get("published_at")); reviewed=timestamp(a.get("reviewed_at")); event=timestamp(a.get("event_at"))
         require(event<=published and reviewed<=published<=now,"Invalid editorial chronology")
         if auto:
-            require(section==WIRE and not ({"case_status","right_of_reply"} & a.keys()),"Case files cannot be auto-published")
+            require(section in AUTO_SECTIONS,"Desk does not accept automatic releases")
+            if section=="rug-report":
+                require(a.get("case_status")=="DOCUMENTED","Only documented case files can be auto-published")
+                require(valid_text(a.get("right_of_reply"),10,1000),"Document the right-of-reply or public response status")
+            else:
+                require(not ({"case_status","right_of_reply"} & a.keys()),"Case fields belong to Rug Report")
             require(published-reviewed<=AUTO_MAX_AGE,"Automated decision needs a fresh review")
-            require(set(a)<=AUTO_FIELDS,"Unpublished or unsupported fields in release record")
+            allowed=AUTO_FIELDS | ({"case_status","right_of_reply"} if section=="rug-report" else set())
+            require(set(a)<=allowed,"Unpublished or unsupported fields in release record")
         require(valid_text(a.get("headline"),8,200) and valid_text(a.get("dek"),12,500),"Headline and subtitle required")
         require(valid_text(a.get("byline"),3,100) and valid_text(a.get("angle"),35,2000),"Byline and original editorial angle required")
-        if section==WIRE:
-            require(a.get("topic") in TOPICS,"Invalid Breaking Trenches topic")
+        if auto or section==WIRE:
+            require(a.get("topic") in TOPICS,"Invalid editorial topic")
             author_for(a)
             artwork_for(a)
             require("share_text" not in a or valid_share_text(a["share_text"]),"Invalid reviewed share text")
@@ -93,6 +101,9 @@ def validate(articles, now=None):
         require(isinstance(event_id,str) and HEX.fullmatch(event_id),"Event fingerprint required")
         require((event_id,section) not in events,"Duplicate event in section")
         events.add((event_id,section))
+        if auto:
+            require(event_id not in automated_events,"Duplicate automated event across desks")
+            automated_events.add(event_id)
         paragraphs=a.get("paragraphs")
         require(isinstance(paragraphs,list) and len(paragraphs)>=3,"A complete article requires at least three paragraphs")
         sources=a.get("sources")
@@ -117,7 +128,7 @@ def validate(articles, now=None):
                         primary.add(source["url"])
         if auto:
             require(primary,"Automated release needs a directly inspected primary source outside X")
-        kinds=set(); prose=[]
+        kinds=set(); prose=[]; cited_primary=set()
         for p in paragraphs:
             require(isinstance(p,dict) and p.get("kind") in KINDS and valid_text(p.get("text"),25),"Invalid labelled paragraph")
             refs=p.get("sources",[])
@@ -129,12 +140,17 @@ def validate(articles, now=None):
                         "Unsupported paragraph or allegation in an automated release")
                 require(set(refs)<=inspected,"Referenced-only links cannot support automated copy")
                 if p["kind"]=="VERIFIED FACT":
-                    require(bool(set(refs)&primary),"Verified fact must cite inspected primary evidence outside X")
+                    actual=set(refs)&primary
+                    require(bool(actual),"Verified fact must cite inspected primary evidence outside X")
+                    cited_primary.update(actual)
             kinds.add(p["kind"]); prose.append(p["text"])
         require("VERIFIED FACT" in kinds and "EDITORIAL INTERPRETATION" in kinds,"Separate factual reporting and satire")
         if auto:
             require(paragraphs[0]["kind"]=="VERIFIED FACT" and "UNKNOWN" in kinds,
                     "Lead with a verified fact and state the limitations")
+            if section=="rug-report":
+                hosts={urlsplit(url).hostname.lower().rstrip(".").removeprefix("www.") for url in cited_primary}
+                require(len(hosts)>=AUTO_RUG_MIN_HOSTS,"Automated Rug Report requires two directly cited primary source hosts")
         if "ALLEGATION" in kinds or section=="rug-report":
             require(a.get("case_status") in STATUSES and valid_text(a.get("right_of_reply"),10,2000),"Case status and right of reply required")
         normalized=" ".join(" ".join(prose).lower().split())
@@ -151,7 +167,9 @@ def render_article(a):
     paragraphs="".join(f'<p><strong class="article-type">{esc(p["kind"])}</strong> {esc(p["text"])}'+(" <small>["+ "; ".join(link(u,source_names[u]) for u in p.get("sources",[]))+"]</small>" if p.get("sources") else "")+"</p>" for p in a["paragraphs"])
     receipts="".join(f'<li>{link(s["url"],s["label"])} · {esc(s["observed_at"])}</li>' for s in a["sources"])
     case=f'<p><strong>{esc(a["case_status"])}</strong> · {esc(a["right_of_reply"])}</p>' if a.get("case_status") and a.get("right_of_reply") else ""
-    return f'<article id="{esc(a["slug"])}"><p class="article-type">REVIEWED EDITION · <time datetime="{esc(a["published_at"])}">{esc(a["published_at"][:10])}</time></p><h3>{esc(a["headline"])}</h3><p class="dek">{esc(a["dek"])}</p><p>By {esc(a["byline"])}</p>{case}{paragraphs}<p><strong>Editorial angle:</strong> {esc(a["angle"])}</p><details><summary>Sources and receipts</summary><ul>{receipts}</ul></details></article>'
+    slug=esc(a["slug"],quote=True)
+    label="AUTOMATED EDITORIAL REVIEW" if a.get("approval")=="AUTO_APPROVED" else "REVIEWED EDITION"
+    return f'<article id="{slug}"><p class="article-type">{label} · <time datetime="{esc(a["published_at"])}">{esc(a["published_at"][:10])}</time></p><h3>{esc(a["headline"])}</h3><p class="dek">{esc(a["dek"])}</p><p>By {esc(a["byline"])} · <a href="#{slug}">Permalink</a></p>{case}{paragraphs}<p><strong>Editorial angle:</strong> {esc(a["angle"])}</p><details><summary>Sources and receipts</summary><ul>{receipts}</ul></details></article>'
 
 def article_url(a):
     return SITE+WIRE+"/articles/"+a["slug"]+"/"
@@ -221,6 +239,9 @@ def publish(ledger, output):
         content=page.read_text(encoding="utf-8")
         require(len(MARKER.findall(content))==1,"Missing or duplicate publication marker: "+section)
         selected=sorted((a for a in articles if a["section"]==section),key=lambda a:timestamp(a["published_at"]),reverse=True)
+        template=MARKER.sub("",content)
+        static_ids=set(re.findall(r"""\bid=["']([^"']+)["']""",template))
+        require(not (static_ids & {a["slug"] for a in selected}),"Article slug collides with an existing page anchor: "+section)
         if section==WIRE:
             wire=selected
             body=wire_front(selected)

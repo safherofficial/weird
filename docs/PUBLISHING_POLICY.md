@@ -6,9 +6,18 @@ Look for original announcements and relevant coverage on X first. Read the under
 
 ## Automatic publishing
 
-The editorial agent researches, chooses a cat and writes in its voice. It checks each fact against inspected sources, dates the receipts, and reads the title, deck and share line against the same evidence. It does not publish market calls, unverified allegations, private information, individual misconduct claims or Rug Report case files. Those are skipped, not sent for automatic approval. No article is owed on any particular day. Fictional anecdotes are explicitly labelled as satire. Missing evidence, contradictory sources or unclear scope mean no publication.
+The editorial agent researches, chooses a cat and writes in its voice. It checks each fact against inspected sources, dates the receipts, and reads the title, deck and share line against the same evidence. It does not automatically publish market calls, unverified allegations, investigations targeting people or wallets, private information, reader submissions, or claims of individual misconduct. Those are skipped, not sent for automatic approval. No article is owed on any particular day. Fictional anecdotes are explicitly labelled as satire. Missing evidence, contradictory sources or unclear scope mean no publication.
 
-Only a final low-risk Breaking Trenches article enters the public ledger at `ct/approved.json`, with `AUTO_APPROVED` and `WEIRD Editorial System`, not a human's name. Source records contain public citations and their inspection dates. A verified statement needs a linked, inspected primary source outside X, and the article needs a separate statement of its limitations. The build validates these required fields; it cannot judge whether a source actually supports the prose. The editorial agent must do that before writing the release record. GitHub Pages builds, tests and publishes the resulting site. X sharing stays user-initiated. A mistaken or withdrawn article can be removed or corrected through the release ledger and rebuilt; external copies are not controlled.
+Only a final qualifying article for Breaking Trenches, Community or Rug Report enters the public ledger at `ct/approved.json`, with `AUTO_APPROVED` and `WEIRD Editorial System`, not a human's name. Source records contain public citations and their inspection dates. A verified statement needs a linked, inspected primary source outside X, and the article needs a separate statement of its limitations. The build validates these required fields; it cannot judge whether a source actually supports the prose. The editorial agent must do that before writing the release record. GitHub Pages builds, tests and publishes the resulting site. X sharing stays user-initiated. A mistaken or withdrawn article can be removed or corrected through the release ledger and rebuilt; external copies are not controlled.
+
+## Desk rules
+
+- **Breaking Trenches:** timely, source-linked news and satire.
+- **Community:** editorial analysis of shared culture and reader-facing explainers, grounded in public evidence. No individual submissions, reports, unpublished stories, or personal postmortems feed the publishing pipeline.
+- **Rug Report:** factual, low-risk public case files only. A case must be `DOCUMENTED` with at least two directly checked independent primary sources outside X, both cited in the verified prose. Examples are an official public post-mortem and a separate public audit or an independently inspected public transaction record. Two domains syndicating one statement are not independent; the validator checks distinct hosts but the editorial agent must confirm actual independence. Report the scope of the evidence and the status of any public response honestly. Do not equate transaction evidence with identity, intent, or guilt; do not contact anyone.
+- **Manifest:** permanent text, not an automatic publishing desk.
+
+Community and Rug Report use permanent article anchors on their respective pages; the Breaking Trenches article archive remains separate.
 
 ## Private by default
 
