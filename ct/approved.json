@@ -618,5 +618,56 @@
         "text": "We read the configured rate, not trade receipts. The samples do not establish the exact activation time, the fee paid by any one trader, whether the setting stayed at 1%, or whether it changed who bought first."
       }
     ]
+  },
+  {
+    "slug": "pyth-corporate-actions-red-candle",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T21:48:58Z",
+    "published_at": "2026-12-04T21:48:58Z",
+    "event_at": "2026-12-04T21:48:58Z",
+    "headline": "Not every red candle is a dump. Pyth expanded the paperwork.",
+    "dek": "Pyth says its corporate-actions feed now covers more than 7,500 US securities. Split data explains a price change; it doesn’t change what a token pays.",
+    "topic": "Platform updates",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "A price feed can report the correct price per share and still make a split look like a crash if the chart misses the change in share count. An event record helps explain the chart; it does not determine the rights of a token holder.",
+    "event_id": "12e0260237b21395e40fc8ebb10f1a3e99bc1a660afa79601705c7ba4c9bc530",
+    "share_text": "Not every red candle is a dump. Pyth expanded the paperwork.",
+    "sources": [
+      {
+        "url": "https://www.pyth.network/blog/corporate-actions-now-live-for-over-7-500-us-securities",
+        "label": "Pyth Network: December 4 coverage announcement",
+        "observed_at": "2026-12-04T21:48:58Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://docs.pyth.network/pro/corporate-actions",
+        "label": "Pyth Developer Hub: corporate-action records and split ratios",
+        "observed_at": "2026-12-04T21:48:58Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "On December 4, Pyth said it had expanded its subscription add-on for US corporate actions to more than 7,500 securities. Its public API documentation describes records for events such as cash dividends, stock splits and ticker changes. For splits, it records how many new shares replace the old ones, so software can compare prices on the same basis on either side of the change.",
+        "sources": [
+          "https://www.pyth.network/blog/corporate-actions-now-live-for-over-7-500-us-securities",
+          "https://docs.pyth.network/pro/corporate-actions"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte snapped one biscuit into two and logged the split. Wick’s chart showed a 50% collapse in biscuit size. He typed RUG in the incident box. Byte weighed both pieces together and deleted the alert. The total biscuit was unchanged, excluding the corner Wick had eaten while the chart refreshed."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We checked the announcement and public documentation, not the subscriber feed or any protocol’s integration. A corporate-action record describes the underlying security; it does not show whether a particular on-chain product passes a payout or adjustment to its holders."
+      }
+    ]
   }
 ]
