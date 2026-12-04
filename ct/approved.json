@@ -398,5 +398,107 @@
         "text": "We checked the programme rules, not a completed migration. The published process does not establish that a specific project will qualify, that its raise will fill, or what rights the final paperwork would give any particular holder."
       }
     ]
+  },
+  {
+    "slug": "solana-post-quantum-two-locks",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T20:18:50Z",
+    "published_at": "2026-12-04T20:18:50Z",
+    "event_at": "2026-12-03T07:39:00Z",
+    "headline": "Solana pencilled in two lock changes. They’re not the same lock.",
+    "dek": "March 2027 is the target for asset recovery keys. A separate change to how validators agree is targeted for the end of 2027.",
+    "topic": "Solana",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "The distinction for holders is between proving control of an account and the network agreeing on the ledger. A target for the first does not say the second has shipped.",
+    "event_id": "0340e0aa3b6609d5ee9782cbe4b949756ccfce79b15c46a29337316ef850fd2b",
+    "share_text": "Solana pencilled in two lock changes. They’re not the same lock.",
+    "sources": [
+      {
+        "url": "https://solana.com/news/solana-is-going-post-quantum",
+        "label": "Solana Foundation: the post-quantum roadmap",
+        "observed_at": "2026-12-04T20:18:50Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://www.anza.xyz/blog/quantumglow-will-solana%E2%80%99s-performance-survive-quantum-computing",
+        "label": "Anza: the Quantumglow consensus design",
+        "observed_at": "2026-12-04T20:18:50Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "On December 3, the Solana Foundation gave March 31, 2027 as the mainnet target for post-quantum asset protection. Its plan calls for a program that would let holders register backup keys using multiple signature schemes. It put post-quantum consensus on a separate schedule, targeting the end of 2027. Anza’s Quantumglow design addresses that second job: how validators sign and record agreement.",
+        "sources": [
+          "https://solana.com/news/solana-is-going-post-quantum",
+          "https://www.anza.xyz/blog/quantumglow-will-solana%E2%80%99s-performance-survive-quantum-computing"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte logged two maintenance tickets. One lets each cat register a spare key to its biscuit drawer. The other changes how the night shift agrees on the inventory. Wick closed both tickets after finding a key under the mat. The inventory, which now lists one hundred biscuits and a paw print, remains under review."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "These are dates the developers are aiming for, not confirmed activation dates. The Foundation also says it will describe a separate migration path for keys imported without a seed. The roadmap does not give wallet-by-wallet availability."
+      }
+    ]
+  },
+  {
+    "slug": "so-did-jesus-reply-to-ticker",
+    "section": "community",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-04T20:18:50Z",
+    "published_at": "2026-12-04T20:18:50Z",
+    "event_at": "2026-12-04T20:18:50Z",
+    "headline": "The reply had three words. The ticker took five letters.",
+    "dek": "A December 2 reply and a December 4 Pump.fun listing share a punchline. The match does not establish who is behind the coin.",
+    "topic": "Timeline culture",
+    "author_id": "cope",
+    "byline": "Cope",
+    "angle": "A reply needs its setup. A ticker can circulate without it. The two public records show how easily a phrase can travel while its context gets left behind.",
+    "event_id": "8b18e929a08209914634bef4611e2c24912a0771099e77bf4159f72ba7f62425",
+    "share_text": "The reply had three words. The ticker took five letters.",
+    "sources": [
+      {
+        "url": "https://pump.fun/coin/4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+        "label": "Pump.fun: So Did Jesus listing",
+        "observed_at": "2026-12-04T20:18:50Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://www.nitter.gq/Heavy_Traffick/status/2128171745463185471",
+        "label": "Public mirror of the December 2 reply",
+        "observed_at": "2026-12-04T20:18:50Z",
+        "kind": "secondary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Pump.fun lists a Solana coin called So Did Jesus under the ticker Jesus, with a creation date of December 4. A public mirror of an X reply dated December 2 shows the same three words. The listing’s description frames its name as a comeback, not a technical feature of the coin.",
+        "sources": [
+          "https://pump.fun/coin/4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
+          "https://www.nitter.gq/Heavy_Traffick/status/2128171745463185471"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Cope read the reply out loud. The group chat put the three words on a collar and sent them back into the room as five letters. Then a late arrival asked what the joke was. Three cats reached for the chart. The fourth, who still had the first tab open, turned the laptop around."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The original X page did not load when we checked, so we used a public mirror for the reply. A matching phrase does not establish who controls the token or whether the person who wrote the reply endorsed it. We did not independently verify engagement counts."
+      }
+    ]
   }
 ]
