@@ -152,3 +152,31 @@ body[data-desk=club]{--bg:#100d16}
 body[data-desk=manifest]{--bg:#14100c}
 body.legal-page{--bg:#101012;--accent:#cacad1;--line:#39393f;background:var(--bg)}
 .legal-page a:focus-visible{outline-color:var(--accent)}
+
+/* Manifest uses the shared desk grid, edition and rail, with its own amber identity. */
+body[data-desk=manifest] .manifest-hero h1{font-size:clamp(2.5rem,5.8vw,5.4rem);line-height:.96}
+.manifest-hero h1>span{display:block}
+body[data-desk=manifest] .manifest-motto{font:italic clamp(1.15rem,2.1vw,1.67rem)/1.45 var(--serif);color:var(--accent);border-inline-start:2px solid var(--accent);padding-inline-start:14px}
+.manifest-read{display:inline-flex;gap:.65rem;align-items:center;margin-top:1.35rem}
+.manifest-portrait{margin:0;width:100%;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 19%,var(--bg));padding:10px;overflow:hidden}
+.manifest-portrait .chief-portrait{aspect-ratio:1200/630;object-position:center}
+.manifest-portrait figcaption{padding:10px 4px 2px;display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.manifest-portrait figcaption strong{font:700 .95rem var(--sans)}
+.manifest-portrait figcaption span{color:var(--accent);font:700 .66rem var(--mono);letter-spacing:.09em}
+.manifest-edition .manifest-card{border-top:2px solid var(--accent)}
+.manifest-edition .manifest-copy{margin:0;max-width:65ch;font:clamp(1rem,1.5vw,1.18rem)/1.65 var(--serif)}
+.manifest-card .manifest-passage+.manifest-passage{border-top:1px solid var(--line);margin-top:1.2em;padding-top:1.12em}
+.manifest-card .manifest-copy p:not(.dek){margin:0;line-height:1.65;color:var(--text)}
+.manifest-card .manifest-copy p:not(.dek)+p{margin-top:.38em}
+.manifest-card .manifest-copy p:first-child::first-letter{font-size:inherit;color:inherit}
+.manifest-card .manifest-passage:first-child p:first-child{color:var(--accent);font-size:1.35em;font-style:italic;margin-bottom:.3em}
+.manifest-edition .manifest-principles{margin:0;width:100%;max-width:none;min-width:0}
+.manifest-edition .manifest-principles h2{color:var(--accent);font:700 .8rem/1.35 var(--mono);letter-spacing:.055em;margin:0 0 .85rem}
+.manifest-edition .manifest-principles ol{margin:0}
+.manifest-edition .manifest-principles li{gap:.65rem;padding:.7rem 0}
+.manifest-edition .manifest-principles li strong{font-size:.77rem;line-height:1.35}
+.manifest-edition .manifest-principles li:last-child{padding-bottom:0}
+@media(max-width:720px){
+  body[data-desk=manifest] .manifest-hero h1{font-size:clamp(2.32rem,9vw,4.2rem)}
+  .manifest-portrait{max-width:440px;margin-inline:0 auto}
+}
