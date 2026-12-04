@@ -70,7 +70,7 @@ def choose_fresh_output_paths(output_dir):
 SCRIPT_DIR = resolve_script_dir()
 BRAND_FILE = SCRIPT_DIR.parent / "newsroom-runtime" / "brand.json"
 BRAND = json.loads(BRAND_FILE.read_text(encoding="utf-8")) if BRAND_FILE.is_file() else {
-    "name": "HISSWIRE", "subtitle": "The trenches gazette", "positioning": "INDEPENDENT DEGEN MEDIA",
+    "name": "HISSWIRE", "subtitle": "The trenches gazette",
 }
 OUTPUT_DIR = make_safe_output_dir(SCRIPT_DIR)
 BLEND_PATH, GLB_PATH, PREVIEW_PATH = choose_fresh_output_paths(OUTPUT_DIR)
@@ -1122,8 +1122,6 @@ def build_environment():
     title.data.space_character = 1.20
     subtitle = text_obj("Masthead_Subtitle", BRAND["subtitle"], (0, 4.105, 5.43), 0.29, mats["lime"], graphics)
     subtitle.data.shear = 0.12
-    positioning = text_obj("Masthead_Positioning", BRAND["positioning"], (0, 4.105, 5.14), 0.185, mats["lime"], graphics)
-    positioning.data.space_character = 1.12
 
     # Auxiliary wall graphics: old-school bulletin board / daily dispatches.
     bevelled_box("Bulletin_Left_Frame", (-4.65, 4.24, 3.92), (2.55, 0.16, 1.55), mats["brass"], graphics, 0.08, 4)

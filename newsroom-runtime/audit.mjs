@@ -28,8 +28,10 @@ for(const url of urls){
     assert.ok(text.includes('<meta '+attr+'="'+key+'" content="'+brand.name+'">'),'brand metadata '+path);
   }
   if(text.includes('class="brand"')){
-    assert.ok(text.includes('<strong>'+brand.name+'</strong><small>'+brand.subtitle+'<br>'+brand.positioning+'</small>'),'masthead identity '+path);
+    const positioning=path ? '<br>'+brand.positioning : '';
+    assert.ok(text.includes('<strong>'+brand.name+'</strong><small>'+brand.subtitle+positioning+'</small>'),'masthead identity '+path);
   }
+  if(!path)assert.ok(!text.includes(brand.positioning),'positioning is reserved for internal sections');
   const imageURL=text.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
   assert.ok(imageURL?.startsWith(canonical+'assets/social/'),'social image URL '+path);
   assert.ok((await stat(join(root,imageURL.slice(canonical.length)))).isFile(),'missing social card '+path);
