@@ -11,7 +11,13 @@ page.setDefaultTimeout(20000);
 const errors=[];page.on('pageerror',err=>errors.push(err.message));
 try {
   await observeEncounter(page);
-  await page.goto('http://127.0.0.1:4173/');
+  for(let attempt=0;;attempt++){
+    try {await page.goto('http://127.0.0.1:4173/'); break;}
+    catch(error){
+      if(attempt>=25 || !String(error).includes('ERR_CONNECTION_REFUSED'))throw error;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+  }
   await page.waitForFunction(()=>document.querySelector('#loader').hidden,{},{timeout:90000});
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const canvas=await page.locator('canvas').boundingBox();

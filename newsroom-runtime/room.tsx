@@ -57,7 +57,7 @@ const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
 const homePosition = new THREE.Vector3(0,5.65,16.8);
 const homeTarget = new THREE.Vector3(0,2.52,-.17);
 const homeOffset = homePosition.clone().sub(homeTarget);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const locationOf = (o:THREE.Object3D) => new THREE.Box3().setFromObject(o);
 
 // Wall-mounted sign. The Blender upper inset occupies y=2.55..6.55,
@@ -172,7 +172,7 @@ function PortalFrame({id}:{id:Portal}){
   useEffect(()=>()=>edges.dispose(),[edges]);
   const steam=useRef<THREE.Group>(null);
   const mist=useMemo(()=>{
-    if(id!=='community' || reduced)return null;
+    if(id!=='community' || motion.matches)return null;
     const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
     const ctx=canvas.getContext('2d')!;
     const fade=ctx.createRadialGradient(16,16,0,16,16,16);
@@ -193,7 +193,7 @@ function PortalFrame({id}:{id:Portal}){
   return <><lineSegments position={new THREE.Vector3(...cfg.center)} geometry={edges} raycast={()=>{}}>
     <lineBasicMaterial color={cfg.color} transparent opacity={.55}/>
   </lineSegments>
-  {id==='community' && !reduced && <group ref={steam} position={new THREE.Vector3(...cfg.center)}>
+  {id==='community' && !motion.matches && <group ref={steam} position={new THREE.Vector3(...cfg.center)}>
     {[0,1,2].map(i=><sprite key={i} raycast={()=>{}}><spriteMaterial map={mist} color="#eddfce" transparent depthWrite={false} opacity={0}/></sprite>)}
   </group>}</>;
 }
@@ -221,7 +221,7 @@ function Room(){
       stage.dataset.camera='ready';
       done?.();
     }
-    if(reduced){
+    if(motion.matches){
       control.target.copy(focus);camera.position.copy(position);control.update();settled();
       return;
     }
@@ -273,13 +273,15 @@ function Room(){
     };
     window.addEventListener('pageshow',returned);
     const stop=()=>{if(!navigating.current && !encounter.current?.active)cameraAnim.current?.kill()};control.addEventListener('start',stop);
-    if(!reduced)for(const action of Object.values(actions))action?.play();
+    if(!motion.matches)for(const action of Object.values(actions))action?.play();
     control.update();camera.updateMatrixWorld();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
-    const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':reduced?'demand':'always')};
+    const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':motion.matches?'demand':'always')};
+    const motionChanged=()=>{meeting.reset();visibility();invalidate();};
+    motion.addEventListener('change',motionChanged);
     document.addEventListener('visibilitychange',visibility);visibility();
-    return ()=>{document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
+    return ()=>{motion.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
       window.removeEventListener('pageshow',returned);meeting.destroy();encounter.current=null;
       roster.removeEventListener('click',choose);directoryButton.removeEventListener('click',meeting.dismiss);
       cameraAnim.current?.kill();
@@ -297,7 +299,8 @@ function Room(){
     return () => { materials.forEach(m => m.emissive.copy(m.userData.restGlow)); };
   },[hover,model]);
   useFrame(({clock,gl},dt)=>{
-    if(!reduced){
+    encounter.current?.tick();
+    if(!motion.matches){
       const t=clock.elapsedTime;
       catIds.forEach((id, i) => {
         if(encounter.current?.active===id)return;

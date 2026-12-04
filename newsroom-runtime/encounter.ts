@@ -50,6 +50,7 @@ export function createEncounter(camera:PerspectiveCamera, control:OrbitControls,
   const defaultHint = 'Meet the cats or explore the sign, litter tray, coffee machine and policy board.';
   let phase:Phase='WORKING', active:CatId|null=null, queued:CatId|null=null;
   let saved:Shot|null=null, trigger:HTMLElement|null=null, animation:Timeline|undefined;
+  let started=0;
   const frame={focus:0,turn:0,light:0};
   const aim=new Vector3(), eye=new Vector3(), facing=new Quaternion(), tint=new Color();
 
@@ -158,7 +159,8 @@ export function createEncounter(camera:PerspectiveCamera, control:OrbitControls,
       Object.assign(frame,{focus:1,turn:1,light:1});
       draw(); reveal(id); return;
     }
-    const t=animation=gsap.timeline({defaults:{ease:'sine.inOut'},onUpdate:draw});
+    started=performance.now();
+    const t=animation=gsap.timeline({paused:true,defaults:{ease:'sine.inOut'},onUpdate:draw});
     t.to(rig.pose.rotation,{x:-.028,duration:.10},0)
       .call(()=>state('TURNING'),[],.10)
       .to(frame,{turn:1,duration:perf.turn},.10)
@@ -178,12 +180,18 @@ export function createEncounter(camera:PerspectiveCamera, control:OrbitControls,
     state('PROFILE_CLOSING');
     dialog.dataset.closing='true';
     if(reduced()) {finish(true);return;}
-    const t=animation=gsap.timeline({defaults:{ease:'sine.inOut'},onUpdate:draw,onComplete:()=>finish(true)});
+    started=performance.now();
+    const t=animation=gsap.timeline({paused:true,defaults:{ease:'sine.inOut'},onUpdate:draw,onComplete:()=>finish(true)});
     const start=dialog.open ? .09 : 0;
     t.call(()=>{if(dialog.open) dialog.close(); state('RETURNING');},[],start)
       .to(frame,{focus:0,turn:0,light:0,duration:.36},start)
       .to(rig.pose.rotation,{x:0,y:0,z:0,duration:.25},start);
     if(rig.glasses)t.to(rig.glasses.rotation,{x:0,y:0,z:0,duration:.17},start);
+  }
+  // Drive GSAP from the existing render loop. A dropped GPU frame must not extend
+  // the interaction through GSAP's global lag smoothing.
+  function tick() {
+    if(animation && phase!=='PROFILE_OPEN') animation.totalTime((performance.now()-started)/1000,false);
   }
   function dismiss() {queued=null;close();}
   function reset() {queued=null; if(active)finish(false);}
@@ -196,7 +204,7 @@ export function createEncounter(camera:PerspectiveCamera, control:OrbitControls,
   window.addEventListener('resize',draw);
   window.addEventListener('pagehide',reset);
   state('WORKING');
-  return {select,dismiss,reset,get active(){return active;},destroy(){
+  return {select,dismiss,reset,tick,get active(){return active;},destroy(){
     reset();button.removeEventListener('click',dismiss);window.removeEventListener('keydown',key);
     window.removeEventListener('resize',draw);window.removeEventListener('pagehide',reset);
   }};
