@@ -65,6 +65,8 @@ const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>'+publicBase+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
+// Direct-link Devnet preview; intentionally excluded from navigation and sitemap.
+await cp(join(source,'forge-208986f3c13c44f7fc574be9'),join(out,'forge-208986f3c13c44f7fc574be9'),{recursive:true});
 await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+publicBase+'sitemap.xml\n');
 await cp(join(here,'node_modules/three/examples/jsm/libs/draco/gltf'),join(assets,'draco'),{recursive:true});
 await esbuild.build({entryPoints:[join(here,'room.tsx')],outfile:join(assets,'newsroom.js'),bundle:true,minify:true,format:'esm',target:'es2020',jsx:'automatic',define:{NATIVE_DRACO:'true','process.env.NODE_ENV':'"production"'}});

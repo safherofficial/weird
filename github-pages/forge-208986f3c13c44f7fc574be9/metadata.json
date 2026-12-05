@@ -1,0 +1,37 @@
+{
+  "name": "Character Forge Live: Tabby",
+  "symbol": "CFORGE",
+  "description": "HISSWIRE Character Forge Live. Devnet test collectible, without monetary value.",
+  "image": "https://hisswire.xyz/forge-208986f3c13c44f7fc574be9/cover.png",
+  "animation_url": "https://hisswire.xyz/forge-208986f3c13c44f7fc574be9/tabby.glb",
+  "attributes": [
+    {
+      "trait_type": "Network",
+      "value": "Solana Devnet"
+    },
+    {
+      "trait_type": "Prototype",
+      "value": "TABBY"
+    },
+    {
+      "trait_type": "Body",
+      "value": "1.25"
+    }
+  ],
+  "properties": {
+    "category": "vr",
+    "files": [
+      {
+        "uri": "https://hisswire.xyz/forge-208986f3c13c44f7fc574be9/cover.png",
+        "type": "image/png"
+      },
+      {
+        "uri": "https://hisswire.xyz/forge-208986f3c13c44f7fc574be9/tabby.glb",
+        "type": "model/gltf-binary"
+      }
+    ]
+  },
+  "integrity": {
+    "model_sha256": "f4094b4c8817d5ab7ee277e105d1ae6b2c2d9394d559e2eddc3b34a769ec12f6"
+  }
+}
