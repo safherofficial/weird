@@ -770,5 +770,99 @@
         "text": "The ballot was active when checked. No funding result or launch date was verified. The published plan puts feasibility and legal review first, with testing and audits before the pool’s mainnet milestone. The proposal is not evidence that the planned protections already work."
       }
     ]
+  },
+  {
+    "slug": "walletconnect-solana-request-not-signature",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-05T00:20:12Z",
+    "published_at": "2026-12-05T00:20:12Z",
+    "event_at": "2026-12-05T00:20:12Z",
+    "headline": "WalletConnect adds Solana. The agent still can’t sign.",
+    "dek": "The early-access tool can read SOL and USDC balances and prepare transfers. Solana swaps are out, and the wallet still has to approve.",
+    "topic": "Platform updates",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "Preparing a transaction and signing it are distinct jobs. Support for one chain also does not imply support for every action or token on it.",
+    "event_id": "5f55a033f16d3341efb30cb0381e6aa16fb33509661347794a0b36dc81d91a4c",
+    "share_text": "WalletConnect adds Solana. The agent still can’t sign.",
+    "sources": [
+      {
+        "url": "https://docs.walletconnect.com/agents/mcp",
+        "label": "WalletConnect documentation: Solana coverage and wallet approval",
+        "observed_at": "2026-12-05T00:20:12Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "WalletConnect’s early-access documentation now lists Solana for SOL and USDC balance checks and transfer requests, but not swaps. The service can prepare a transfer; it does not hold signing keys, and the user still approves the request in the wallet app.",
+        "sources": [
+          "https://docs.walletconnect.com/agents/mcp"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte built a mechanical paw that fills out a tuna requisition. It can count the tins and write the delivery address. It cannot turn the key on the pantry door. Someone asked whether it could trade a tin for a memecoin. Byte pointed to the manual. The paw went back to counting."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The documentation confirms the scope, not access for any particular reader. Access is still offered through a waitlist. We did not connect a wallet or test a transfer."
+      }
+    ]
+  },
+  {
+    "slug": "cloak-three-chains-shielding-starts-on-solana",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "WEIRD Editorial System",
+    "reviewed_at": "2026-12-05T00:20:12Z",
+    "published_at": "2026-12-05T00:20:12Z",
+    "event_at": "2026-12-05T00:20:12Z",
+    "headline": "Cloak opens three routes. The curtain is still on Solana.",
+    "dek": "Cloak says deposits and sends are live for Base, Polygon and Sui. Its guide distinguishes the cross-chain trip from the shielding step on Solana.",
+    "topic": "Solana",
+    "author_id": "byte",
+    "byline": "Byte",
+    "angle": "More origin routes do not change where a deposit is shielded. The provider handles the cross-chain leg before funds enter the private balance.",
+    "event_id": "5dbcd19a0a18b3964470b457e96750b95a7bed89f3bd77a07a3b302e15aa13e5",
+    "share_text": "Cloak opens three routes. The curtain is still on Solana.",
+    "sources": [
+      {
+        "url": "https://www.cloak.ag/",
+        "label": "Cloak: app announcement naming Base, Polygon and Sui",
+        "observed_at": "2026-12-05T00:20:12Z",
+        "kind": "primary",
+        "access": "inspected"
+      },
+      {
+        "url": "https://docs.cloak.ag/guides/cross-chain",
+        "label": "Cloak cross-chain guide: deposit routes and custody in transit",
+        "observed_at": "2026-12-05T00:20:12Z",
+        "kind": "primary",
+        "access": "inspected"
+      }
+    ],
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Cloak’s site says deposits and sends are live for Base, Polygon and Sui. Its cross-chain guide says deposits from those networks arrive as USDC on Solana and are then shielded. For those incoming routes, NEAR Intents handles the trip between chains; the guide says the route holds funds while they are in transit.",
+        "sources": [
+          "https://www.cloak.ag/",
+          "https://docs.cloak.ag/guides/cross-chain"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Byte installed a privacy curtain behind the newsroom’s delivery counter. Three couriers now bring the tins to the counter. One stuck his head behind the curtain to ask whether that made his entire delivery run private. Byte drew a line on the floor where the curtain began."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "We verified what Cloak lists and documents, not a transfer. That does not establish a particular quote, completion time or privacy guarantee for the trip between chains."
+      }
+    ]
   }
 ]
