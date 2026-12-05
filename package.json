@@ -6,7 +6,7 @@
     "node": ">=22 <23"
   },
   "scripts": {
-    "setup": "npm --prefix newsroom-runtime install --no-audit --no-fund",
+    "setup": "npm --prefix newsroom-runtime ci --no-audit --no-fund",
     "build": "node newsroom-runtime/build.mjs _site",
     "typecheck": "npm --prefix newsroom-runtime run typecheck",
     "test:editorial": "python3 -m unittest discover -s ct -v",

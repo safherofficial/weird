@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm --prefix newsroom-runtime install --no-audit --no-fund
+      - run: npm --prefix newsroom-runtime ci --no-audit --no-fund
       - run: node newsroom-runtime/build.mjs _site && touch _site/.nojekyll
       - name: Enforce asset and SEO budgets
         run: node newsroom-runtime/audit.mjs _site

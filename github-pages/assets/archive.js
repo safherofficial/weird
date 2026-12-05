@@ -12,6 +12,9 @@
   const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
   const data=items.map(el=>({el,search:normalize(el.textContent),time:Date.parse(el.dataset.time)}));
   const size=12;
+  results.tabIndex=-1;
+  results.setAttribute('role','region');
+  results.setAttribute('aria-label','Dispatch results');
   let page=1;
   function load(){
     const p=new URLSearchParams(location.search);
@@ -54,9 +57,9 @@
   form.addEventListener('submit',e=>{e.preventDefault();page=1;render()});
   form.addEventListener('input',()=>{page=1;render()});
   form.addEventListener('reset',()=>{setTimeout(()=>{page=1;render()},0)});
-  document.querySelector('#archive-clear').addEventListener('click',reset);
-  prev.addEventListener('click',()=>{page--;render()});
-  next.addEventListener('click',()=>{page++;render()});
+  document.querySelector('#archive-clear').addEventListener('click',()=>{reset();form.elements.namedItem('q').focus()});
+  prev.addEventListener('click',()=>{page--;render();results.focus()});
+  next.addEventListener('click',()=>{page++;render();results.focus()});
   addEventListener('popstate',()=>{load();render(false)});
   load();render();form.hidden=false;
 })();

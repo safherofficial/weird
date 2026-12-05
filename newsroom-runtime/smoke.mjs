@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { spawn } from 'node:child_process';
 import {observeEncounter,sampleEncounter,checkEncounter,checkRestored,interruptedEncounter} from './encounter-smoke.mjs';
 import { testEditorialPages } from './editorial-smoke.mjs';
+import { testResilience } from './resilience-smoke.mjs';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
@@ -192,6 +193,7 @@ try {
     assert.equal(await failed.locator('#routes a').count(),4);
     await failed.locator('#routes a').first().click();await failed.waitForURL('**/breaking-trenches/');
   }finally{await failed.close()}
+  await testResilience(browser,origin);
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
   console.log('Verified character mesh selection, profile links, touch and keyboard controls, drag and reset, X placeholder, four routes and editorial responsiveness at six viewports.');

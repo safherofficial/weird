@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm --prefix newsroom-runtime install --no-audit --no-fund
+      - run: npm --prefix newsroom-runtime ci --no-audit --no-fund
       - run: node --check newsroom-runtime/build.mjs
       - run: node newsroom-runtime/build.mjs _site
       - run: node newsroom-runtime/audit.mjs _site
