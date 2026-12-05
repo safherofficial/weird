@@ -1,3 +1,5 @@
+import {configureNightGeometry,NightLighting} from './night-lighting';
+import homeFraming from './home-camera.json';
 import brand from './brand.json';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -52,8 +54,9 @@ audioButton.onclick = async () => {
 declare const NATIVE_DRACO: boolean;
 const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
   .setDecoderPath('./assets/draco/').setDecoderConfig({type:'js'});
-const homePosition = new THREE.Vector3(0,5.65,16.8);
-const homeTarget = new THREE.Vector3(0,2.52,-.17);
+// Calibrated against the approved wide newsroom reference.
+const homePosition = new THREE.Vector3().fromArray(homeFraming.position);
+const homeTarget = new THREE.Vector3().fromArray(homeFraming.target);
 const homeOffset = homePosition.clone().sub(homeTarget);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const locationOf = (o:THREE.Object3D) => new THREE.Box3().setFromObject(o);
@@ -230,7 +233,8 @@ function prepare(source: THREE.Object3D, redraw:()=>void) {
   const recruitment=makeEmptyChairNotice();
   const platformSigns=makePlatformPlacards(redraw);
   scene.add(social,recruitment,platformSigns);
-  return { scene, characters, social, recruitment, platformSigns };
+  const disposeNight=configureNightGeometry(scene);
+  return { scene, characters, social, recruitment, platformSigns, disposeNight };
 }
 
 // Two stacked ink layers, no depth-writing glass and no raycast targets.
@@ -281,6 +285,7 @@ function Room(){
   const controls=useRef<Controls>(null);
   const encounter=useRef<ReturnType<typeof createEncounter>|null>(null);
   const cameraAnim=useRef<gsap.core.Timeline|null>(null);
+  const portalTimeout=useRef<number|undefined>(undefined);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
   const [hover,setHover]=useState<Hotspot|null>(null);
   const navigating=useRef(false);
@@ -308,7 +313,15 @@ function Room(){
     const cfg=portals[id],focus=new THREE.Vector3(...cfg.center);
     setHover(id);el('world').dataset.effect=cfg.effect;
     el('hint').textContent=cfg.label;
-    move(focus,focus.clone().add(new THREE.Vector3(-focus.x*.1,1.45,7)),.48,()=>location.assign(routeURL(id)));
+    const href=routeURL(id);let committed=false;
+    const commit=()=>{
+      if(committed||!navigating.current)return;
+      committed=true;window.clearTimeout(portalTimeout.current);portalTimeout.current=undefined;
+      location.assign(href);
+    };
+    // A heavily throttled WebGL frame must not trap a visitor in the portal animation.
+    portalTimeout.current=window.setTimeout(commit,760);
+    move(focus,focus.clone().add(new THREE.Vector3(-focus.x*.1,1.45,7)),.48,commit);
   }
   useCursor(Boolean(hover),'pointer','grab',el('stage'));
   useEffect(()=>{
@@ -319,13 +332,19 @@ function Room(){
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
     el('reset').onclick=()=>{
       if(meeting.active){meeting.dismiss();return;}
+      window.clearTimeout(portalTimeout.current);portalTimeout.current=undefined;
       navigating.current=false;control.enabled=true;delete el('world').dataset.effect;setHover(null);
       cameraAnim.current?.kill();
+      // Consume in-flight drag inertia before returning to the exact opening shot.
+      const damping=control.enableDamping;
+      control.enableDamping=false;
+      control.update();
       camera.position.copy(homePosition);
       control.target.copy(homeTarget);
       control.update();
+      control.enableDamping=damping;
       camera.updateMatrixWorld();
-
+      invalidate();
     };
     const roster = el('cat-picker');
     const choose = (event: MouseEvent) => {
@@ -339,6 +358,7 @@ function Room(){
 
     const returned=(event:PageTransitionEvent)=>{
       if(!event.persisted)return;
+      window.clearTimeout(portalTimeout.current);portalTimeout.current=undefined;
       navigating.current=false;delete el('world').dataset.effect;
       meeting.reset();control.enabled=true;setHover(null);
       if(cameraAnim.current){el('reset').click();cameraAnim.current=null;}
@@ -354,12 +374,14 @@ function Room(){
     motion.addEventListener('change',motionChanged);
     document.addEventListener('visibilitychange',visibility);visibility();
     return ()=>{motion.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
+      window.clearTimeout(portalTimeout.current);portalTimeout.current=undefined;
       window.removeEventListener('pageshow',returned);meeting.destroy();encounter.current=null;
       roster.removeEventListener('click',choose);directoryButton.removeEventListener('click',meeting.dismiss);
       cameraAnim.current?.kill();
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
       catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
+      model.disposeNight();
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
       const signMaterials=new Set<THREE.Material>();
       for(const props of [model.recruitment,model.platformSigns])props.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();signMaterials.add(o.material as THREE.Material)}});
@@ -424,7 +446,7 @@ function Room(){
     if(isRecruitmentHit(e.object,e.point)){location.assign(new URL('./recruitment/',location.href));return}
     if(e.object.userData.socialX)activateSocial();
   };
-  return <><hemisphereLight args={[0xfff0d7,0x59665d,1.52]}/><directionalLight color="#dceaff" intensity={2.25} position={[-6,8,5]}/>
+  return <><NightLighting/>
     <primitive object={model.scene} dispose={null} onClick={click}
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{
         e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY;
@@ -464,6 +486,6 @@ class Fallback extends React.Component<React.PropsWithChildren,{failed:boolean}>
 }
 const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const maxDpr=mobile?1.5:1.75;
-createRoot(el('stage')).render(<Fallback><Canvas dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:44.5793}}
+createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:homeFraming.fov}}
   onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;gl.domElement.addEventListener('webglcontextlost',()=>window.dispatchEvent(new Event('weird:unavailable')),{once:true})}}>
   <Suspense fallback={null}><Room/></Suspense></Canvas></Fallback>);

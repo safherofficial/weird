@@ -1,4 +1,5 @@
 import {readFile} from "node:fs/promises";
+const framing=JSON.parse(await readFile(new URL('./home-camera.json',import.meta.url),'utf8'));
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -34,13 +35,13 @@ try {
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const canvas=await page.locator('canvas').boundingBox();
   assert.equal(canvas.width,1280);assert.equal(canvas.height,720);
-  const camera=new THREE.PerspectiveCamera(44.5793,1280/720,.05,100);
-  camera.position.set(0,5.65,16.8);camera.lookAt(0,2.52,-.17);camera.updateMatrixWorld(true);
+  const camera=new THREE.PerspectiveCamera(framing.fov,1280/720,.05,100);
+  camera.position.fromArray(framing.position);camera.lookAt(...framing.target);camera.updateMatrixWorld(true);
   const sign=new THREE.Vector3(4.90,5.63,-4.24).project(camera);
   await assertOfficialXPopup(()=>page.mouse.click((sign.x+1)*640,(1-sign.y)*360));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
   const dialog=page.locator('#profile-card');
-  for(const [id,x,y] of [['boss',630,340],['wick',363,354],['byte',905,342]]){
+  for(const [id,x,y] of [['boss',638,340],['wick',314,372],['byte',872,355]]){
     const initial=await sampleEncounter(page,id);
     await page.mouse.click(x,y);
     await dialog.locator('#author-'+id+':visible').waitFor();
@@ -52,20 +53,26 @@ try {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
   await interruptedEncounter(page);
+  const opening=await sampleEncounter(page,'boss');
+  assert.ok(opening.position.every((v,i)=>Math.abs(v-framing.position[i])<1e-6),'Opening and CENTER share the calibrated angle');
+  await page.locator('#left').click();
+  await page.locator('#reset').click();
+  await checkRestored(page,'boss',opening);
+
   await page.mouse.click(565,540);
   await page.mouse.move(325,340);
   await page.mouse.down();await page.mouse.move(425,340,{steps:6});await page.mouse.up();
   assert.equal(await dialog.isVisible(),false);
   await page.locator('#reset').click();
   for(const [route,x,y,label] of [
-    ['breaking-trenches',640,195,'BREAKING TRENCHES'],['rug-report',124,562,'RUG REPORT'],
-    ['community',1095,403,'COMMUNITY'],['manifest',844,270,'MANIFESTO'],
+    ['breaking-trenches',583,200,'BREAKING TRENCHES'],['rug-report',101,604,'RUG REPORT'],
+    ['community',1046,384,'COMMUNITY'],['manifest',775,275,'MANIFESTO'],
   ]){
     await page.locator('#cat-picker:visible').waitFor({timeout:90000});
     await page.mouse.move(x,y);
     await page.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.querySelector("#tooltip-label")?.textContent===label},label);
     await page.mouse.click(x,y);
-    await page.waitForURL('**/'+route+'/');
+    await page.waitForURL('**/'+route+'/',{waitUntil:'commit',timeout:45000});
     await page.goBack();
   }
   const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
