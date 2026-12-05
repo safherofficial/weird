@@ -9,7 +9,7 @@ const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
-const officialX='https://x.com/TrenchesGazette';
+const officialX='https://x.com/hisswire';
 await page.context().route(officialX,route=>route.fulfill({contentType:'text/html',body:'<title>Official X link fixture</title>'}));
 async function assertOfficialXPopup(activate) {
   const parentURL=page.url();
@@ -93,8 +93,11 @@ try {
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
   const origin='http://127.0.0.1:4173/';
   await page.goto(origin+'recruitment/');
-  assert.match(await page.locator('.apply-steps').innerText(),/Follow @TrenchesGazette[\s\S]*in a DM/);
-  await assertOfficialXPopup(()=>page.getByRole('link',{name:/Open @TrenchesGazette on X/}).click());
+  assert.match(await page.locator('.apply-steps').innerText(),/Follow @hisswire[\s\S]*in a DM/);
+  await assertOfficialXPopup(()=>page.getByRole('link',{name:/Open @hisswire on X/}).click());
+  const pitch=await page.request.get(origin+'recruitment/pitch-template.txt');
+  assert.equal(pitch.status(),200);
+  assert.match(await pitch.text(),/Follow @hisswire on X/);
 
   for(const width of [320,390,768,1024,1440,1920]){
     await page.setViewportSize({width,height:844});
