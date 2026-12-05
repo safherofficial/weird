@@ -1,4 +1,4 @@
-import {configureNightGeometry,NightLighting} from './night-lighting';
+import {configureNightGeometry,NightLighting,prefersLightweightNight} from './night-lighting';
 import homeFraming from './home-camera.json';
 import brand from './brand.json';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -487,5 +487,5 @@ class Fallback extends React.Component<React.PropsWithChildren,{failed:boolean}>
 const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const maxDpr=mobile?1.5:1.75;
 createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:homeFraming.fov}}
-  onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;gl.domElement.addEventListener('webglcontextlost',()=>window.dispatchEvent(new Event('weird:unavailable')),{once:true})}}>
+  onCreated={({gl,setDpr})=>{if(prefersLightweightNight(gl))setDpr(1);gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;gl.domElement.addEventListener('webglcontextlost',()=>window.dispatchEvent(new Event('weird:unavailable')),{once:true})}}>
   <Suspense fallback={null}><Room/></Suspense></Canvas></Fallback>);

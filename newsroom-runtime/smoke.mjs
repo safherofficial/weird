@@ -64,24 +64,23 @@ try {
   await page.mouse.down();await page.mouse.move(425,340,{steps:6});await page.mouse.up();
   assert.equal(await dialog.isVisible(),false);
   await page.locator('#reset').click();
-  // Check 3D hit regions in an isolated reduced-motion browser page so Chromium
-  // does not reuse an old, still-rendering WebGL navigation entry from history.
+  // Reload the entry point rather than reviving a stale WebGL history entry.
+  // Reduced motion still exercises identical hit targets and dispatches.
   await page.emulateMedia({reducedMotion:'reduce'});
-  const routesPage=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'});
-  routesPage.setDefaultTimeout(45000);
-  try{
-    for(const [route,x,y,label] of [
-      ['breaking-trenches',583,200,'BREAKING TRENCHES'],['rug-report',101,604,'RUG REPORT'],
-      ['community',1046,384,'COMMUNITY'],['manifest',775,275,'MANIFESTO'],
-    ]){
-      await routesPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
-      await routesPage.locator('#cat-picker:visible').waitFor({timeout:90000});
-      await routesPage.mouse.move(x,y);
-      await routesPage.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.querySelector("#tooltip-label")?.textContent===label},label);
-      await Promise.all([routesPage.waitForURL('**/'+route+'/',{waitUntil:'commit'}),routesPage.mouse.click(x,y)]);
-      assert.equal(new URL(routesPage.url()).pathname,'/'+route+'/');
-    }
-  }finally{await routesPage.close();await page.emulateMedia({reducedMotion:'no-preference'})}
+  for(const [route,x,y,label] of [
+    ['breaking-trenches',583,200,'BREAKING TRENCHES'],['rug-report',101,604,'RUG REPORT'],
+    ['community',1046,384,'COMMUNITY'],['manifest',775,275,'MANIFESTO'],
+  ]){
+    if(new URL(page.url()).pathname!=='/')await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+    await page.locator('#cat-picker:visible').waitFor({timeout:90000});
+    await page.mouse.move(x,y);
+    await page.waitForFunction(label=>{const t=document.querySelector('#tooltip');return !t.hidden && t.querySelector("#tooltip-label")?.textContent===label},label);
+    await Promise.all([page.waitForURL('**/'+route+'/',{waitUntil:'commit',timeout:45000}),page.mouse.click(x,y)]);
+    assert.equal(new URL(page.url()).pathname,'/'+route+'/');
+  }
+  await page.goto('http://127.0.0.1:4173/');
+  await page.locator('#cat-picker:visible').waitFor({timeout:90000});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
     await observeEncounter(touch);

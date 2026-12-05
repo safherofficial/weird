@@ -75,16 +75,24 @@ function WallGlow({center,angle,width,height,rgb,gain,anchor=.5}:Wash){
  </mesh>;
 }
 
+export function prefersLightweightNight(gl:THREE.WebGLRenderer){
+ const context=gl.getContext();
+ const debug=context.getExtension('WEBGL_debug_renderer_info');
+ const renderer=debug?String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
+ return gl.capabilities.maxTextureSize<8192||/swiftshader|llvmpipe|software renderer|basic render driver/i.test(renderer);
+}
+
 export function NightLighting(){
  const gl=useThree(s=>s.gl);
  const scene=useThree(s=>s.scene);
  const invalidate=useThree(s=>s.invalidate);
+ const lightMode=useMemo(()=>prefersLightweightNight(gl),[gl]);
  const lights=useMemo(()=>{
    const kit=new THREE.Group();kit.name='HISSWIRE | Night editorial light rig';
    const hemi=new THREE.HemisphereLight('#ffe3bc','#4e5847',.97);
    const key=new THREE.DirectionalLight('#fff0d6',1.45);
    key.position.set(-5.4,8.0,5.1); key.target.position.set(.2,1.4,-1.7);
-   key.castShadow=true;
+   key.castShadow=!lightMode;
    const small=matchMedia('(max-width:760px),(pointer:coarse)').matches;
    const size=small?768:1024;
    key.shadow.mapSize.set(size,size);
@@ -103,16 +111,18 @@ export function NightLighting(){
       [1.50,2.50,2.1,1.0,1.47,2.05,'#ffc079',8.5,3.2,.65],
    ] as const){
      const spot=new THREE.SpotLight(color,energy,reach,cone,1,2);
+     if(lightMode&&x!==0&&x!==1.5)continue;
      spot.position.set(x,y,z);spot.target.position.set(tx,ty,tz);kit.add(spot,spot.target);
    }
    return {kit,key};
- },[]);
+ },[lightMode]);
  useLayoutEffect(()=>{
    scene.add(lights.kit);
+   gl.shadowMap.enabled=!lightMode;
    gl.shadowMap.autoUpdate=false;
-   gl.shadowMap.needsUpdate=true;
+   gl.shadowMap.needsUpdate=!lightMode;
    invalidate();
    return ()=>{scene.remove(lights.kit);lights.key.shadow.dispose();};
- },[gl,scene,lights,invalidate]);
+ },[gl,scene,lights,invalidate,lightMode]);
  return <>{wallWashes.map((w,i)=><WallGlow key={i} {...w}/>)}</>;
 }
