@@ -1,6 +1,7 @@
 import {useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 type Wash={center:[number,number,number], angle:number, width:number, height:number, rgb:string, gain:number,
 // start the falloff at the lower end of the panel instead of centering it
@@ -12,8 +13,8 @@ const wallWashes:Wash[]=[
  {center:[-3.90,6.70,-3.85],angle:0,width:.72,height:.75,rgb:'#ffa656',gain:.23,anchor:.50},
  {center:[3.90,6.70,-3.85],angle:0,width:.72,height:.75,rgb:'#ffa656',gain:.23,anchor:.50},
 
- {center:[0,4.23,-4.388],angle:0,width:8.6,height:1.55,rgb:'#42ef8b',gain:.70,anchor:.89},
- {center:[-.18,3.04,-4.388],angle:0,width:17.85,height:1.23,rgb:'#32bd70',gain:.40,anchor:.12},
+ {center:[0,4.23,-4.388],angle:0,width:8.6,height:1.55,rgb:'#42ef8b',gain:.49,anchor:.89},
+ {center:[-.18,3.04,-4.388],angle:0,width:17.85,height:1.23,rgb:'#32bd70',gain:.28,anchor:.12},
  {center:[-9.17,2.77,1.8],angle:Math.PI/2,width:14,height:.88,rgb:'#25ae70',gain:.25,anchor:.12},
  {center:[9.17,2.77,1.8],angle:-Math.PI/2,width:14,height:.88,rgb:'#25ae70',gain:.30,anchor:.12},
  {center:[5.05,3.22,-4.37],angle:0,width:3.1,height:1.45,rgb:'#996ff4',gain:.32,anchor:.10},
@@ -89,8 +90,8 @@ export function NightLighting(){
  const lightMode=useMemo(()=>prefersLightweightNight(gl),[gl]);
  const lights=useMemo(()=>{
    const kit=new THREE.Group();kit.name='HISSWIRE | Night editorial light rig';
-   const hemi=new THREE.HemisphereLight('#ffe3bc','#4e5847',.97);
-   const key=new THREE.DirectionalLight('#fff0d6',1.45);
+   const hemi=new THREE.HemisphereLight('#ffe8cd','#476155',.86);
+   const key=new THREE.DirectionalLight('#ffe8ca',1.33);
    key.position.set(-5.4,8.0,5.1); key.target.position.set(.2,1.4,-1.7);
    key.castShadow=!lightMode;
    const small=matchMedia('(max-width:760px),(pointer:coarse)').matches;
@@ -101,8 +102,8 @@ export function NightLighting(){
    key.shadow.camera.near=.5;key.shadow.camera.far=27;key.shadow.radius=4;key.shadow.blurSamples=8;
    key.shadow.normalBias=.055;key.shadow.bias=-.00027;
    key.shadow.camera.updateProjectionMatrix();
-   const fill=new THREE.DirectionalLight('#d5e0df',.83);fill.position.set(6,5,4);fill.target.position.set(0,1.2,-2.8);
-   const rim=new THREE.DirectionalLight('#69b69b',.72);rim.position.set(1,5.4,-7);rim.target.position.set(0,2,1);
+   const fill=new THREE.DirectionalLight('#deebeb',.92);fill.position.set(6,5,4);fill.target.position.set(0,1.2,-2.8);
+   const rim=new THREE.DirectionalLight('#79bba6',.72);rim.position.set(1,5.4,-7);rim.target.position.set(0,2,1);
    kit.add(hemi,key,key.target,fill,fill.target,rim,rim.target);
    for(const [x,y,z,tx,ty,tz,color,energy,reach,cone] of [
       [-5.7,7.63,-1.0,-5.7,1.4,-1,'#ffd3a6',98,12,.52],
@@ -118,11 +119,21 @@ export function NightLighting(){
  },[lightMode]);
  useLayoutEffect(()=>{
    scene.add(lights.kit);
+   const previous=scene.environment;
+   const previousIntensity=scene.environmentIntensity;
+   let reflection:THREE.WebGLRenderTarget|null=null;
+   if(!lightMode){
+     const generator=new THREE.PMREMGenerator(gl);
+     const studio=new RoomEnvironment();
+     try{reflection=generator.fromScene(studio,.08);scene.environment=reflection.texture;scene.environmentIntensity=.43;}
+     catch{/* Reflection is optional on constrained graphics hardware. */}
+     finally{studio.dispose();generator.dispose();}
+   }
    gl.shadowMap.enabled=!lightMode;
    gl.shadowMap.autoUpdate=false;
    gl.shadowMap.needsUpdate=!lightMode;
    invalidate();
-   return ()=>{scene.remove(lights.kit);lights.key.shadow.dispose();};
+   return ()=>{scene.remove(lights.kit);lights.key.shadow.dispose();if(reflection){scene.environment=previous;scene.environmentIntensity=previousIntensity;reflection.dispose();}};
  },[gl,scene,lights,invalidate,lightMode]);
  return <>{wallWashes.map((w,i)=><WallGlow key={i} {...w}/>)}</>;
 }

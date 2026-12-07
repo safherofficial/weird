@@ -1,3 +1,4 @@
+import {fitNewsroomFinish} from './newsroom-finish';
 import {configureNightGeometry,NightLighting,prefersLightweightNight} from './night-lighting';
 import homeFraming from './home-camera.json';
 import brand from './brand.json';
@@ -233,7 +234,9 @@ function prepare(source: THREE.Object3D, redraw:()=>void) {
   const recruitment=makeEmptyChairNotice();
   const platformSigns=makePlatformPlacards(redraw);
   scene.add(social,recruitment,platformSigns);
-  const disposeNight=configureNightGeometry(scene);
+  const restoreNight=configureNightGeometry(scene);
+  const removeFinish=fitNewsroomFinish(scene);
+  const disposeNight=()=>{removeFinish();restoreNight();};
   return { scene, characters, social, recruitment, platformSigns, disposeNight };
 }
 
