@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 function stoneMap(){
@@ -87,6 +88,32 @@ export function fitNewsroomFinish(model:THREE.Object3D){
  for(const x of [-8.98,8.98]){
   box(.028,.024,12.25,dark,x,7.77,1.86,room,.008);
   box(.019,.017,10.64,mint,x+(x<0?.02:-.02),7.755,1.86,room,.006);
+ }
+ // These trims are immobile and non-interactive: batch them by material
+ // and shadow policy, rather than issuing one draw call for every slat.
+ room.updateMatrixWorld(true);
+ const batches=new Map<THREE.Material,Map<boolean,THREE.Mesh[]>>();
+ room.traverse(o=>{
+   if(!(o instanceof THREE.Mesh)||Array.isArray(o.material))return;
+   let byShadow=batches.get(o.material);
+   if(!byShadow)batches.set(o.material,byShadow=new Map());
+   const list=byShadow.get(o.receiveShadow)??[];
+   list.push(o);byShadow.set(o.receiveShadow,list);
+ });
+ for(const [m,byShadow] of batches)for(const [shadow,list] of byShadow){
+   if(list.length<2)continue;
+   const pieces=list.map(o=>{
+     const copy=o.geometry.clone().applyMatrix4(o.matrixWorld);
+     if(!copy.index)return copy;
+     const flat=copy.toNonIndexed();copy.dispose();return flat;
+   });
+   const joined=mergeGeometries(pieces);
+   pieces.forEach(g=>g.dispose());
+   if(!joined)continue;
+   const output=mesh(joined,m,0,0,0);
+   output.receiveShadow=shadow;
+   list.forEach(o=>o.removeFromParent());
+   geometries.set('batch-'+geometries.size,joined);
  }
  model.add(room);
 

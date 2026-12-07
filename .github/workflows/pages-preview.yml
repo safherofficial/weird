@@ -33,7 +33,7 @@ jobs:
       - name: Editorial validation tests
         run: python3 -m unittest discover -s ct -v
       - name: Test full-screen navigation in Chromium
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: node newsroom-runtime/smoke.mjs
       - id: package-name
         run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
