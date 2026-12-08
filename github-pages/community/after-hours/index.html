@@ -84,23 +84,47 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .care-ledger details{font-size:.78rem;margin-top:.7rem}.care-ledger summary{color:#f7d8a7;cursor:pointer}
 .care-ledger select{margin:.35rem 0;padding:.3rem;max-width:100%;background:#291e32;color:#fff4ea;border:1px solid #b397ad}
 #care-point-history{padding-left:1rem;margin-bottom:0;font-variant-numeric:tabular-nums}
+
+/* GOTCHI is a small DOM terminal; opening it never creates another WebGL scene. */
+#care-panel{width:100%;border-color:#ad86bf;background:#21182dfc;scrollbar-color:#956a9e #21182d}
+#care-title{font:800 clamp(29px,5vw,39px)/1 Georgia,serif;letter-spacing:-.04em}
+#care-title span{color:#d9a1f2}#open-care{border-color:#bb8fd6;background:#2c1c42ef;color:#f7dfff;font-weight:850;letter-spacing:.08em}
+.gotchi-intro{font-size:.84rem;margin:.4rem 0}.gotchi-card{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;margin:.75rem 0;padding:7px 10px;border:1px solid #9978aa;border-radius:6px;background:radial-gradient(ellipse at 18% 18%,#473072,#241932 65%);min-height:88px}
+#gotchi-portrait svg{display:block;width:100%;height:auto;max-height:88px}.gotchi-card h3{margin:.12rem 0 .2rem;color:#ffe8fa;font:700 19px/1.1 Georgia,serif}
+#gotchi-mood{display:inline-block;font:700 .68rem var(--mono);color:#e1f3b2}
+.gotchi-roster{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.81rem;font-weight:750}
+.gotchi-roster select{flex:1;max-width:65%;min-height:38px;border:1px solid #966fab;border-radius:4px;padding:4px 8px;background:#1a1025;color:#f2e3f8;font:inherit}
+.gotchi-roster select:disabled{opacity:.82}
+#gotchi-wallet{margin:.25rem 0 0}.gotchi-clock{margin:.63rem 0;font-size:.80rem}.gotchi-clock summary{padding-block:.3rem;cursor:pointer}
+#care-count{font-size:.64rem;line-height:1.35;color:#c5aecd}
+#care-status:empty{display:none}.camera-controls[hidden]{display:none}
+
+.gotchi-summary{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:.45rem}.gotchi-summary #care-timing{margin:0}.gotchi-summary span{color:#f4d3a8;border-radius:3px;background:#3d2b48;padding:.2rem .42rem;font:750 .69rem var(--mono);white-space:nowrap}.gotchi-collection{border-top:1px solid #684c75;padding-top:.55rem;font-size:.81rem}.gotchi-collection summary{cursor:pointer;padding:.3rem 0}#care-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#care-actions button.action{margin:0;min-height:44px}#care-panel .gotchi-card{margin:.62rem 0;min-height:78px}#care-panel #gotchi-portrait svg{max-height:75px}
 </style><style>.mast a.badge{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}</style></head>
 <body>
 <header class="mast"><a class="brand" href="../../" target="_top" aria-label="Return to HISSWIRE Newsroom"><strong aria-hidden="true">H.</strong><div><b>HISSWIRE</b><small>THE TRENCHES GAZETTE</small></div></a><div class="mast-mid">COMMUNITY <span>/</span> THE PRIVÉ</div><a class="badge" href="../../" target="_top">← NEWSROOM</a></header>
 <main class="layout">
- <section id="world-focus" class="world" aria-label="Interactive 3D cat club">
+ <section id="world-focus" class="world" aria-label="Interactive 3D club">
   <div id="view"></div><div class="grain"></div><div class="vignette"></div>
   <div class="lead"><p class="kicker"><i></i> HISSWIRE AFTER HOURS <em> / COMMUNITY</em></p><h1>H<span>.</span></h1><p>The trenches, after the velvet rope.</p></div>
-  <div class="pins" id="pins" aria-label="Objects in the room"></div><div id="cat-caption" role="status" aria-live="polite"></div>
+  <div class="pins" id="pins" aria-label="Objects in the room"></div>
   <div id="laser-hud" hidden><span id="laser-hud-text" role="timer"></span><button type="button" id="laser-exit">Stop round</button></div>
-  <div class="worldbar"><span id="status" role="status">Loading the room…</span><div class="view-actions"><button type="button" class="view-button" id="sound-toggle" aria-pressed="false" aria-label="Mute cat sounds"><span aria-hidden="true">♫</span></button><div class="camera-controls" role="group" aria-label="Camera"><button type="button" class="view-button" id="look-left" aria-label="Look left">←</button><button type="button" class="view-button" id="reset-camera" aria-label="Reset view">CENTER</button><button type="button" class="view-button" id="look-right" aria-label="Look right">→</button></div><button type="button" class="view-button" id="open-care" aria-controls="care-panel" aria-expanded="false">Care</button><button type="button" class="view-button" id="open-cats" aria-controls="cat-selector" aria-expanded="false">My cats <span aria-hidden="true">✦</span></button><button type="button" class="view-button" id="open-stations" aria-controls="station-selector" aria-expanded="false">Club guide <span aria-hidden="true">↗</span></button></div></div>
+  <div class="worldbar"><span id="status" role="status">Loading the room…</span><div class="view-actions"><div class="camera-controls" role="group" aria-label="Camera"><button type="button" class="view-button" id="look-left" aria-label="Look left">←</button><button type="button" class="view-button" id="reset-camera" aria-label="Reset view">CENTER</button><button type="button" class="view-button" id="look-right" aria-label="Look right">→</button></div><button type="button" class="view-button" id="open-care" aria-controls="care-panel" aria-expanded="false">GOTCHI</button><button type="button" class="view-button" id="open-stations" aria-controls="station-selector" aria-expanded="false">Club guide <span aria-hidden="true">↗</span></button></div></div>
  </section>
  <aside class="rail" aria-label="Club activities">
   <section id="care-panel" class="detail" hidden aria-labelledby="care-title">
-   <div class="detail-head"><p class="kicker">H. / CAT CARE</p><button id="close-care" type="button" aria-label="Close care">×</button></div>
-   <h2 id="care-title">Night Shift</h2><p class="preview-note">Care demo · simulated time · no wallet or payment</p>
-   <p id="care-count" class="game-stat"></p>
-   <p id="care-timing" class="game-stat"></p>
+   <div class="detail-head"><p class="kicker">06 / H. / PET TERMINAL</p><button id="close-care" type="button" aria-label="Close GOTCHI">×</button></div>
+   <h2 id="care-title">GOTCHI<span>.</span></h2>
+   <p class="preview-note">DEMO · Simulated care and points · No wallet or payments</p>
+   <div class="gotchi-card">
+    <div id="gotchi-portrait" aria-hidden="true"></div>
+    <div><p class="kicker">ACTIVE CAT</p><h3 id="gotchi-cat-name"></h3><span id="gotchi-mood"></span></div>
+   </div>
+   <label class="gotchi-roster">My cats <select id="gotchi-cat"></select></label>
+   <div class="gotchi-summary"><p id="care-timing" class="game-stat"></p><span id="gotchi-points-preview" aria-hidden="true"></span></div>
+   <div id="care-meters"></div><p id="care-status" class="station-feedback" role="status"></p>
+   <div id="care-actions" class="game-bars"></div>
+   <details class="gotchi-clock"><summary>Advance demo time</summary><div id="care-demo-time" class="game-bars"></div></details>
    <section class="care-ledger" aria-labelledby="care-ledger-title">
     <h3 id="care-ledger-title">Pawprint ledger</h3>
     <p id="care-point-rate" role="status"></p>
@@ -113,21 +137,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
      <ul id="care-point-history" aria-label="Recent earning periods"></ul>
     </details>
    </section>
-   <div id="care-meters"></div><p id="care-status" class="station-feedback" role="status"></p>
-   <div id="care-actions" class="game-bars"></div><div id="care-demo-time" class="game-bars"></div>
+   <details class="gotchi-collection" id="gotchi-collection"><summary>Demo collection</summary>
+   <div id="gotchi-wallet" class="game-bars"><button type="button" class="action secondary" id="gotchi-demo-wallet">Explore demo collection</button></div>
+   <p id="gotchi-wallet-note" class="game-stat">One starter cat. Try the demo collection to switch cats.</p>
+   <p id="care-count" class="game-stat"></p>
+   </details>
   </section>
-  <div id="cat-selector" class="detail" hidden aria-labelledby="cats-title">
-   <div class="detail-head"><p class="kicker">GUEST LIST / WALLET</p><button id="close-cats" type="button" aria-label="Close My cats">×</button></div>
-   <h2 id="cats-title">My cats</h2><p>Choose who joins the room. Keep up to three guests in the scene.</p>
-   <p class="preview-note">OFFLINE DEMO · NO REAL WALLET OR TRANSACTIONS</p>
-   <div id="wallet-demo-actions" class="club-controls">
-    <button class="action" id="wallet-demo-connect" type="button">Try demo wallet</button>
-    <button class="action secondary" id="wallet-demo-switch" type="button" hidden>Switch demo wallet</button>
-    <button class="action secondary" id="wallet-demo-disconnect" type="button" hidden>Disconnect</button>
-   </div>
-   <p id="cats-status" class="station-feedback" role="status">No wallet connected. Wick stays as the host.</p>
-   <div id="cat-list" role="group" aria-label="Eligible cats"></div>
-  </div>
   <section id="badge-panel" class="detail" hidden aria-labelledby="badge-title">
    <div class="detail-head"><p class="kicker">H. / ACHIEVEMENTS</p><button id="close-badges" type="button" aria-label="Close badge catalog">×</button></div>
    <h2 id="badge-title">Badge Cabinet</h2><p class="preview-note">Catalog preview · no badges earned yet</p>
@@ -142,7 +157,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <button type="button" data-station="works" style="--station:#f9ce79"><b>↑</b><span>Mezzanine<small>UPPER FLOOR / Under construction</small></span><i>↗</i></button>
 <button type="button" data-station="moon" style="--station:#eac18a"><b>01</b><span>Moon Math<small>Model a price scenario</small></span><i>↗</i></button>
 <button type="button" data-station="pulse" style="--station:#eac18a"><b>02</b><span>Trenches Pulse<small>Fetch a market snapshot</small></span><i>↗</i></button>
-<button type="button" data-station="flex" style="--station:#eac18a"><b>06</b><span>Flex Machine<small>Photo booth preview</small></span><i>↗</i></button>
+<button type="button" data-station="gotchi" style="--station:#eac18a"><b>06</b><span>GOTCHI<small>My cats · Care &amp; points</small></span><i>↗</i></button>
 <button type="button" data-station="cemetery" style="--station:#eac18a"><b>07</b><span>Bag Cemetery<small>Write an epitaph</small></span><i>↗</i></button>
 <button type="button" data-station="oracle" style="--station:#eac18a"><b>08</b><span>Degen Oracle<small>Satirical fortune</small></span><i>↗</i></button>
    <button type="button" data-station="arcade" style="--station:#d4adff"><b>09</b><span>Memory Lounge<small>GAME / Memory tables</small></span><i>↗</i></button>
@@ -156,7 +171,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
    <h3 id="station-title" tabindex="-1"></h3><p id="station-copy"></p><div id="station-actions"></div><p class="station-feedback" id="station-feedback" role="status"></p>
   </div>
   <section id="sealed-panel" class="detail" hidden aria-labelledby="sealed-title"><div class="detail-head"><p class="kicker">H. / RESTRICTED</p><button id="close-sealed" type="button" aria-label="Close sealed notice">×</button></div><h2 id="sealed-title">TOP SECRET</h2><p>The vault is sealed. No one gets in yet.</p></section>
-  <section id="fallback" hidden aria-label="Text room guide"><ul><li>Memory Lounge: match pairs of club chips.</li><li>Midnight Bar: the house special.</li><li>Contract Decoder: compare public Solana addresses, not ticker symbols.</li><li>Laser Lure: catch the dot.</li><li>Receipts Machine: organize evidence and separate facts from assumptions.</li></ul></section>
+  <section id="fallback" hidden aria-label="Text room guide"><ul><li>GOTCHI is available without 3D.</li><li>Memory Lounge: match pairs of club chips.</li><li>Midnight Bar: the house special.</li><li>Contract Decoder: compare public Solana addresses, not ticker symbols.</li><li>Laser Lure: catch the dot.</li><li>Receipts Machine: organize evidence and separate facts from assumptions.</li></ul></section>
   <noscript><div class="detail">Enable JavaScript to explore H.</div></noscript>
  </aside>
-</main><script defer src="./club-pawprint.js"></script></body></html>
+</main><script defer src="./club-gotchi.js"></script></body></html>
