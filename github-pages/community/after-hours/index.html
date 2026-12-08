@@ -73,6 +73,17 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .map-pin:focus-visible{outline:2px solid #fff4e8;outline-offset:3px;z-index:10}.map-pin:focus-visible .pin-name{display:block}
 @media (hover:hover){.map-pin:hover{z-index:10}.map-pin:hover .pin-name{display:block}}
 @media (pointer:coarse){.map-pin::after{content:"";position:absolute;inset:-4px;border-radius:50%}}
+
+.care-ledger{border:1px solid #6b5268;border-radius:.65rem;background:#231a2d;padding:.78rem;margin:.75rem 0;text-align:left}
+.care-ledger h3{margin:0;color:#ffdfb4}.care-ledger p{margin:.5rem 0}
+#care-point-rate{font:700 .77rem/1.35 monospace;color:#d8f6c1;font-variant-numeric:tabular-nums}
+.care-ledger dl{margin:.65rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.care-ledger dl>div{border:1px solid #594461;padding:.42rem}
+.care-ledger dt{font-size:.73rem;color:#dbbccb}.care-ledger dd{margin:.18rem 0 0;font:700 1.19rem monospace;color:#fce5b5}
+.care-badge-progress{font-size:.77rem;display:block;color:#f0d7e3}.care-badge-progress progress{width:100%;display:block;accent-color:#b9da98}
+.care-ledger details{font-size:.78rem;margin-top:.7rem}.care-ledger summary{color:#f7d8a7;cursor:pointer}
+.care-ledger select{margin:.35rem 0;padding:.3rem;max-width:100%;background:#291e32;color:#fff4ea;border:1px solid #b397ad}
+#care-point-history{padding-left:1rem;margin-bottom:0;font-variant-numeric:tabular-nums}
 </style><style>.mast a.badge{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}</style></head>
 <body>
 <header class="mast"><a class="brand" href="../../" target="_top" aria-label="Return to HISSWIRE Newsroom"><strong aria-hidden="true">H.</strong><div><b>HISSWIRE</b><small>THE TRENCHES GAZETTE</small></div></a><div class="mast-mid">COMMUNITY <span>/</span> THE PRIVÉ</div><a class="badge" href="../../" target="_top">← NEWSROOM</a></header>
@@ -87,9 +98,21 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  <aside class="rail" aria-label="Club activities">
   <section id="care-panel" class="detail" hidden aria-labelledby="care-title">
    <div class="detail-head"><p class="kicker">H. / CAT CARE</p><button id="close-care" type="button" aria-label="Close care">×</button></div>
-   <h2 id="care-title">Night Shift</h2><p class="preview-note">Fictional cat · simulated time · no wallet, token or payment</p>
+   <h2 id="care-title">Night Shift</h2><p class="preview-note">Care demo · simulated time · no wallet or payment</p>
    <p id="care-count" class="game-stat"></p>
    <p id="care-timing" class="game-stat"></p>
+   <section class="care-ledger" aria-labelledby="care-ledger-title">
+    <h3 id="care-ledger-title">Pawprint ledger</h3>
+    <p id="care-point-rate" role="status"></p>
+    <dl><div><dt>Lifetime demo</dt><dd id="care-point-total">0</dd></div><div><dt>Current demo day</dt><dd id="care-point-today">0</dd></div></dl>
+    <label class="care-badge-progress">Regular badge preview · <span id="care-badge-copy">0 / 120 points</span><progress id="care-badge-progress" value="0" max="120"></progress></label>
+    <details><summary>Rates, recent earnings &amp; collection bonus</summary>
+     <p>One active cat earns. In top shape (all needs ≥75%): 1.5/h; well cared for (all ≥50%): 1.25/h; alive: 1/h; in crisis: 0.5/h; echo after death: 0.25/h. Sleep doesn’t reduce the rate. Care actions don’t directly give points.</p>
+     <label>Simulated eligible cats <select id="care-bonus-demo"><option value="1">1 · ×1.00</option><option value="2">2–3 · ×1.05</option><option value="4">4–7 · ×1.10</option><option value="8">8–15 · ×1.15</option><option value="16">16–29 · ×1.20</option><option value="30">30+ · ×1.25</option></select></label>
+     <p>Collection boosts only healthy rates. At most 45 pts in 24h with the top boost. In the demo you earn only when advancing its clock; no wallet, rewards or payments.</p>
+     <ul id="care-point-history" aria-label="Recent earning periods"></ul>
+    </details>
+   </section>
    <div id="care-meters"></div><p id="care-status" class="station-feedback" role="status"></p>
    <div id="care-actions" class="game-bars"></div><div id="care-demo-time" class="game-bars"></div>
   </section>
@@ -136,4 +159,4 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <section id="fallback" hidden aria-label="Text room guide"><ul><li>Memory Lounge: match pairs of club chips.</li><li>Midnight Bar: the house special.</li><li>Contract Decoder: compare public Solana addresses, not ticker symbols.</li><li>Laser Lure: catch the dot.</li><li>Receipts Machine: organize evidence and separate facts from assumptions.</li></ul></section>
   <noscript><div class="detail">Enable JavaScript to explore H.</div></noscript>
  </aside>
-</main><script defer src="./club-v3.js"></script></body></html>
+</main><script defer src="./club-pawprint.js"></script></body></html>
