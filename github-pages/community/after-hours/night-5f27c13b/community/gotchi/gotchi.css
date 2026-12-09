@@ -89,3 +89,11 @@ a{color:inherit}button,select{min-height:44px;font:inherit;color:var(--text);bac
 @media(max-width:375px){.device-readout{gap:4px}.device-readout #stage-status{font-size:8px;padding:3px 4px}}
 
 .handheld .view .pet-fx{display:none!important}
+
+/* Lock copy belongs on the LCD only until access is granted. */
+.handheld .view #locked{inset:10% 8%;z-index:2}
+.handheld .view #locked h2{margin-bottom:10px;font-size:clamp(23px,3.8vw,42px)}
+.handheld .view #locked p{line-height:1.45}
+.handheld .view .pet-stage #portrait[src$="wick-lcd.webp"]{translate:-12% 0}
+.handheld .view .pet-stage #portrait[src$="wick-lcd.webp"]{position:absolute;inset:auto auto 12%;height:min(70%,245px)}
+@media(max-width:480px){.handheld .view .pet-canvas{translate:0 max(0px,calc(109px - 20vw))}}
