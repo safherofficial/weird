@@ -22,3 +22,11 @@ dialog::backdrop{background:#111713b8}.modal-head{display:flex;align-items:flex-
 #station.cigar-view{width:min(945px,calc(100% - 24px));}
 
 .station-action{min-height:44px;padding:8px 14px;border:1px solid #a68e61;background:#31291c;border-radius:4px;color:#ffe4b2;}
+
+.camera-tools{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.hint .camera-tools button{min-height:44px;min-width:44px;padding:4px 8px;white-space:nowrap}
+.camera-tools button[id^="zoom-"]{font-size:20px;line-height:1}
+.camera-tools button:hover:not(:disabled){background:#315041;border-color:#aec29b}
+.camera-tools button:disabled{opacity:.48;cursor:default}
+#stage:not(.rendered) .camera-tools{visibility:hidden}
+@media(max-width:375px){.hint{gap:4px}.hint #scene-status{font-size:9px}}
