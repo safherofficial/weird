@@ -40,3 +40,36 @@ a{color:inherit}button,select{min-height:44px;font:inherit;color:var(--text);bac
 @media(prefers-reduced-motion:reduce){.handheld button:active{transform:none}}
 
 .handheld .need>div::after{content:"";position:absolute;pointer-events:none;left:7px;right:7px;top:22.5px;height:13px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),var(--lcd) calc(12.5% - 2px) 12.5%)}
+
+/* Live avatar, behavior feedback and the pocket health palette. */
+.room-state .pet-stage{position:absolute;inset:1% 2% 13%;display:grid;place-items:center;filter:drop-shadow(0 11px 8px #11180d99);transform-origin:50% 77%}
+.room-state .pet-stage #portrait{position:static;width:auto;height:82%;max-width:90%;object-fit:contain;filter:none;border-radius:4px}
+.pet-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pet-stage:not([data-model=ready]) .pet-canvas,.pet-stage[data-model=ready] #portrait,.pet-stage[data-model=ready] #cat-mark{visibility:hidden}
+.room-state #pet-skeleton{position:absolute;top:3%;height:83%;max-width:82%;filter:drop-shadow(0 8px 11px #10170e)}
+.cat-title{z-index:2}
+#cat-view[data-pose=warning] .pet-stage{filter:drop-shadow(0 10px 9px #11180da0) saturate(.62) sepia(.17)}
+#cat-view[data-pose=critical] .pet-stage{filter:drop-shadow(0 9px 10px #22140dbb) saturate(.37) sepia(.36);transform:translateY(4%) scale(.94)}
+#cat-view[data-pose=asleep] .pet-stage{filter:brightness(.76) saturate(.75);transform:translateY(4%) rotate(-3deg) scale(.96)}
+.view:has([data-pose=warning]) .room-top{background:#302817;color:#f5e1a1}
+.view:has([data-pose=critical]) .room-top{background:#42241f;color:#ffd9c6}
+.view:has([data-pose=dead]) .room-decor{filter:saturate(.1) brightness(.53)}
+.view:has([data-pose=dead]) .room-top,.view:has([data-pose=dead]) .cat-title{background:#20261d;color:#e3ddbd}
+.sleep-sig{position:absolute;right:13%;top:19%;z-index:2;display:none;color:#f1efaf;text-shadow:1px 2px #151b11;font:900 clamp(15px,3vw,26px) var(--mono);letter-spacing:.13em}
+[data-pose=asleep] .sleep-sig{display:block;animation:gotchi-dream 2.7s ease-in-out infinite}
+@keyframes gotchi-dream{50%{transform:translateY(-8px);opacity:.64}}
+.pet-fx{position:absolute;z-index:4;right:4%;top:15%;display:grid;grid-template-columns:repeat(3,5px);gap:4px;justify-content:center;justify-items:center;pointer-events:none;color:#f6ebb9}
+.pet-fx strong{grid-column:1/-1;color:inherit;white-space:nowrap;background:#213224;border:1px solid currentColor;box-shadow:2px 3px #111811;padding:3px 5px;line-height:1;font:850 10px var(--mono)}
+.pet-fx i{width:5px;height:5px;background:currentColor;box-shadow:0 0 8px currentColor;animation:gotchi-pixel .85s ease-out both}
+.pet-fx i:nth-child(2){animation-delay:.06s}.pet-fx i:nth-child(3){animation-delay:.16s}
+@keyframes gotchi-pixel{0%{opacity:0;transform:translateY(13px)}25%{opacity:1}100%{opacity:0;transform:translateY(-17px) rotate(45deg)}}
+[data-action=water] .pet-fx{color:#bcecff}[data-action=clean] .pet-fx{color:#f3c7f7}[data-action=play] .pet-fx,[data-action=chase] .pet-fx{color:#e4ffb9}
+[data-action=food] .pet-stage:not([data-model=ready]){animation:gotchi-munch .79s ease-in-out}
+[data-action=water] .pet-stage:not([data-model=ready]){animation:gotchi-sip .8s ease-in-out}
+[data-action=clean] .pet-stage:not([data-model=ready]){animation:gotchi-brush .79s ease-in-out}
+[data-action=play] .pet-stage:not([data-model=ready]),[data-action=chase] .pet-stage:not([data-model=ready]){animation:gotchi-hop .8s ease-in-out}
+@keyframes gotchi-munch{25%,65%{transform:scale(1.05,.95)}45%{transform:scale(.97,1.04)}}
+@keyframes gotchi-sip{45%{transform:translateY(7px) rotate(-5deg)}}
+@keyframes gotchi-brush{20%,60%{transform:rotate(-5deg)}40%,80%{transform:rotate(5deg)}}
+@keyframes gotchi-hop{22%,63%{transform:translateY(-10px) rotate(4deg)}42%,86%{transform:translateY(1px) scale(1.025,.98)}}
+.handheld:has(#play-panel:not([hidden])) #needs-panel{display:none}
