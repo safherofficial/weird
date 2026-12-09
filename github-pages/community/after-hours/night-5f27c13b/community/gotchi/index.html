@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141219"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://green-dear-toad-43.mypinata.cloud; connect-src 'self' https://api.mainnet-beta.solana.com https://green-dear-toad-43.mypinata.cloud; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=owner-1"><script defer src="./gotchi.js?v=ward-test-1"></script></head>
+<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=pocket-1"><script defer src="./gotchi.js?v=ward-test-1"></script></head>
 <body>
 <header class="mast"><a class="wordmark" href="../#after-hours"><b>H.</b><span>HISSWIRE <small>AFTER HOURS</small></span></a><span class="terminal">CLUB H. <span>/</span> TERMINAL 06</span><a class="back" href="../#after-hours">‹ Back to the club</a></header>
 <p id="embedded" class="notice" hidden><a href="./" target="_top">Open GOTCHI in the main window</a> to connect a wallet.</p>
@@ -9,25 +9,29 @@
  <div class="topline"><span>THE CAT WARD</span><span>HISSWIRE / 06</span></div>
  <div class="intro"><p class="eyebrow">AFTER HOURS FACILITY</p><h1>GOTCHI<span>.</span></h1><p>A room for your HISSWIRE cats. Keep them fed, hydrated and entertained.</p></div>
  <div class="layout">
-  <section class="view" aria-label="Cat room">
+  <article class="handheld" aria-label="GOTCHI pocket console">
+   <div class="device-top" aria-hidden="true"><span><b>H.</b> POCKET WARD</span><span class="device-led"><i></i> POWER</span></div>
+   <div class="display-bezel"><section class="view" aria-label="Cat room">
    <div class="room-top"><span><i></i> THE CAT WARD</span><strong id="stage-status">MEMBERS ONLY</strong></div>
    <div class="room-decor" aria-hidden="true"><div class="wall-aperture"></div><div class="sconce"></div><div class="floor"></div><div class="pedestal"></div></div>
    <div id="locked" class="room-state"><div class="lock-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M20 30V22a12 12 0 1 1 24 0v8M17 29h30v24H17z" stroke="currentColor" stroke-width="2.5"/><path d="M32 37v8" stroke="currentColor" stroke-width="2.5"/></svg></div><h2 id="lock-title">The ward is locked.</h2><p id="lock-copy">Connect the wallet that holds your HISSWIRE cat.</p></div>
    <div id="cat-view" class="room-state" hidden><img id="portrait" alt="" hidden><div id="cat-mark" class="identity-mark" role="img" aria-label="Verified cat, portrait unavailable">H.</div><div class="cat-title"><h2 id="cat-name"></h2><p id="cat-mood"></p></div></div>
-   <span class="room-id">06 / WARD ACCESS</span>
-  </section>
+   <span class="room-id">H. LCD / 06</span>
+  </section></div>
+<section class="panel needs" id="needs-panel" hidden><div class="panel-top"><span class="eyebrow">03 / CARE</span><span class="pill" id="life-state"></span></div><h2>Care controls</h2>
+    <div class="stats" id="needs"></div><p id="care-status" class="quiet" role="status"></p>
+   </section>
+<section class="panel play" id="play-panel" hidden><div class="panel-top"><h2>Laser Chase</h2><span class="pill" id="round"></span></div><p>Tap the lit tile three times. No timer.</p><div id="tiles" class="tiles"></div><p id="play-status" class="quiet" role="status"></p><button id="end-play" type="button">Close game</button></section>
+   <div class="device-bottom" aria-hidden="true"><span>GOTCHI <i>06</i></span><span class="speaker"></span></div>
+  </article>
   <div class="rail">
    <section class="panel wallet" aria-labelledby="access-title"><div class="panel-top"><span class="eyebrow">01 / ACCESS</span><span class="pill" id="wallet-badge">LOCKED</span></div><h2 id="access-title">Wallet check</h2><p class="quiet">Solana Mainnet · read-only. No signature or payment.</p>
     <div id="wallet-fields" class="wallet-fields"><label class="sr" for="gotchi-wallet-provider">Wallet provider</label><select id="gotchi-wallet-provider"><option>Detecting wallet…</option></select><label class="sr" for="gotchi-wallet-account">Wallet account</label><select id="gotchi-wallet-account" hidden></select><button class="primary" id="gotchi-connect" type="button" disabled>Connect wallet</button><button id="gotchi-refresh" type="button" hidden>Recheck</button><button id="gotchi-disconnect" type="button" hidden>Disconnect</button></div>
     <p id="gotchi-real-status" role="status">Checking whether the collection is open…</p>
    </section>
    <section class="panel" id="roster-panel" hidden><div class="panel-top"><span class="eyebrow">02 / ROSTER</span><span class="pill" id="roster-count"></span></div><h2>Your cats</h2><label class="sr" for="cat-select">Choose a verified cat</label><select id="cat-select"></select></section>
-   <section class="panel needs" id="needs-panel" hidden><div class="panel-top"><span class="eyebrow">03 / CARE</span><span class="pill" id="life-state"></span></div><h2>Care console</h2>
-    <div class="stats" id="needs"></div><p id="care-status" class="quiet" role="status"></p>
-   </section>
   </div>
  </div>
- <section class="panel play" id="play-panel" hidden><div class="panel-top"><h2>Laser Chase</h2><span class="pill" id="round"></span></div><p>Tap the lit tile three times. No timer.</p><div id="tiles" class="tiles"></div><p id="play-status" class="quiet" role="status"></p><button id="end-play" type="button">Close game</button></section>
  <div class="bottom"><span>PRIVATE CARE / NO ON-CHAIN ACTIONS</span><span>THE CAT WARD · 06</span></div>
 </main>
 <noscript><p class="notice">JavaScript is required to verify ownership. <a href="../#after-hours">Back to the club</a>.</p></noscript>
