@@ -79,9 +79,10 @@ try {
     await Promise.all([page.waitForURL('**/'+route+'/',{waitUntil:'commit',timeout:45000}),page.mouse.click(x,y)]);
     assert.equal(new URL(page.url()).pathname,'/'+route+'/');
   }
-  await page.goto('http://127.0.0.1:4173/');
-  await page.locator('#cat-picker:visible').waitFor({timeout:90000});
-  await page.emulateMedia({reducedMotion:'no-preference'});
+  // The desktop assertions above already covered the full WebGL scene.
+  // Unload it before opening the phone scene: CI uses software WebGL and
+  // two simultaneous full scenes can starve the 320px readiness check.
+  await page.goto('about:blank');
   const touch=await browser.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
     await observeEncounter(touch);
@@ -94,6 +95,9 @@ try {
     await touch.locator('#profile-card').waitFor({state:'hidden'});
   }finally{await touch.close()}
   await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('http://127.0.0.1:4173/');
+  await page.locator('#cat-picker:visible').waitFor({timeout:90000});
   await page.locator('[data-cat="boss"]').focus();await page.keyboard.press('Enter');
   await dialog.locator('#author-boss:visible').waitFor();
   await page.keyboard.press('Escape');

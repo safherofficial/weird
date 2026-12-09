@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111a16">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://hisswire.xyz/">
+<meta property="og:title" content="HISSWIRE — The trenches gazette">
+<meta property="og:description" content="Facts first. Feral second.">
+<meta property="og:url" content="https://hisswire.xyz/"><meta property="og:type" content="website"><meta property="og:image" content="https://hisswire.xyz/assets/social/newsroom.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HISSWIRE — The trenches gazette"><meta name="twitter:description" content="Facts first. Feral second."><meta name="twitter:image" content="https://hisswire.xyz/assets/social/newsroom.png"><link rel="preload" as="image" href="./assets/newsroom-preview.jpg" fetchpriority="high">
+<title>HISSWIRE — The trenches gazette</title>
+<meta name="description" content="Enter the HISSWIRE Newsroom. Facts first. Feral second. Explore four independent desks covering the crypto trenches.">
+
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;color:#f0eadc;font:14px/1.5 system-ui,sans-serif}button,a{font:inherit;color:inherit}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #c8ef8b;outline-offset:4px}
+#world{position:relative;width:100%;height:100%;height:100dvh;isolation:isolate;background:#151e18 url('./assets/newsroom-preview.jpg') center/cover no-repeat}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab}#stage canvas{display:block;width:100%;height:100%;outline:none}#stage.dragging{cursor:grabbing}#stage.interactive{cursor:pointer}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b110ebb,transparent 19%,transparent 77%,#0b110ebd);z-index:1}
+header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}
+.brand{display:flex;gap:12px;align-items:center;text-shadow:0 2px 12px #000}.mark{font:700 29px Georgia,serif;color:#d9e8af;border:1px solid #aebd8a;width:45px;height:45px;display:grid;place-items:center;background:#111b14}.brand strong{display:block;font:700 clamp(15px,2.1vw,25px)/1.1 Georgia,serif;letter-spacing:.03em}.brand small,.eyebrow{font:10px/1.5 monospace;letter-spacing:.13em;color:#d7dfbd}
+.brand small{display:block;line-height:1.25;margin-top:2px}
+.btn{padding:10px 15px;border:1px solid #a1ae8066;background:#131e17e8;color:#e5e9d8;backdrop-filter:blur(12px);border-radius:3px;font-size:12px}.btn:hover{border-color:#d6edac;color:#d6edac}
+#hint{max-width:380px;color:#e3e5d6;text-shadow:0 2px 10px #000;font-size:12px}
+.controls{display:flex;gap:6px;align-items:center}.controls button{min-width:42px}
+.panel{position:absolute;right:clamp(16px,3vw,48px);top:84px;z-index:4;width:min(460px,calc(100% - 32px));max-height:calc(100% - 170px);overflow:auto;background:#111c16f7;border:1px solid #81936a88;box-shadow:0 18px 70px #0009;padding:24px;backdrop-filter:blur(18px)}[hidden]{display:none!important}.panel h1{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel p{color:#c6cfc0}.panel a.route{display:block;padding:13px 0;border-bottom:1px solid #a1ae8030}.panel a.route:hover{color:#d6edac}.panel .close{float:right}.panel .note{border-top:1px solid #a1ae8030;padding-top:15px;font-size:12px;color:#aab8a3}
+#tooltip{--cue:#bedf88;position:absolute;z-index:3;pointer-events:none;width:min(220px,calc(100% - 24px));padding:9px 13px 10px 14px;background:linear-gradient(120deg,#1d2b24,#101813 76%);border:1px solid color-mix(in srgb,var(--cue) 46%,#354539);border-left:3px solid var(--cue);color:#f5f4e8;box-shadow:0 6px 24px #070d09b3;font:700 13px/1.26 system-ui,sans-serif}
+#tooltip-index,#tooltip-label,#tooltip-action{display:block}#tooltip-index{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:var(--cue)}#tooltip-label{margin:3px 0 5px}#tooltip-action{font:500 10px/1.4 ui-monospace,monospace;color:#c4cfc5}#tooltip-action::after{content:" ↗";color:var(--cue)}
+
+#loader{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;background:#111c16f5;border:1px solid #8a9e77;color:#d6edac;text-align:center;max-width:85vw}
+@media(max-width:600px){.brand small{display:block;font-size:8px}.brand strong{font-size:17px}.mark{width:37px;height:37px;font-size:23px}#hint{font-size:11px;max-width:55%}.panel{top:72px;padding:18px}.controls .reset{display:inline-flex} footer{flex-wrap:wrap;gap:6px}}
+[hidden]{display:none!important} #stage>div{height:100%} #stage canvas{touch-action:none}.controls{pointer-events:auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn{min-height:44px}.btn:disabled{opacity:.55;cursor:default}#loader{min-width:min(260px,85vw)}#loader p{margin:0 0 10px}#loader a{text-decoration:underline;text-underline-offset:3px}.panel h2{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel .route:focus-visible{outline-offset:0}#fallback-navigation{position:absolute;z-index:3;left:16px;right:16px;bottom:110px;padding:12px;background:#111c16f7;border:1px solid #81936a;display:flex;flex-wrap:wrap;gap:12px}#fallback-navigation a{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}@media(max-width:600px){.btn{backdrop-filter:none}.panel{backdrop-filter:none}#hint{max-width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+#directory-toggle{white-space:nowrap}.cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cat-picker .btn{min-width:58px}.cat-picker [aria-current="true"]{border-color:#d6edac;color:#d6edac;background:#263622}
+
+@media(max-width:600px){footer>div:first-child{width:100%}footer .controls{width:100%}}
+@media(max-width:420px){.controls button{padding-inline:8px}}
+@media(prefers-reduced-motion:no-preference){#world[data-effect]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;animation:signal .48s ease-out both;background:linear-gradient(180deg,transparent 48%,#bfdf8a66 50%,transparent 52%)}#world[data-effect=scan]::after{background:linear-gradient(90deg,transparent 48%,#daab6277 50%,transparent 52%);animation-name:scan}#world[data-effect=steam]::after{background:radial-gradient(ellipse at 82% 55%,#ebdcc859,transparent 16%);animation-name:vapor}#world[data-effect=type] #hint{animation:policy .48s ease-out both}@keyframes signal{from{transform:translateY(-45%)}to{transform:translateY(45%);opacity:0}}@keyframes scan{from{transform:translateX(-45%)}to{transform:translateX(45%);opacity:0}}@keyframes vapor{from{transform:translateY(2%);opacity:0}50%{opacity:1}to{transform:translateY(-6%);opacity:0}}@keyframes policy{from{letter-spacing:.3em;opacity:.3}to{letter-spacing:.06em;opacity:1}}}
+footer>div:first-child{pointer-events:none}#cat-picker button{pointer-events:auto}
+ .recruit-shortcut{position:absolute;z-index:2;top:calc(max(18px,env(safe-area-inset-top)) + 63px);left:clamp(16px,3vw,48px);display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #d5ac626f;background:#171b16ec;color:#f6dfa5;font:700 11px/1.35 monospace;letter-spacing:.08em}.recruit-shortcut:hover{border-color:#f6dfa5;background:#2c2518}.recruit-shortcut:focus-visible{outline-color:#f1d78d}.directory-notice{display:inline-flex;margin-top:12px;min-height:44px;align-items:center;color:#f6dfa5;text-decoration:underline;text-underline-offset:3px}@media(max-width:600px){.recruit-shortcut{top:max(72px,calc(env(safe-area-inset-top) + 55px));padding-inline:10px;font-size:10px}}
+#world:has(#profile-card[open]) .recruit-shortcut{visibility:hidden}
+header:has(#directory-fallback[open]:not([hidden])){z-index:5}#directory-fallback summary{display:flex;align-items:center;cursor:pointer;white-space:nowrap;list-style:none}#directory-fallback summary::-webkit-details-marker{display:none}#directory-fallback .panel{position:fixed;top:max(72px,calc(env(safe-area-inset-top) + 60px))}
+/* After Hours finish, Home palette preserved. */
+.shade {background:linear-gradient(180deg,#0b1410ea,transparent 23%,transparent 73%,#0b1410e8)}
+.btn,.recruit-shortcut{box-shadow:0 3px 14px #0005,inset 0 1px #dce5b81c}
+.btn:hover,.recruit-shortcut:hover{background:#253227}
+#directory{border-color:#a4b78b88;box-shadow:0 18px 70px #000a,inset 0 1px #c6d9a03b}
+</style>
+<link rel="stylesheet" href="./assets/personnel.css">
+
+<meta property="og:site_name" content="HISSWIRE">
+<meta property="og:image:alt" content="HISSWIRE Newsroom — editorial preview">
+<meta name="twitter:image:alt" content="HISSWIRE Newsroom — editorial preview">
+<meta name="application-name" content="HISSWIRE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "NewsMediaOrganization", "name": "HISSWIRE", "url": "https://hisswire.xyz/", "slogan": "Facts first. Feral second.", "logo": "https://hisswire.xyz/assets/favicon.svg"}</script>
+</head>
+<body>
+<main id="world"><h1 class="sr-only">HISSWIRE — The trenches gazette</h1>
+<div id="stage" role="region" aria-label="Interactive three-dimensional HISSWIRE Newsroom"></div>
+<div class="shade"></div>
+<header><a class="brand" href="./"><span class="mark" aria-hidden="true">H.</span><span><strong>HISSWIRE</strong><small>The trenches gazette</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false" hidden>NEWSROOM ▾</button><details id="directory-fallback"><summary class="btn">NEWSROOM ▾</summary><nav aria-label="Newsroom directory" class="panel"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a><a class="route" href="./recruitment/">Desk 04</a></nav></details></header>
+<a class="recruit-shortcut" href="./recruitment/">DESK 04 · SEAT EMPTY ↗</a>
+<footer>
+  <div>
+    <div id="hint" aria-live="polite">Meet the cats and explore the desks. That empty chair has a story.</div>
+    <div class="cat-picker" id="cat-picker" role="group" aria-label="Meet the newsroom cats" hidden>
+      <button class="btn" type="button" data-cat="wick">Wick</button>
+      <button class="btn" type="button" data-cat="boss">Boss</button>
+      <button class="btn" type="button" data-cat="byte">Byte</button>
+    </div>
+  </div>
+  <div class="controls">
+    <button disabled class="btn" id="left" aria-label="Look left">←</button>
+    <button disabled class="btn reset" id="reset" aria-label="Reset camera">CENTER</button>
+    <button disabled class="btn" id="right" aria-label="Look right">→</button>
+  </div>
+</footer>
+<aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><a class="directory-notice" href="./recruitment/">Desk 04: Read the empty-chair notice ↗</a><br><a class="btn" id="social-x" href="https://x.com/hisswire" target="_blank" rel="noopener noreferrer" aria-describedby="social-status" style="margin-top:14px;min-height:44px;display:inline-flex;align-items:center">X / OFFICIAL PROFILE ↗</a><button type="button" class="btn" aria-pressed="false" id="audio-toggle">Room sound: off</button><p id="social-status" class="note" role="status">Opens in a new tab.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
+<div id="tooltip" aria-hidden="true" hidden><span id="tooltip-index"></span><strong id="tooltip-label"></strong><span id="tooltip-action"></span></div><div id="loader"><p id="load-status" role="status">Use the newsroom directory, or go straight to Breaking Trenches.</p><a href="./breaking-trenches/">Skip 3D and read HISSWIRE ↗</a></div>
+<dialog id="profile-card"><div class="file-bar"><span>HISSWIRE / Personnel file</span><button type="button" class="file-close" aria-label="Close profile">×</button></div><article hidden class="cat-profile" id="author-boss"><img class="cat-avatar" src="./assets/portraits/boss.webp" width="480" height="420" alt="" loading="lazy" decoding="async"><div class="cat-profile-copy"><p class="cat-role">Editor-in-Chief</p><h3>Boss</h3><p class="cat-beat">Front-page editorials and the final verdict.</p><p>Boss keeps an INSUFFICIENT TUNA stamp next to the press releases. If a thesis cannot survive one question, it gets the chair with the short leg.</p><p class="cat-voice">Voice · Dry enough to absorb a press release.</p><blockquote>“Receipts first. Roasting second.”</blockquote><span class="cat-stories-label">LATEST DISPATCHES</span><ul class="cat-stories"><li><a href="./breaking-trenches/articles/horizen-shielded-pool-funding-vote/">Horizen put 240,000 ZEN on the agenda. A launch is not on the receipt. ↗</a></li><li><a href="./breaking-trenches/articles/seedplex-launch-to-seed-boardroom/">Seedplex put a price chart outside the boardroom. ↗</a></li></ul></div></article><article hidden class="cat-profile" id="author-wick"><img class="cat-avatar" src="./assets/portraits/wick.webp" width="480" height="420" alt="" loading="lazy" decoding="async"><div class="cat-profile-copy"><p class="cat-role">Market Correspondent</p><h3>Wick</h3><p class="cat-beat">Memecoin narratives, market behavior and volatility.</p><p>Wick has chased enough green candles to hear the food bowl rattle when the liquidity leaves. He laughs at the story told after the dump, including the version he told himself.</p><p class="cat-voice">Voice · Fast, visual and self-incriminating.</p><blockquote>“Nice candle. Terrible thesis.”</blockquote><span class="cat-stories-label">LATEST DISPATCHES</span><ul class="cat-stories"><li><a href="./breaking-trenches/articles/dydx-ten-perps-final-settlement-vote/">dYdX voted ten perps off the menu. The tokens weren’t on the ballot. ↗</a></li></ul></div></article><article hidden class="cat-profile" id="author-byte"><img class="cat-avatar" src="./assets/portraits/byte.webp" width="480" height="420" alt="" loading="lazy" decoding="async"><div class="cat-profile-copy"><p class="cat-role">Protocol Correspondent</p><h3>Byte</h3><p class="cat-beat">Solana, launchpads, product releases and mechanics.</p><p>Byte keeps the docs in one tab and a disassembled cat flap on the desk. If the metaphor and the protocol do not fail in the same place, the metaphor goes in the bin.</p><p class="cat-voice">Voice · Calm enough to diagram a faulty cat flap.</p><blockquote>“Read the docs. Then panic.”</blockquote><span class="cat-stories-label">LATEST DISPATCHES</span><ul class="cat-stories"><li><a href="./breaking-trenches/articles/walletconnect-solana-request-not-signature/">WalletConnect adds Solana. The agent still can’t sign. ↗</a></li><li><a href="./breaking-trenches/articles/cloak-three-chains-shielding-starts-on-solana/">Cloak opens three routes. The curtain is still on Solana. ↗</a></li><li><a href="./breaking-trenches/articles/tokenpocket-three-networks-dashboard/">TokenPocket is taking three chains off the dashboard. ↗</a></li></ul></div></article></dialog></main>
+<script defer src="./assets/home-shell.js"></script></body></html>
