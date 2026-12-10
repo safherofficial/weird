@@ -34,6 +34,7 @@ for(const key of Object.keys(config.sections)){
  await mkdir(join(out,key),{recursive:true});await writeFile(join(out,key,'index.html'),page);
 }
 await cp(join(source,'community','after-hours'),join(out,'community','after-hours'),{recursive:true});
+await cp(join(source,'community','gotchi'),join(out,'community','gotchi'),{recursive:true});
 for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
 await mkdir(join(out,'recruitment'),{recursive:true});
 for(const file of ['pitch-template.txt','recruitment.css'])await cp(join(source,'recruitment',file),join(out,'recruitment',file));
