@@ -39,6 +39,10 @@ export async function testPocketControls(browser, origin) {
       await page.waitForFunction(()=>!document.getElementById('gotchi-connect').disabled);
       assert.equal(await page.locator('#cat-view').isVisible(),false);
       assert.equal(await page.locator('#pad-prev').isDisabled(),true);
+      const header = await page.locator('.mast').boundingBox();
+      const subtitle = await page.locator('.wordmark small').boundingBox();
+      assert.ok(subtitle.y >= header.y && subtitle.y + subtitle.height <= header.y + header.height);
+      assert.ok((await page.locator('.back').boundingBox()).height >= 44);
       await page.locator('#pad-confirm').click();
       assert.equal(await page.evaluate(()=>document.activeElement.id),'gotchi-wallet-provider');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
