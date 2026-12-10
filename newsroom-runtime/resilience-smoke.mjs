@@ -26,6 +26,18 @@ export async function testResilience(browser, origin) {
     await dataSaver.goto(origin);
     await dataSaver.getByRole('button',{name:'Load 3D newsroom'}).waitFor();
     assert.equal(requested.some(u=>/newsroom\.js|newsroom-with-chief\.glb/.test(u)),false);
+    await dataSaver.getByRole('button',{name:'Load 3D newsroom'}).tap();
+    const stage=dataSaver.locator('#stage');
+    await dataSaver.locator('#loader').waitFor({state:'hidden',timeout:45000});
+    assert.ok(+(await stage.getAttribute('data-opening-zoom'))<.85);
+    await dataSaver.getByRole('button',{name:'Zoom in'}).tap();
+    assert.ok(+(await stage.getAttribute('data-view-zoom'))>1);
+    await dataSaver.getByRole('button',{name:'Zoom out'}).tap();
+    assert.equal(+(await stage.getAttribute('data-view-zoom')),1);
+    await dataSaver.getByRole('button',{name:'Zoom out'}).tap();
+    assert.ok(+(await stage.getAttribute('data-view-zoom'))<1);
+    await dataSaver.getByRole('button',{name:'Center camera'}).tap();
+    assert.equal(+(await stage.getAttribute('data-view-zoom')),1);
     await dataSaver.locator('#directory-toggle').click();
     await dataSaver.getByRole('link',{name:'Community',exact:true}).click();
     await dataSaver.waitForURL('**/community/');

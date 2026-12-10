@@ -4,7 +4,7 @@
   const byId=id=>document.getElementById(id);
   const panel=byId('directory'),toggle=byId('directory-toggle');
   const fallback=byId('directory-fallback');
-  const controls=['left','reset','right'].map(byId);
+  const controls=['left','reset','right','home-zoom-out','home-zoom-in'].map(byId);
   const picker=byId('cat-picker');
   let ready=false, initialized=false, started=false, timer;
   const loadRoom=byId('load-room');
@@ -51,7 +51,7 @@
     timer=setTimeout(fail,15000);
     // Let the directory, room cover and title paint first.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      import('./newsroom.js').catch(fail);
+      import('./newsroom.js?v=mobile-frame-2').catch(fail);
     }));
   }
   loadRoom.addEventListener('click',startScene);

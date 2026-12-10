@@ -59,6 +59,14 @@ const fallbackDecoder = NATIVE_DRACO ? undefined : new DRACOLoader()
 const homePosition = new THREE.Vector3().fromArray(homeFraming.position);
 const homeTarget = new THREE.Vector3().fromArray(homeFraming.target);
 const homeOffset = homePosition.clone().sub(homeTarget);
+const mobileView=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)');
+const minHomeZoom=.76,maxHomeZoom=1.36,zoomStep=1.14;
+function openingZoom(){
+  const {clientWidth:w,clientHeight:h}=el('stage');
+  if(!mobileView.matches || !h || w>=h)return 1;
+  return THREE.MathUtils.clamp(.78+(w/h-.46)*.30,.72,.90);
+}
+
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const locationOf = (o:THREE.Object3D) => new THREE.Box3().setFromObject(o);
 
@@ -292,6 +300,7 @@ function Room(){
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
   const [hover,setHover]=useState<Hotspot|null>(null);
   const navigating=useRef(false);
+  const pinchBlock=useRef(0);
   function move(focus:THREE.Vector3, position:THREE.Vector3, duration:number, done?:()=>void){
     const control=controls.current!;
     cameraAnim.current?.kill();
@@ -331,6 +340,68 @@ function Room(){
     const control=controls.current!;
     const meeting=createEncounter(camera,control,model.characters,invalidate);
     encounter.current=meeting;
+    const stage=el('stage');
+    const zoomOut=el('home-zoom-out') as HTMLButtonElement,zoomIn=el('home-zoom-in') as HTMLButtonElement;
+    let relativeZoom=1,zoomTween:gsap.core.Tween|null=null;
+    const project=()=>{camera.updateProjectionMatrix();camera.updateMatrixWorld();invalidate()};
+    const zoomStatus=()=>{
+      zoomOut.disabled=relativeZoom<=minHomeZoom+1e-4;
+      zoomIn.disabled=relativeZoom>=maxHomeZoom-1e-4;
+      stage.dataset.viewZoom=relativeZoom.toFixed(4);
+      stage.dataset.openingZoom=openingZoom().toFixed(4);
+    };
+    const setZoom=(value:number,smooth=false)=>{
+      zoomTween?.kill();
+      relativeZoom=THREE.MathUtils.clamp(value,minHomeZoom,maxHomeZoom);
+      const zoom=openingZoom()*relativeZoom;
+      zoomStatus();
+      if(smooth&&!motion.matches){
+        zoomTween=gsap.to(camera,{zoom,duration:.22,ease:'power2.out',onUpdate:project});
+      }else{
+        camera.zoom=zoom;project();
+      }
+    };
+    const canZoom=()=>mobileView.matches && !navigating.current && !meeting.active;
+    zoomOut.onclick=()=>{if(canZoom())setZoom(relativeZoom/zoomStep,true)};
+    zoomIn.onclick=()=>{if(canZoom())setZoom(relativeZoom*zoomStep,true)};
+    const layout=()=>setZoom(mobileView.matches?relativeZoom:1);
+    const resize=new ResizeObserver(layout);
+    resize.observe(stage);
+    mobileView.addEventListener('change',layout);
+    window.addEventListener('weird:restored',zoomStatus);
+
+    // Keep gestures independent of orbit damping and never treat a pinch as a hotspot tap.
+    const touches=new Map<number,[number,number]>();
+    let span=0,pinchZoom=1;
+    const separation=()=>{
+      const [a,b]=[...touches.values()];
+      return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0;
+    };
+    const pinchStart=(e:PointerEvent)=>{
+      if(e.pointerType!=='touch'||!canZoom())return;
+      touches.set(e.pointerId,[e.clientX,e.clientY]);
+      if(touches.size===2){
+        span=Math.max(1,separation());pinchZoom=relativeZoom;
+        pinchBlock.current=Infinity;el('tooltip').hidden=true;setHover(null);
+      }
+    };
+    const pinchMove=(e:PointerEvent)=>{
+      if(!touches.has(e.pointerId))return;
+      touches.set(e.pointerId,[e.clientX,e.clientY]);
+      if(span&&canZoom())setZoom(pinchZoom*separation()/span);
+    };
+    const pinchEnd=(e:PointerEvent)=>{
+      if(!touches.delete(e.pointerId))return;
+      if(touches.size<2)span=0;
+      if(!touches.size&&pinchBlock.current===Infinity)pinchBlock.current=performance.now()+350;
+    };
+    const clearPinch=()=>{touches.clear();span=0;pinchBlock.current=0};
+    stage.addEventListener('pointerdown',pinchStart,true);
+    window.addEventListener('pointermove',pinchMove,{passive:true});
+    window.addEventListener('pointerup',pinchEnd);
+    window.addEventListener('pointercancel',pinchEnd);
+    window.addEventListener('blur',clearPinch);
+
     const setAngle=(d:number)=>{if(navigating.current || encounter.current?.active)return;cameraAnim.current?.kill();control.setAzimuthalAngle(THREE.MathUtils.clamp(control.getAzimuthalAngle()+d,-.48,.48));control.update()};
     el('left').onclick=()=>setAngle(-.16);el('right').onclick=()=>setAngle(.16);
     el('reset').onclick=()=>{
@@ -343,6 +414,7 @@ function Room(){
       control.enableDamping=false;
       control.update();
       camera.position.copy(homePosition);
+      setZoom(1);
       control.target.copy(homeTarget);
       control.update();
       control.enableDamping=damping;
@@ -372,6 +444,7 @@ function Room(){
     control.update();camera.updateMatrixWorld();
     el('loader').hidden=true;
     window.dispatchEvent(new Event('weird:ready'));
+    layout();
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':motion.matches?'demand':'always')};
     const motionChanged=()=>{meeting.reset();visibility();invalidate();};
     motion.addEventListener('change',motionChanged);
@@ -383,6 +456,17 @@ function Room(){
       cameraAnim.current?.kill();
       for(const action of Object.values(actions))action?.stop();
       el('left').onclick=el('right').onclick=el('reset').onclick=null;
+      zoomOut.onclick=zoomIn.onclick=null;
+      zoomTween?.kill();resize.disconnect();
+      mobileView.removeEventListener('change',layout);
+      window.removeEventListener('weird:restored',zoomStatus);
+      stage.removeEventListener('pointerdown',pinchStart,true);
+      window.removeEventListener('pointermove',pinchMove);
+      window.removeEventListener('pointerup',pinchEnd);
+      window.removeEventListener('pointercancel',pinchEnd);
+      window.removeEventListener('blur',clearPinch);
+      clearPinch();
+
       catIds.forEach(id=>model.characters[id].materials.forEach(m=>m.dispose()));
       model.disposeNight();
       model.social.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}});
@@ -440,6 +524,7 @@ function Room(){
   }
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
+    if(performance.now()<pinchBlock.current)return;
     if(e.delta>5 || Math.hypot(e.clientX-clickStart.current[0],e.clientY-clickStart.current[1])>5)return;
     if(navigating.current)return;
     const id=e.object.userData.catId as CatId|undefined;
@@ -453,7 +538,7 @@ function Room(){
     <primitive object={model.scene} dispose={null} onClick={click}
       onPointerDown={(e:ThreeEvent<PointerEvent>)=>{
         e.stopPropagation();clickStart.current[0]=e.clientX;clickStart.current[1]=e.clientY;
-        if(e.pointerType==='touch' && !navigating.current && !encounter.current?.active)setHover(hotspotAt(e));
+        if(e.pointerType==='touch' && performance.now()>=pinchBlock.current && !navigating.current && !encounter.current?.active)setHover(hotspotAt(e));
       }}
       onPointerMove={(e:ThreeEvent<PointerEvent>)=>{
         e.stopPropagation();if(navigating.current || encounter.current?.active || e.pointerType==='touch')return;
@@ -489,7 +574,7 @@ class Fallback extends React.Component<React.PropsWithChildren,{failed:boolean}>
 }
 const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const maxDpr=mobile?1.5:1.75;
-createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:homeFraming.fov}}
+createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:homeFraming.fov,zoom:openingZoom()}}
   onCreated={({gl,setDpr,invalidate})=>{
     if(prefersLightweightNight(gl))setDpr(1);
     gl.toneMapping=THREE.ACESFilmicToneMapping;

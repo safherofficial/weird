@@ -190,7 +190,7 @@ try {
   // A failed 3D module must not block the ordinary links.
   const failed=await browser.newPage({viewport:{width:390,height:844}});
   try{
-    await failed.route('**/assets/newsroom.js',r=>r.abort());
+    await failed.route(/\/assets\/newsroom\.js(?:\?|$)/,r=>r.abort());
     await failed.goto(origin);
     await failed.locator('#directory-toggle').click();
     // Error handling may have opened the panel already, so reopen if needed.
