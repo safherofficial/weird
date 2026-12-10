@@ -1,7 +1,7 @@
 [
   {
     "id": "block0-toll",
-    "alt": "A miniature rocket at a fictional toll gate, with newsroom portraits of Byte and Boss.",
+    "alt": "A miniature rocket at an illustrated toll gate, with newsroom portraits of Byte and Boss.",
     "caption": "Editorial illustration — a launch block imagined as a toll booth. Not a reconstruction of actual trades."
   },
   {
@@ -12,12 +12,12 @@
   {
     "id": "etf-green-arrow",
     "alt": "A green arrow on a red market board between portraits of Wick and Boss.",
-    "caption": "Editorial illustration — one green flow reading does not define the entire market. The arrows are fictional symbols, not a financial chart."
+    "caption": "Editorial illustration — one green flow reading does not define the entire market. The arrows are decorative, not market data."
   },
   {
     "id": "plato-three-doors",
     "alt": "Three PLATO nameplates on separate doors with different symbols.",
-    "caption": "Editorial illustration — identical names, distinct identifiers. The doors are fictional and do not represent actual tokens or mint addresses."
+    "caption": "Editorial illustration — identical names, distinct identifiers. The doors do not represent actual tokens or mint addresses."
   },
   {
     "id": "wet-calendar-desk",

@@ -6,7 +6,8 @@
   const fallback=byId('directory-fallback');
   const controls=['left','reset','right'].map(byId);
   const picker=byId('cat-picker');
-  let ready=false, initialized=false;
+  let ready=false, initialized=false, started=false, timer;
+  const loadRoom=byId('load-room');
   function show(open,focus=true){
     panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
     if(focus)(open?byId('close-directory'):toggle).focus();
@@ -21,6 +22,7 @@
     show(true,false);
   };
   function sceneReady(){
+    byId('world').dataset.sceneState='ready';
     ready=true;byId('loader').hidden=true;picker.hidden=false;
     controls.forEach(b=>b.disabled=false);clearTimeout(timer);
   }
@@ -29,7 +31,7 @@
   window.addEventListener('weird:unavailable',()=>{
     ready=false;picker.hidden=true;controls.forEach(b=>b.disabled=true);byId('loader').hidden=false;fail();
   });
-  const timer=setTimeout(fail,15000);
+
   // Only replace the native menu once this enhancement is operational.
   toggle.hidden=false;
   const previous=document.activeElement, hadFocus=fallback.contains(previous);
@@ -39,9 +41,24 @@
     const corresponding=previous instanceof HTMLAnchorElement&&Array.from(panel.querySelectorAll('a')).find(a=>a.href===previous.href);
     (corresponding||(!panel.hidden?byId('close-directory'):toggle)).focus();
   }
-  status.textContent='Opening the HISSWIRE Newsroom…';
-  // Let the directory, room poster and title paint before initializing WebGL.
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    import('./newsroom.js').catch(fail);
-  }));
+  function startScene(){
+    if(started)return;
+    started=true;byId('world').dataset.sceneState='loading';
+    const wasFocused=document.activeElement===loadRoom;
+    loadRoom.hidden=true;
+    if(wasFocused)toggle.focus({preventScroll:true});
+    status.textContent='Opening the HISSWIRE Newsroom…';
+    timer=setTimeout(fail,15000);
+    // Let the directory, room cover and title paint first.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      import('./newsroom.js').catch(fail);
+    }));
+  }
+  loadRoom.addEventListener('click',startScene);
+  const connection=navigator.connection;
+  if(connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType) || matchMedia('(prefers-reduced-data: reduce)').matches){
+    byId('world').dataset.sceneState='paused';
+    status.textContent='3D is paused to save data. You can still visit every desk.';
+    loadRoom.hidden=false;
+  }else startScene();
 })();

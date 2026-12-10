@@ -5,7 +5,7 @@ export async function testResilience(browser, origin) {
   for (const js of [true,false]) {
     const page=await browser.newPage({javaScriptEnabled:js,viewport:{width:320,height:540}});
     try {
-      if(js)await page.route('**/assets/home-shell.js',route=>route.abort());
+      if(js)await page.route(/\/assets\/home-shell\.js(?:\?|$)/,route=>route.abort());
       await page.goto(origin);
       const native=page.locator('#directory-fallback');
       assert.equal(await page.locator('#directory-toggle').isVisible(),false);
@@ -17,6 +17,19 @@ export async function testResilience(browser, origin) {
       await page.waitForURL('**/community/');
     } finally { await page.close(); }
   }
+
+  const dataSaver=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try {
+    await dataSaver.addInitScript(()=>Object.defineProperty(navigator,'connection',{get:()=>({saveData:true})}));
+    const requested=[];
+    dataSaver.on('request',r=>requested.push(r.url()));
+    await dataSaver.goto(origin);
+    await dataSaver.getByRole('button',{name:'Load 3D newsroom'}).waitFor();
+    assert.equal(requested.some(u=>/newsroom\.js|newsroom-with-chief\.glb/.test(u)),false);
+    await dataSaver.locator('#directory-toggle').click();
+    await dataSaver.getByRole('link',{name:'Community',exact:true}).click();
+    await dataSaver.waitForURL('**/community/');
+  } finally { await dataSaver.close(); }
 
   const page=await browser.newPage({viewport:{width:1024,height:690},reducedMotion:'reduce'});
   try {

@@ -54,7 +54,7 @@ def byline(a,base=""):
 def author_bio(a,base=""):
     p=author_for(a)
     e=html.escape
-    return f'<aside class="cat-author-bio">{avatar(p,base)}<div><span class="eyebrow">ABOUT THE FICTIONAL AUTHOR</span><h2>{e(p["name"])} · {e(p["role"])}</h2><p>{e(p["bio"])}</p><a href="{base}#author-{p["id"]}">Meet the newsroom ↗</a></div></aside>'
+    return f'<aside class="cat-author-bio">{avatar(p,base)}<div><span class="eyebrow">ABOUT THE AUTHOR</span><h2>{e(p["name"])} · {e(p["role"])}</h2><p>{e(p["bio"])}</p><a href="{base}#author-{p["id"]}">Meet the newsroom ↗</a></div></aside>'
 
 def roster(articles):
     e=html.escape

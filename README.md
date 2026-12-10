@@ -4,7 +4,7 @@
 
 **INDEPENDENT DEGEN MEDIA**
 
-The cats are fictional. The stories aren't.
+The receipts are on the desk.
 
 An independent crypto-native satirical newspaper with an immersive Blender newsroom.
 

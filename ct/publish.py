@@ -220,7 +220,7 @@ def wire_detail(a,articles):
         return f'<section class="wire-chapter {css}"><h2>{heading}</h2>{"".join(paragraph(p) for p in rows)}</section>' if rows else ""
     receipts="".join(f'<li id="source-{i}"><a href="{e(s["url"],quote=True)}" rel="noopener noreferrer">{e(s["label"])}</a><span>Observed <time datetime="{e(s["observed_at"])}">{e(s["observed_at"][:10])}</time></span></li>' for i,s in enumerate(a["sources"],1))
     case=f'<aside class="wire-case"><strong>{e(a["case_status"])}</strong><p>{e(a["right_of_reply"])}</p></aside>' if a.get("case_status") and a.get("right_of_reply") else ""
-    verdict=f'<aside class="wire-verdict" id="chief-verdict"><span class="eyebrow">THE CHIEF’S VERDICT</span><blockquote>{e(a["verdict"])}</blockquote><p class="verdict-credit">— Boss, fictional Editor-in-Chief</p>{verdict_tools(a,canonical)}</aside>' if a.get("verdict") else ""
+    verdict=f'<aside class="wire-verdict" id="chief-verdict"><span class="eyebrow">THE CHIEF’S VERDICT</span><blockquote>{e(a["verdict"])}</blockquote><p class="verdict-credit">Boss · Editor-in-Chief</p>{verdict_tools(a,canonical)}</aside>' if a.get("verdict") else ""
     related=sorted((r for r in articles if r["slug"]!=a["slug"]),key=lambda r:(r.get("topic")==a.get("topic"),timestamp(r["published_at"])),reverse=True)[:3]
     related_html="".join(f'<li><a href="../{e(r["slug"])}/">{e(r["headline"])} ↗</a></li>' for r in related)
     related_section=f'<section class="wire-related"><h2>More from the trenches</h2><ul>{related_html}</ul></section>' if related else ""

@@ -6,14 +6,20 @@
 <meta name="theme-color" content="#111a16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://hisswire.xyz/">
 <meta property="og:title" content="HISSWIRE — The trenches gazette">
-<meta property="og:description" content="The cats are fictional. The stories aren't.">
-<meta property="og:url" content="https://hisswire.xyz/"><meta property="og:type" content="website"><meta property="og:image" content="https://hisswire.xyz/assets/social/newsroom.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HISSWIRE — The trenches gazette"><meta name="twitter:description" content="The cats are fictional. The stories aren't."><meta name="twitter:image" content="https://hisswire.xyz/assets/social/newsroom.png"><link rel="preload" as="image" href="./assets/newsroom-preview.jpg" fetchpriority="high">
+<meta property="og:description" content="The receipts are on the desk.">
+<meta property="og:url" content="https://hisswire.xyz/"><meta property="og:type" content="website"><meta property="og:image" content="https://hisswire.xyz/assets/social/newsroom.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HISSWIRE — The trenches gazette"><meta name="twitter:description" content="The receipts are on the desk."><meta name="twitter:image" content="https://hisswire.xyz/assets/social/newsroom.png">
 <title>HISSWIRE — The trenches gazette</title>
-<meta name="description" content="Enter the HISSWIRE Newsroom. The cats are fictional. The stories aren't. Explore four independent crypto satire desks.">
+<meta name="description" content="Enter the HISSWIRE Newsroom. The receipts are on the desk. Explore four independent crypto satire desks.">
 
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;color:#f0eadc;font:14px/1.5 system-ui,sans-serif}button,a{font:inherit;color:inherit}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #c8ef8b;outline-offset:4px}
-#world{position:relative;width:100%;height:100%;height:100dvh;isolation:isolate;background:#151e18 url('./assets/newsroom-preview.jpg') center/cover no-repeat}
+#world{position:relative;width:100%;height:100%;height:100dvh;isolation:isolate;background:#151e18}
+#home-cover{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#home-cover img{display:block;width:100%;height:100%;object-fit:cover}
+#world[data-scene-state="paused"] .controls{display:none}
+#load-room{display:block;margin:10px auto 0}
+#loader:focus-within{outline:2px solid #b4c98f}
+@media(max-height:500px) and (pointer:coarse){#loader{max-height:calc(100dvh - 106px);overflow:auto}}
 #stage{position:absolute;inset:0;touch-action:none;cursor:grab}#stage canvas{display:block;width:100%;height:100%;outline:none}#stage.dragging{cursor:grabbing}#stage.interactive{cursor:pointer}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b110ebb,transparent 19%,transparent 77%,#0b110ebd);z-index:1}
 header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}
@@ -51,10 +57,11 @@ header:has(#directory-fallback[open]:not([hidden])){z-index:5}#directory-fallbac
 <meta property="og:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="twitter:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="application-name" content="HISSWIRE">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "NewsMediaOrganization", "name": "HISSWIRE", "url": "https://hisswire.xyz/", "slogan": "The cats are fictional. The stories aren't.", "logo": "https://hisswire.xyz/assets/favicon.svg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "NewsMediaOrganization", "name": "HISSWIRE", "url": "https://hisswire.xyz/", "slogan": "The receipts are on the desk.", "logo": "https://hisswire.xyz/assets/favicon.svg"}</script>
 </head>
 <body>
 <main id="world"><h1 class="sr-only">HISSWIRE — The trenches gazette</h1>
+<picture id="home-cover" aria-hidden="true"><source media="(max-width:760px)" srcset="./assets/newsroom-preview-phone.webp" type="image/webp"><img src="./assets/newsroom-preview.jpg" width="1440" height="900" alt="" fetchpriority="high" decoding="async"></picture>
 <div id="stage" role="region" aria-label="Interactive three-dimensional HISSWIRE Newsroom"></div>
 <div class="shade"></div>
 <header><a class="brand" href="./"><span class="mark" aria-hidden="true">H.</span><span><strong>HISSWIRE</strong><small>The trenches gazette</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false" hidden>NEWSROOM ▾</button><details id="directory-fallback"><summary class="btn">NEWSROOM ▾</summary><nav aria-label="Newsroom directory" class="panel"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a><a class="route" href="./recruitment/">Desk 04</a></nav></details></header>
@@ -70,11 +77,11 @@ header:has(#directory-fallback[open]:not([hidden])){z-index:5}#directory-fallbac
   </div>
   <div class="controls">
     <button disabled class="btn" id="left" aria-label="Look left">←</button>
-    <button disabled class="btn reset" id="reset" aria-label="Reset camera">CENTER</button>
+    <button disabled class="btn reset" id="reset" aria-label="Center camera">CENTER</button>
     <button disabled class="btn" id="right" aria-label="Look right">→</button>
   </div>
 </footer>
 <aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><a class="directory-notice" href="./recruitment/">Desk 04: Read the empty-chair notice ↗</a><br><a class="btn" id="social-x" href="__OFFICIAL_X_PROFILE__" target="_blank" rel="noopener noreferrer" aria-describedby="social-status" style="margin-top:14px;min-height:44px;display:inline-flex;align-items:center">X / OFFICIAL PROFILE ↗</a><button type="button" class="btn" aria-pressed="false" id="audio-toggle">Room sound: off</button><p id="social-status" class="note" role="status">Opens in a new tab.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
-<div id="tooltip" aria-hidden="true" hidden><span id="tooltip-index"></span><strong id="tooltip-label"></strong><span id="tooltip-action"></span></div><div id="loader"><p id="load-status" role="status">Use the newsroom directory, or go straight to Breaking Trenches.</p><a href="./breaking-trenches/">Skip 3D and read HISSWIRE ↗</a></div>
+<div id="tooltip" aria-hidden="true" hidden><span id="tooltip-index"></span><strong id="tooltip-label"></strong><span id="tooltip-action"></span></div><div id="loader"><p id="load-status" role="status">Use the newsroom directory, or go straight to Breaking Trenches.</p><a href="./breaking-trenches/">Skip 3D and read HISSWIRE ↗</a><button type="button" class="btn" id="load-room" hidden>Load 3D newsroom</button></div>
 <dialog id="profile-card"><div class="file-bar"><span>HISSWIRE / Personnel file</span><button type="button" class="file-close" aria-label="Close profile">×</button></div><!--PROFILE_CARDS--></dialog></main>
-<script defer src="./assets/home-shell.js"></script></body></html>
+<script defer src="./assets/home-shell.js?v=reader-r1"></script></body></html>

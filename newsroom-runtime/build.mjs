@@ -1,6 +1,7 @@
 import * as esbuild from 'esbuild';
 import {buildArtwork} from './artwork.mjs';
 import {buildSocialCards} from './social.mjs';
+import {polishReaderPages} from './responsive-reader.mjs';
 import {execFileSync} from 'node:child_process';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
@@ -15,7 +16,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','newsroom-preview-phone.webp','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 const renderSocial = async (file) => {
  const html=await readFile(join(source,file),'utf8');
  if(!config.socialXUrl || !html.includes('__OFFICIAL_X_PROFILE__'))throw Error('Missing official X profile for '+file);
@@ -66,6 +67,7 @@ for(const [old,target] of Object.entries(config.redirects)){
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
 const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
+await polishReaderPages(out,[...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes]);
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>'+publicBase+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 // Direct-link Devnet preview; intentionally excluded from navigation and sitemap.
 await cp(join(source,'forge-208986f3c13c44f7fc574be9'),join(out,'forge-208986f3c13c44f7fc574be9'),{recursive:true});

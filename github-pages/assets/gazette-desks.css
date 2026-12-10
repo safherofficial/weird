@@ -16,7 +16,7 @@ body[data-desk=chief] .hero h1{font-family:var(--serif);font-weight:700;letter-s
 /* Permanent manifesto and consolidated evidence desk. */
 body[data-desk="manifest"]{--accent:#ffc36b;background:radial-gradient(ellipse at top,#262017 0,transparent 58%),var(--bg)}.manifest-masthead{max-width:1000px;padding:clamp(42px,8vw,112px) 0 32px;border-bottom:1px solid var(--accent)}.manifest-masthead h1{font:900 clamp(42px,9vw,116px)/.93 var(--serif);letter-spacing:-.045em;overflow-wrap:anywhere;margin:24px 0;color:var(--text)}.manifest-quote{font:italic clamp(24px,4vw,48px)/1.2 var(--serif);color:var(--accent);max-width:26ch}.manifest-copy{max-width:65ch;margin:clamp(30px,5vw,70px) auto;font:clamp(18px,2.1vw,23px)/1.7 var(--serif)}.manifest-copy p{margin:0 0 1.15em}.manifest-copy p:first-child::first-letter{font-size:2em;color:var(--accent)}.manifest-principles{max-width:900px;margin:60px auto}.manifest-principles ol{padding:0;list-style:none}.manifest-principles li{display:flex;gap:clamp(12px,4vw,40px);padding:18px 0;border-top:1px solid var(--line);align-items:baseline}.manifest-principles li span{color:var(--accent);font:700 14px var(--mono)}.manifest-principles li strong{font:700 clamp(16px,2.8vw,26px)/1.25 var(--sans);overflow-wrap:anywhere}.case-desk{margin:36px 0;max-width:100%;overflow-wrap:anywhere}.case-desk h2{color:var(--accent);border-top:1px solid var(--line);padding-top:25px;margin-top:40px}.case-desk article{border:1px solid var(--line);padding:clamp(16px,3vw,30px);margin:18px 0;background:var(--panel)}.case-desk a{text-decoration:underline;color:var(--accent)}
 
-/* Breaking Trenches: editorial front page, not a fictional trading terminal. */
+/* Breaking Trenches: editorial front page, not a trading terminal. */
 body[data-desk=wire]{background:radial-gradient(ellipse at 85% 0%,#1b2815 0,transparent 37%),var(--bg)}
 .wire-masthead{padding:clamp(28px,5vw,68px) 0 30px;border-bottom:1px solid var(--accent)}
 .wire-overline,.wire-section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -72,7 +72,7 @@ body[data-desk=wire]{--accent:#b6ff65}
 .wire-related{max-width:1000px;margin:48px auto 0;border-top:1px solid var(--accent);padding-top:24px}.wire-related ul{list-style:none;padding:0}.wire-related li a{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--line);padding:10px 0}
 @media(max-width:760px){.wire-card-lead,.wire-secondary,.wire-reading-grid{grid-template-columns:1fr}.wire-card-lead .wire-card-art{min-height:180px;border-right:0;border-bottom:1px solid var(--line)}.wire-reading-rail{grid-row:1}.wire-satire{padding:18px}.wire-reader .header-actions{gap:4px}.wire-reader .control{font-size:10px}}
 
-/* P3 / Fictional newsroom identities; inline portraits, zero external assets. */
+/* P3 / Newsroom identities; inline portraits, zero external assets. */
 .wire-staff{margin:48px 0}.cat-roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .cat-profile{border:1px solid var(--line);background:var(--panel);min-width:0;scroll-margin-top:24px}
 .cat-profile:target{outline:2px solid var(--accent);outline-offset:3px}
@@ -179,4 +179,23 @@ body[data-desk=manifest] .manifest-motto{font:italic clamp(1.15rem,2.1vw,1.67rem
 @media(max-width:720px){
   body[data-desk=manifest] .manifest-hero h1{font-size:clamp(2.32rem,9vw,4.2rem)}
   .manifest-portrait{max-width:440px;margin-inline:0 auto}
+}
+
+/* Reader r1: give text a stable route target and fit controls to narrow screens. */
+.skip-reader{position:fixed;z-index:20;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:10px 14px;min-height:44px;background:var(--panel,#17201b);color:var(--accent,#cce69e);border:1px solid currentColor;transform:translateY(-155%);text-decoration:underline}
+.skip-reader:focus{transform:none}
+.reader-jumps{display:none}
+.reader-jumps a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:3px;padding:5px 12px;color:var(--accent);font:700 12px/1.35 var(--mono);text-decoration:underline;text-underline-offset:.18em}
+[id].wire-prose,[id].wire-receipts{scroll-margin-block-start:18px}
+@media(max-width:760px){
+ .wire-reader .reader-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+ .wire-reader .wire-reading-rail{grid-row:auto}
+ .wire-reader .wire-article-header{margin-bottom:20px}
+ .archive-filters :is(input,select),.archive-pagination :is(a,button){min-height:44px;font-size:16px}
+}
+@media(max-width:520px){
+ .site-header .directory-menu{max-height:min(65dvh,410px);overflow-y:auto;overscroll-behavior:contain}
+ .header-actions :is(a,summary){min-height:44px;display:inline-flex;align-items:center}
+ .footer nav a{min-height:44px;display:inline-flex;align-items:center}
+ .legal a{overflow-wrap:anywhere}
 }

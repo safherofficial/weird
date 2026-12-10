@@ -4,7 +4,7 @@ The four desks and GitHub Pages remain canonical. Preserve the Blender newsroom 
 
 ## HISSWIRE brand checkpoint · 4 December 2026
 
-The public identity is **HISSWIRE** / *The trenches gazette* / **INDEPENDENT DEGEN MEDIA**. The editorial philosophy is “The cats are fictional. The stories aren't.” Use `newsroom-runtime/brand.json` for generated content. The home’s HTML header, physical 3D masthead, and home share card use only the name and subtitle. Keep the positioning line on internal pages. The build audit checks the pre-rendered mastheads, titles, publisher metadata and social-card destinations on every canonical page. New automatic release records use `HISSWIRE Editorial System`.
+The public identity is **HISSWIRE** / *The trenches gazette* / **INDEPENDENT DEGEN MEDIA**. The editorial philosophy is “The receipts are on the desk.” Use `newsroom-runtime/brand.json` for generated content. The home’s HTML header, physical 3D masthead, and home share card use only the name and subtitle. Keep the positioning line on internal pages. The build audit checks the pre-rendered mastheads, titles, publisher metadata and social-card destinations on every canonical page. New automatic release records use `HISSWIRE Editorial System`.
 
 Compatibility and provenance:
 
