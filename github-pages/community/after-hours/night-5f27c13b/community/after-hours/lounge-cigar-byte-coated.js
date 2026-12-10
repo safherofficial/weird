@@ -1,0 +1,113 @@
+var a=t=>document.getElementById(t),E=a("stage"),O=a("pins"),o=a("station"),r=a("station-content"),v=a("scene-status"),s,h,d,y,g=0,C=!1,u=0,N={billiards:["01 / GAMES ROOM","Billiards",async()=>(await import("./chunks/billiards-52DBKQAF.js")).mountBilliards],water:["02 / PRIVATE WELLNESS","Private spa",async()=>(await import("./chunks/spa-fill-boss.js")).mountSpaFill],cigar:["03 / HUMIDOR","Cigar Room",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCigar3D],catnip:["04 / GREEN ROOM","CATNIP",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCatnip3D],vault:["05 / ACCESS CONTROL","Vault",t=>{t.innerHTML='<div class="vault-copy"><strong>SEALED FOR SECURITY REASON</strong><p>No access. No key. Even BOSS has stopped asking.</p></div>'}]};function R(){d?.(!1),++u;let t=h;h=null;try{typeof t=="function"&&t()}finally{r.replaceChildren()}}function L(t,e){let n=document.createElement("p");n.setAttribute("role",e),n.className="vault-copy",n.textContent=t,r.replaceChildren(n)}async function A(t,e){let n=N[t];if(!n||o.open)return;let c=++g;if(R(),y=e,o.classList.toggle("cigar-view",t==="cigar"||t==="catnip"),a("station-code").textContent=n[0],a("station-title").textContent=n[1],o.showModal(),C=!0,s?.pause(!0),a("close-station").focus({preventScroll:!0}),t==="vault"){h=n[2](r);return}L("Preparing station\u2026","status");try{let i=await n[2]();if(c!==g||!o.open)return;r.replaceChildren(),h=i(r,t==="water"&&s?.inspect?{onInspect:()=>{b();s.inspect();v.textContent="Sculpture close-up · Center view returns to the club";}}:undefined)}catch(i){if(c!==g||!o.open)return;console.warn("Station unavailable",i),L("This station did not load. Close it and choose another station, or refresh the club to try again.","alert")}}for(let t of document.querySelectorAll("button[data-station],button[data-room-station]"))t.addEventListener("click",()=>A(t.dataset.station??t.dataset.roomStation,t));function k(){if(C){C=!1,++g;try{R()}finally{s?.pause(E.dataset.sceneMode==="flat"),y?.isConnected&&y.focus({preventScroll:!0})}}}async function showStationFilm(event){
+ const spa=event.type==="club:spa-full";
+ const tray=event.target,{kind,pause}=event.detail??{};
+ if(!o.open||(!spa&&!["cigar","joint","blunt"].includes(kind))||!tray.isConnected||d)return;
+ const generation=++u,priorFocus=document.activeElement,oldScroll=o.scrollTop;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const film=document.createElement("section");
+ film.className="screening";film.setAttribute("aria-label",spa?"Private spa screening":"Afterglow screening");
+ film.inert=true;film.setAttribute("aria-hidden","true");film.dataset.phase="preparing";
+ const loading=document.createElement("p");loading.className="screening-wait";
+ loading.setAttribute("role","status");loading.textContent=spa?"Preparing BOSS’s soak…":"Preparing Afterglow…";
+ r.append(film,loading);r.classList.add("screening-stack");
+ let cleanup=null,visible=false,returning=false,timer=0,reserve=0;
+ const valid=()=>generation===u&&o.open&&tray.isConnected;
+ function restoreFocus(){
+  if(!o.open)return;
+  const target=priorFocus?.isConnected&&tray.contains(priorFocus)&&!priorFocus.disabled?priorFocus:tray.querySelector(spa?".spa-tap:not(:disabled)":".cg-out:not(:disabled), .cg-view canvas, button:not(:disabled)");
+  target?.focus({preventScroll:true});
+ }
+ function dispose(focus=false){
+  if(generation!==u)return;
+  ++u;d=null;clearTimeout(timer);clearTimeout(reserve);
+  try{cleanup?.();}finally{
+   film.remove();loading.remove();
+   tray.hidden=false;tray.inert=false;tray.classList.remove("screening-outgoing");
+   r.classList.remove("screening-stack");o.classList.remove("screening-view");
+   pause?.(false);
+   if(focus){o.scrollTop=oldScroll;restoreFocus();}
+  }
+ }
+ function returnToTray(focus=true){
+  if(generation!==u)return;
+  if(!focus||!visible||reduced){dispose(focus);return;}
+  if(returning)return;
+  returning=true;clearTimeout(timer);film.inert=true;film.setAttribute("aria-hidden","true");
+  tray.hidden=false;tray.classList.add("screening-outgoing");tray.inert=true;
+  requestAnimationFrame(()=>{
+    if(!valid())return;
+    tray.classList.remove("screening-outgoing");film.dataset.phase="leaving";
+    timer=setTimeout(()=>dispose(true),310);
+  });
+ }
+ // Existing dialog close always disposes immediately; Escape returns to the tray.
+ d=returnToTray;
+ if(spa)pause?.(true); // Keep the full bath stable until the cinematic is ready.
+ function present(){
+  if(!valid()||visible||returning)return;
+  clearTimeout(reserve);visible=true;loading.remove();tray.inert=true;pause?.(true);
+  o.classList.add("screening-view");o.scrollTo({top:0,behavior:reduced?"instant":"smooth"});
+  requestAnimationFrame(()=>{
+   if(!valid()||returning)return;
+   film.inert=false;film.removeAttribute("aria-hidden");
+   film.dataset.phase="showing";tray.classList.add("screening-outgoing");
+   const settle=()=>{if(!valid()||returning)return;tray.hidden=true;film.dataset.phase="shown";film.querySelector("button")?.focus({preventScroll:true});cleanup?.start?.();};
+   if(reduced)settle();else timer=setTimeout(settle,340);
+  });
+ }
+ try{
+  const mount=spa?(await import("./chunks/spa-boss.js")).mountSpaFilm:(await (kind==="cigar"?import("./chunks/afterglow-cigar-byte-coated.js"):import("./chunks/afterglow-mouth-fit.js"))).mountAfterglow;
+  if(!valid()||returning)return;
+  cleanup=mount(film,{kind,onClose:()=>returnToTray(),onReady:present,deferStart:true});
+  if(!visible)reserve=setTimeout(present,9000);
+ }catch(error){
+  if(generation===u){console.warn("Afterglow unavailable",error);dispose(true);}
+ }
+}
+r.addEventListener("club:lit",showStationFilm);
+r.addEventListener("club:spa-full",showStationFilm);
+function b(){o.open&&o.close(),k()}a("close-station").onclick=b;o.addEventListener("cancel",t=>{t.preventDefault(),d?d():b()});o.addEventListener("close",()=>{o.open||k()});o.addEventListener("click",t=>{if(t.target===o){let e=o.getBoundingClientRect();(t.clientX<e.left||t.clientX>e.right||t.clientY<e.top||t.clientY>e.bottom)&&b()}});const query=new URLSearchParams(location.search);
+const saveData=Boolean(navigator.connection?.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches;
+const flat=query.has("flat")||(saveData&&query.get("force3d")!=="1");
+let ready=false;
+function announceFlat(){
+ if(ready)return;
+ ready=true;E.dataset.sceneMode="flat";
+ s?.pause(true);a("camera-tools").hidden=true;
+ v.textContent="Room still · all stations remain available";
+ window.parent.postMessage("hisswire:club-ready",location.origin);
+}
+function preloadRoom(){
+ for(const file of (document.querySelector('meta[name="room-modulepreloads"]')?.content??"").trim().split(" ")){
+   if(!file.startsWith("./chunks/")||!file.endsWith(".js"))continue;
+   const link=document.createElement("link");
+   link.rel="modulepreload";link.href=file;document.head.append(link);
+ }
+}
+function fetchStatue(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8500);
+ return fetch("./wick-gold-statue.glb",{signal:controller.signal,cache:"force-cache",priority:"low"})
+   .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).finally(()=>clearTimeout(timeout));
+}
+async function startRoom(){
+ try{
+   preloadRoom();
+   // Fetch the statue while the room's module graph is downloading, never in 2D.
+   const statue=E.dataset.statueAsset==="yes"?fetchStatue():null;
+   const {renderLounge}=await import("./chunks/room-reference-frame-2.js");
+   E.addEventListener("club:statue-unavailable",announceFlat,{once:true});
+   E.addEventListener("club:rendered",()=>{
+     if(ready)return;
+     ready=true;E.dataset.sceneMode="three";a("camera-tools").hidden=false;
+     v.textContent="Drag to look around · choose a station";
+   },{once:true});
+   s=renderLounge(E,O,A,statue);
+   s.pause(o.open);
+   const plus=a("zoom-in"),minus=a("zoom-out");
+   plus.onclick=()=>s.zoomBy(1.16);minus.onclick=()=>s.zoomBy(1/1.16);
+   E.addEventListener("club:zoom",({detail:{zoom,min,max}})=>{plus.disabled=zoom>=max;minus.disabled=zoom<=min});
+   a("reset-camera").onclick=()=>{s.center();v.textContent="Drag to look around · choose a station";};
+ }catch(t){console.warn("Room view unavailable",t);announceFlat();}
+}
+flat?announceFlat():startRoom();
