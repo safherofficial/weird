@@ -33,8 +33,9 @@
 #club-status{max-width:min(360px,100%)}
 .entry-title{pointer-events:none;position:absolute;z-index:2;top:clamp(79px,11vh,118px);left:clamp(15px,4.2vw,70px);color:#e5cea6;text-shadow:0 3px 25px #0f110b}.entry-title strong{display:block;color:#f1e4ce;font:700 clamp(46px,8vw,108px)/.95 Georgia,serif;letter-spacing:-.11em}.entry-title p{margin:0 0 7px;font:700 10px/1.2 ui-monospace,monospace;letter-spacing:.13em}.entry-title p:last-child{margin:10px 0;font:italic 600 clamp(14px,1.5vw,19px)/1.2 Georgia,serif;letter-spacing:0}.club-poster{background:#1b201b}.afterhours-entry:not(.club-shown) .club-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#131513d1,transparent 35%,transparent 73%,#0e1110),linear-gradient(90deg,#10151157,transparent 34%);}
 /* Keep the first view stable as the complete 3D room dissolves in. */
-.afterhours-entry iframe{transition:opacity .32s ease;will-change:opacity}
-.afterhours-entry .entry-title,.afterhours-entry .reader-door,.afterhours-entry .club-start{transition:opacity .24s ease}
+.afterhours-entry iframe{transition:opacity .26s ease;will-change:opacity}
+.afterhours-entry.club-shown iframe{transition-delay:.12s}
+.afterhours-entry .entry-title,.afterhours-entry .reader-door,.afterhours-entry .club-start{transition:opacity .11s ease}
 .afterhours-entry.club-shown .entry-title,.afterhours-entry.club-shown .reader-door,.afterhours-entry.club-shown .club-start{opacity:0;pointer-events:none}
 .afterhours-entry:not(.club-shown) .club-poster::after,.afterhours-entry.club-shown .club-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#131513d1,transparent 35%,transparent 73%,#0e1110),linear-gradient(90deg,#10151157,transparent 34%)}
 .club-start{padding-bottom:6px}
@@ -46,7 +47,7 @@
 [data-club-phase="loading"] .club-loading-line{display:block}
 .club-loading-line::after{content:"";display:block;width:46%;height:100%;background:#dfbf84;animation:club-sweep 1.4s ease-in-out infinite}
 @keyframes club-sweep{from{transform:translateX(-104%)}to{transform:translateX(321%)}}
-@media(prefers-reduced-motion:reduce){.afterhours-entry iframe,.afterhours-entry .entry-title,.afterhours-entry .reader-door,.afterhours-entry .club-start{transition:none}.club-loading-line::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.afterhours-entry iframe,.afterhours-entry.club-shown iframe,.afterhours-entry .entry-title,.afterhours-entry .reader-door,.afterhours-entry .club-start{transition:none}.club-loading-line::after{animation:none}}
 </style>
 </head>
 <body data-desk="club"><a class="skip" href="#content-start">Skip to content</a>
