@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141219"><meta name="referrer" content="no-referrer">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#171820"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://green-dear-toad-43.mypinata.cloud; connect-src 'self' blob: data: https://api.mainnet-beta.solana.com https://green-dear-toad-43.mypinata.cloud; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=center-1"><script defer src="./gotchi.js?v=club-release-1"></script></head>
+<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=pocket-2"><script defer src="./gotchi.js?v=club-release-1"></script><script defer src="./pocket-controls.js?v=2"></script></head>
 <body>
-<header class="mast"><a class="wordmark" href="../#after-hours"><b>H.</b><span>HISSWIRE <small>AFTER HOURS</small></span></a><span class="terminal">CLUB H. <span>/</span> TERMINAL 06</span><a class="back" href="../#after-hours">‹ Back to the club</a></header>
+<header class="mast"><a class="wordmark" href="../#after-hours">HISSWIRE<span>After Hours</span></a><a class="back" href="../#after-hours">← Back to the club</a></header>
 <p id="embedded" class="notice" hidden><a href="./" target="_top">Open GOTCHI in the main window</a> to connect a wallet.</p>
-<main id="care-panel" class="shell">
- <div class="topline"><span>THE CAT WARD</span><span>HISSWIRE / 06</span></div>
- <div class="intro"><p class="eyebrow">AFTER HOURS FACILITY</p><h1>GOTCHI<span>.</span></h1><p>A room for your HISSWIRE cats. Keep them fed, hydrated and entertained.</p></div>
- <div class="layout">
+<main id="care-panel" class="layout">
   <article class="handheld" aria-label="GOTCHI pocket console">
-   <div class="device-top" aria-hidden="true"><span><b>H.</b> POCKET WARD</span><span class="device-led"><i></i> POWER</span></div>
-   <div class="display-bezel"><section class="view" aria-label="Cat room">
+    <div class="eyelet" aria-hidden="true"></div>
+    <div class="case-face">
+      <div class="device-top"><b aria-hidden="true">Gotchi<span>●</span></b><span class="power" aria-hidden="true"><i></i> POWER</span></div>
+      <div class="bezel"><section class="view" aria-label="Cat room">
    
-   <div id="locked" class="room-state"><h2 id="lock-title">The ward is locked.</h2><p id="lock-copy">Connect the wallet that holds your HISSWIRE cat.</p></div>
+   <div id="locked" class="room-state"><svg class="lock-glyph" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2h8v2h2v3h1v3h2v12H3V10h2V7h1V4h2zm1 3v2H8v3h8V7h-1V5zm2 9v4h2v-4z"/></svg><h2 id="lock-title">The ward is locked.</h2><p id="lock-copy">Connect the wallet that holds your HISSWIRE cat.</p></div>
    <div class="room-decor" aria-hidden="true"><div class="wall-aperture"></div><div class="sconce"></div><div class="floor"></div><div class="pedestal"></div></div>
    
    <div id="cat-view" class="room-state" hidden>
@@ -25,26 +24,27 @@
    </div>
    
   </section></div>
-<div class="device-readout"><strong id="stage-status">MEMBERS ONLY</strong>
-<div class="cat-title"><h2 id="cat-name"></h2><p id="cat-mood"></p></div>
-
-<strong hidden id="pet-fx-label"></strong></div>
-
-<section class="panel needs" id="needs-panel" hidden><div class="panel-top"><span class="eyebrow">03 / CARE</span><span class="pill" id="life-state"></span></div><h2>Care controls</h2>
-    <div class="stats" id="needs"></div><p id="care-status" class="quiet" role="status"></p>
-   </section>
-<section class="panel play" id="play-panel" hidden><div class="panel-top"><h2>Laser Chase</h2><span class="pill" id="round"></span></div><p>Tap the lit tile three times. No timer.</p><div id="tiles" class="tiles"></div><p id="play-status" class="quiet" role="status"></p><button id="end-play" type="button">Close game</button></section>
-   <div class="device-bottom" aria-hidden="true"><span>GOTCHI <i>06</i></span><span class="speaker"></span></div>
+      <div class="readout"><div class="cat-title"><h2 id="cat-name"></h2><p id="cat-mood"></p></div><strong id="stage-status">WALLET REQUIRED</strong><strong id="pet-fx-label" hidden></strong></div>
+      <section id="needs-panel" class="needs" aria-label="Care actions" hidden><div class="stats" id="needs"></div><div class="vitals"><span id="life-state"></span><p id="care-status" role="status"></p></div></section>
+      <section class="panel play" id="play-panel" hidden><div class="panel-top"><h2>Laser Chase</h2><span class="pill" id="round"></span></div><p>Tap the lit tile three times. No timer.</p><div id="tiles" class="tiles"></div><p id="play-status" class="quiet" role="status"></p><button id="end-play" type="button">Close game</button></section>
+      <div class="keypad" role="group" aria-label="Pocket controls">
+        <div><button id="pad-prev" type="button" aria-label="Previous action" disabled>◀</button><span>Prev</span></div>
+        <div><button id="pad-confirm" type="button" aria-label="Open wallet controls">●</button><span id="pad-label">Wallet</span></div>
+        <div><button id="pad-next" type="button" aria-label="Next action" disabled>▶</button><span>Next</span></div>
+      </div>
+      <span id="pad-announcement" class="sr" role="status"></span>
+      <div class="hardware-foot"><button id="sound" type="button" aria-pressed="false">Sound <span>off</span></button><i class="speaker" aria-hidden="true"></i></div>
+    </div>
   </article>
   <div class="rail">
-   <section class="panel wallet" aria-labelledby="access-title"><div class="panel-top"><span class="eyebrow">01 / ACCESS</span><span class="pill" id="wallet-badge">LOCKED</span></div><h2 id="access-title">Wallet check</h2><p class="quiet">Solana Mainnet · read-only. No signature or payment.</p>
-    <div id="wallet-fields" class="wallet-fields"><label class="sr" for="gotchi-wallet-provider">Wallet provider</label><select id="gotchi-wallet-provider"><option>Detecting wallet…</option></select><label class="sr" for="gotchi-wallet-account">Wallet account</label><select id="gotchi-wallet-account" hidden></select><button class="primary" id="gotchi-connect" type="button" disabled>Connect wallet</button><button id="gotchi-refresh" type="button" hidden>Recheck</button><button id="gotchi-disconnect" type="button" hidden>Disconnect</button></div>
+    <div class="intro"><h1>GOTCHI<span>.</span></h1><p>Your HISSWIRE cat, pocket-sized. Feed it, groom it and play together.</p></div>
+    <section class="panel wallet" aria-labelledby="access-title"><div class="panel-top"><h2 id="access-title" tabindex="-1">Wallet access</h2><span class="pill" id="wallet-badge">LOCKED</span></div>
+      <div id="wallet-fields" class="wallet-fields"><label class="sr" for="gotchi-wallet-provider">Wallet provider</label><select id="gotchi-wallet-provider"><option>Detecting wallet…</option></select><label class="sr" for="gotchi-wallet-account">Wallet account</label><select id="gotchi-wallet-account" hidden></select><button class="primary" id="gotchi-connect" type="button" disabled>Connect wallet</button><button id="gotchi-refresh" type="button" hidden>Recheck</button><button id="gotchi-disconnect" type="button" hidden>Disconnect</button></div>
     <p id="gotchi-real-status" role="status">Checking whether the collection is open…</p>
-   </section>
-   <section class="panel" id="roster-panel" hidden><div class="panel-top"><span class="eyebrow">02 / ROSTER</span><span class="pill" id="roster-count"></span></div><h2>Your cats</h2><label class="sr" for="cat-select">Choose a verified cat</label><select id="cat-select"></select></section>
+      <p class="network">Solana Mainnet · Read-only</p>
+    </section>
+    <section class="panel" id="roster-panel" hidden><div class="panel-top"><label for="cat-select">Your cats</label><span class="pill" id="roster-count"></span></div><select id="cat-select"></select></section>
   </div>
- </div>
- <div class="bottom"><span>PRIVATE CARE / NO ON-CHAIN ACTIONS</span><span>THE CAT WARD · 06</span></div>
 </main>
-<noscript><p class="notice">JavaScript is required to verify ownership. <a href="../#after-hours">Back to the club</a>.</p></noscript>
+<noscript><p class="notice">Enable JavaScript to verify ownership and use your GOTCHI.</p></noscript>
 </body></html>

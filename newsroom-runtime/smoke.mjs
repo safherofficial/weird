@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { spawn } from 'node:child_process';
 import {observeEncounter,sampleEncounter,checkEncounter,checkRestored,interruptedEncounter} from './encounter-smoke.mjs';
 import { testEditorialPages } from './editorial-smoke.mjs';
+import { testPocketControls } from './gotchi-smoke.mjs';
 import { testResilience } from './resilience-smoke.mjs';
 const server=spawn('python3',['-m','http.server','4173','--directory','_site'],{stdio:'ignore'});
 const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -197,6 +198,7 @@ try {
     assert.equal(await failed.locator('#routes a').count(),4);
     await failed.locator('#routes a').first().click();await failed.waitForURL('**/breaking-trenches/');
   }finally{await failed.close()}
+  await testPocketControls(browser,origin);
   await testResilience(browser,origin);
   await testEditorialPages(browser);
   assert.deepEqual(errors,[],'Browser page errors');
