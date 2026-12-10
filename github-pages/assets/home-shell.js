@@ -51,7 +51,7 @@
     timer=setTimeout(fail,15000);
     // Let the directory, room cover and title paint first.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      import('./newsroom.js?v=mobile-frame-2').catch(fail);
+      import('./newsroom.js?v=mobile-frame-3').catch(fail);
     }));
   }
   loadRoom.addEventListener('click',startScene);

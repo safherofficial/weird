@@ -29,7 +29,7 @@ export async function testResilience(browser, origin) {
     await dataSaver.getByRole('button',{name:'Load 3D newsroom'}).tap();
     const stage=dataSaver.locator('#stage');
     await dataSaver.locator('#loader').waitFor({state:'hidden',timeout:45000});
-    assert.ok(+(await stage.getAttribute('data-opening-zoom'))<.85);
+    assert.ok(+(await stage.getAttribute('data-opening-zoom'))<.5);
     await dataSaver.getByRole('button',{name:'Zoom in'}).tap();
     assert.ok(+(await stage.getAttribute('data-view-zoom'))>1);
     await dataSaver.getByRole('button',{name:'Zoom out'}).tap();
@@ -38,9 +38,9 @@ export async function testResilience(browser, origin) {
     assert.ok(+(await stage.getAttribute('data-view-zoom'))<1);
     await dataSaver.getByRole('button',{name:'Center camera'}).tap();
     assert.equal(+(await stage.getAttribute('data-view-zoom')),1);
-    await dataSaver.locator('#directory-toggle').click();
-    await dataSaver.getByRole('link',{name:'Community',exact:true}).click();
-    await dataSaver.waitForURL('**/community/');
+    // On the 390 × 844 opening shot, the front-left litter box is a usable portal.
+    await dataSaver.touchscreen.tap(60,517);
+    await dataSaver.waitForURL('**/rug-report/');
   } finally { await dataSaver.close(); }
 
   const page=await browser.newPage({viewport:{width:1024,height:690},reducedMotion:'reduce'});

@@ -60,12 +60,47 @@ const homePosition = new THREE.Vector3().fromArray(homeFraming.position);
 const homeTarget = new THREE.Vector3().fromArray(homeFraming.target);
 const homeOffset = homePosition.clone().sub(homeTarget);
 const mobileView=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)');
-const minHomeZoom=.76,maxHomeZoom=1.36,zoomStep=1.14;
-function openingZoom(){
-  const {clientWidth:w,clientHeight:h}=el('stage');
-  if(!mobileView.matches || !h || w>=h)return 1;
-  return THREE.MathUtils.clamp(.78+(w/h-.46)*.30,.72,.90);
+const minHomeZoom=.76,maxAbsoluteZoom=1.06,zoomStep=1.14;
+const litterPortal=portals['rug-report'];
+const litterCorners:THREE.Vector3[]=[];
+for(const dx of [-.5,.5])for(const dy of [-.5,.5])for(const dz of [-.5,.5]){
+  const [x,y,z]=litterPortal.center,[w,h,d]=litterPortal.size;
+  litterCorners.push(new THREE.Vector3(x+dx*w,y+dy*h,z+dz*d));
 }
+const framingProbe = new THREE.PerspectiveCamera(homeFraming.fov,1,.05,100);
+const projected = new THREE.Vector3();
+type HomeView={position:THREE.Vector3,target:THREE.Vector3,zoom:number,shift:number};
+let cachedView:{key:string,view:HomeView}|undefined;
+function openingView():HomeView{
+  const {clientWidth:w,clientHeight:h}=el('stage');
+  const mobile=mobileView.matches;
+  const key=`${w}:${h}:${mobile}`;
+  if(cachedView?.key===key)return cachedView.view;
+  // Make a little space for the front-left portal without rotating the newsroom.
+  const shift=mobile&&h>w?-2.4:0;
+  const position=homePosition.clone();position.x+=shift;
+  const target=homeTarget.clone();target.x+=shift;
+  let zoom=1;
+  if(mobile&&w>0&&h>0){
+    framingProbe.aspect=w/h;
+    framingProbe.position.copy(position);framingProbe.lookAt(target);
+    framingProbe.updateProjectionMatrix();framingProbe.updateMatrixWorld(true);
+    let extent=0,lowest=0;
+    for(const corner of litterCorners){
+      projected.copy(corner).project(framingProbe);
+      extent=Math.max(extent,Math.abs(projected.x));
+      lowest=Math.max(lowest,-projected.y);
+    }
+    // Fit the whole litter box, not merely its centre. Respect the footer on short screens.
+    const inset=Math.min(18,w*.08);
+    zoom=Math.min(h>w?.78:.90,(1-2*inset/w)/Math.max(extent,.01),.49/Math.max(lowest,.01));
+  }
+  const view={position,target,zoom,shift};
+  cachedView={key,view};
+  return view;
+}
+function openingZoom(){return openingView().zoom}
+function zoomLimit(){return maxAbsoluteZoom/openingZoom()}
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const locationOf = (o:THREE.Object3D) => new THREE.Box3().setFromObject(o);
@@ -294,6 +329,7 @@ function Room(){
   const setDpr=useThree(s=>s.setDpr);
   const setFrameloop=useThree(s=>s.setFrameloop);
   const controls=useRef<Controls>(null);
+  const firstView=useRef(openingView()).current;
   const encounter=useRef<ReturnType<typeof createEncounter>|null>(null);
   const cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const portalTimeout=useRef<number|undefined>(undefined);
@@ -342,17 +378,17 @@ function Room(){
     encounter.current=meeting;
     const stage=el('stage');
     const zoomOut=el('home-zoom-out') as HTMLButtonElement,zoomIn=el('home-zoom-in') as HTMLButtonElement;
-    let relativeZoom=1,zoomTween:gsap.core.Tween|null=null;
+    let relativeZoom=1,zoomTween:gsap.core.Tween|null=null,appliedShift=firstView.shift;
     const project=()=>{camera.updateProjectionMatrix();camera.updateMatrixWorld();invalidate()};
     const zoomStatus=()=>{
       zoomOut.disabled=relativeZoom<=minHomeZoom+1e-4;
-      zoomIn.disabled=relativeZoom>=maxHomeZoom-1e-4;
+      zoomIn.disabled=relativeZoom>=zoomLimit()-1e-4;
       stage.dataset.viewZoom=relativeZoom.toFixed(4);
       stage.dataset.openingZoom=openingZoom().toFixed(4);
     };
     const setZoom=(value:number,smooth=false)=>{
       zoomTween?.kill();
-      relativeZoom=THREE.MathUtils.clamp(value,minHomeZoom,maxHomeZoom);
+      relativeZoom=THREE.MathUtils.clamp(value,minHomeZoom,zoomLimit());
       const zoom=openingZoom()*relativeZoom;
       zoomStatus();
       if(smooth&&!motion.matches){
@@ -364,7 +400,15 @@ function Room(){
     const canZoom=()=>mobileView.matches && !navigating.current && !meeting.active;
     zoomOut.onclick=()=>{if(canZoom())setZoom(relativeZoom/zoomStep,true)};
     zoomIn.onclick=()=>{if(canZoom())setZoom(relativeZoom*zoomStep,true)};
-    const layout=()=>setZoom(mobileView.matches?relativeZoom:1);
+    const layout=()=>{
+      const view=openingView();
+      if(view.shift!==appliedShift&&!meeting.active&&!navigating.current){
+        const delta=view.shift-appliedShift;
+        camera.position.x+=delta;control.target.x+=delta;control.update();
+        appliedShift=view.shift;
+      }
+      setZoom(mobileView.matches?relativeZoom:1);
+    };
     const resize=new ResizeObserver(layout);
     resize.observe(stage);
     mobileView.addEventListener('change',layout);
@@ -413,9 +457,11 @@ function Room(){
       const damping=control.enableDamping;
       control.enableDamping=false;
       control.update();
-      camera.position.copy(homePosition);
+      const view=openingView();
+      camera.position.copy(view.position);
+      control.target.copy(view.target);
+      appliedShift=view.shift;
       setZoom(1);
-      control.target.copy(homeTarget);
       control.update();
       control.enableDamping=damping;
       camera.updateMatrixWorld();
@@ -474,7 +520,7 @@ function Room(){
       for(const props of [model.recruitment,model.platformSigns])props.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();signMaterials.add(o.material as THREE.Material)}});
       for(const mat of signMaterials){if(mat instanceof THREE.MeshBasicMaterial)mat.map?.dispose();mat.dispose()}
     };
-  },[model,actions,camera,setFrameloop,invalidate]);
+  },[model,actions,camera,setFrameloop,invalidate,firstView]);
   useEffect(()=>{
     if (!hover || hover === 'social-x' || hover === 'recruitment' || hover in portals) return;
     const { materials } = model.characters[hover as CatId];
@@ -563,7 +609,7 @@ function Room(){
       }}
       onPointerOut={()=>{el('tooltip').hidden=true;if(!navigating.current)setHover(null)}}/>
     {hover && <HotspotFrame id={hover}/>}
-    <OrbitControls ref={controls} makeDefault target={homeTarget} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
+    <OrbitControls ref={controls} makeDefault target={firstView.target} enableDamping dampingFactor={.09} enablePan={false} enableZoom={false}
       minDistance={5} maxDistance={homeOffset.length()+.01} minPolarAngle={1.24} maxPolarAngle={1.51} minAzimuthAngle={-.48} maxAzimuthAngle={.48}/>
   </>;
 }
@@ -574,7 +620,7 @@ class Fallback extends React.Component<React.PropsWithChildren,{failed:boolean}>
 }
 const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const maxDpr=mobile?1.5:1.75;
-createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:homePosition.toArray(),near:.05,far:100,fov:homeFraming.fov,zoom:openingZoom()}}
+createRoot(el('stage')).render(<Fallback><Canvas shadows="soft" dpr={[1,maxDpr]} gl={{alpha:true,antialias:true,powerPreference:mobile?'default':'high-performance'}} camera={{position:openingView().position.toArray(),near:.05,far:100,fov:homeFraming.fov,zoom:openingZoom()}}
   onCreated={({gl,setDpr,invalidate})=>{
     if(prefersLightweightNight(gl))setDpr(1);
     gl.toneMapping=THREE.ACESFilmicToneMapping;
