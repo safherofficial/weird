@@ -27,7 +27,7 @@ async function startRoom(){
    preloadRoom();
    // Fetch the statue while the room's module graph is downloading, never in 2D.
    const statue=E.dataset.statueAsset==="yes"?fetchStatue():null;
-   const {renderLounge}=await import("./chunks/room-wick-smooth.js");
+   const {renderLounge}=await import("./chunks/room-gotchi-arcade.js");
    E.addEventListener("club:statue-unavailable",announceFlat,{once:true});
    E.addEventListener("club:rendered",()=>{
      if(ready)return;

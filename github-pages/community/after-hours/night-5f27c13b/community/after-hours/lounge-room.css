@@ -35,3 +35,5 @@ dialog::backdrop{background:#111713b8}.modal-head{display:flex;align-items:flex-
 .camera-tools button:disabled{opacity:.48;cursor:default}
 #stage:not(.rendered) .camera-tools{visibility:hidden}
 @media(max-width:375px){.hint{gap:4px}.hint #scene-status{font-size:9px}}
+
+@media (pointer:coarse){.map-pin[data-room-station="gotchi"]::before{content:"";position:absolute;inset:-8px -12px}}
