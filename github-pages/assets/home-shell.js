@@ -41,6 +41,26 @@
     const corresponding=previous instanceof HTMLAnchorElement&&Array.from(panel.querySelectorAll('a')).find(a=>a.href===previous.href);
     (corresponding||(!panel.hidden?byId('close-directory'):toggle)).focus();
   }
+  // On desktop, fetch the unchanged scene in parallel with module startup.
+  // Leave touch/mobile, data-saving and the existing import/fallback unchanged.
+  function warmDesktopScene(){
+    if(!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches||
+       matchMedia('(any-pointer: coarse)').matches||navigator.userAgentData?.mobile||
+       typeof WebGL2RenderingContext === 'undefined'||document.hidden)return;
+    const hint=(href,rel,as,priority)=>{
+      const link=document.createElement('link');
+      link.rel=rel;link.href=new URL(href,location.href).href;link.crossOrigin='anonymous';
+      if(as)link.as=as;
+      if(priority)link.fetchPriority=priority;
+      document.head.append(link);
+    };
+    hint('./assets/newsroom.js?v=mobile-frame-3','modulepreload');
+    hint('./assets/newsroom-with-chief.glb','preload','fetch');
+    if(typeof WebAssembly!=='undefined'){
+      hint('./assets/draco/draco_wasm_wrapper.js','preload','fetch','low');
+      hint('./assets/draco/draco_decoder.wasm','preload','fetch','low');
+    }
+  }
   function startScene(){
     if(started)return;
     started=true;byId('world').dataset.sceneState='loading';
@@ -60,5 +80,8 @@
     byId('world').dataset.sceneState='paused';
     status.textContent='3D is paused to save data. You can still visit every desk.';
     loadRoom.hidden=false;
-  }else startScene();
+  }else {
+    warmDesktopScene();
+    startScene();
+  }
 })();
