@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import brand from './brand.json';
+import {addSignage} from './newsroom-signs';
 import {portals} from './interactions';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -105,7 +106,17 @@ export function fitNewsroomFinish(model:THREE.Object3D){
    newMaterials.add(ink);
    const sign=mesh(face,ink,plaque.position.x,plaque.position.y,plaque.position.z+.229);
    sign.name='HISSWIRE | Masthead';
+   box(7.91,1.15,.079,bronze,sign.position.x,sign.position.y,sign.position.z-.047,room,.015);
  }
+ // Extend the brass mounts to the new faces, including desks viewed from the side.
+ function backing(face:THREE.Mesh<THREE.PlaneGeometry>,depth:number){
+   const {width,height}=face.geometry.parameters;
+   const mount=box(width+.026,height+.026,depth,bronze,0,0,0,room,.012);
+   mount.position.copy(face.position);
+   mount.quaternion.copy(face.quaternion);
+   mount.translateZ(-depth/2-.006);
+ }
+ const removeSigns=addSignage(model,room,backing);
  // The original carpet and baked contact shadows remain above this finish.
  const floor=new THREE.PlaneGeometry(18.34,25.88);
  geometries.set('floor',floor);
@@ -199,7 +210,7 @@ export function fitNewsroomFinish(model:THREE.Object3D){
    o.material=Array.isArray(o.material)?o.material.map(tune):tune(o.material);
  });
  return ()=>{
-  room.removeFromParent();texture.dispose();masthead?.dispose();
+  room.removeFromParent();texture.dispose();masthead?.dispose();removeSigns();
   for(const g of geometries.values())g.dispose();
   for(const m of newMaterials)m.dispose();
   for(const m of clones.values())m.dispose();

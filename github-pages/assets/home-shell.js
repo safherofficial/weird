@@ -54,7 +54,7 @@
       if(priority)link.fetchPriority=priority;
       document.head.append(link);
     };
-    hint('./assets/newsroom.js?v=masthead-1','modulepreload');
+    hint('./assets/newsroom.js?v=signs-2','modulepreload');
     hint('./assets/newsroom-with-chief.glb','preload','fetch');
     if(typeof WebAssembly!=='undefined'){
       hint('./assets/draco/draco_wasm_wrapper.js','preload','fetch','low');
@@ -71,7 +71,7 @@
     timer=setTimeout(fail,15000);
     // Let the directory, room cover and title paint first.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      import('./newsroom.js?v=masthead-1').catch(fail);
+      import('./newsroom.js?v=signs-2').catch(fail);
     }));
   }
   loadRoom.addEventListener('click',startScene);

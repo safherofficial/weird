@@ -2,6 +2,7 @@ import {fitNewsroomFinish} from './newsroom-finish';
 import {configureNightGeometry,NightLighting,prefersLightweightNight} from './night-lighting';
 import homeFraming from './home-camera.json';
 import brand from './brand.json';
+import {chairNotice} from './newsroom-signs';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
@@ -114,9 +115,15 @@ export function makeSocialSign(){
   group.position.set(4.90,5.63,-4.35);
   const plate=new THREE.Mesh(
     new THREE.BoxGeometry(.94,.94,.12),
-    new THREE.MeshStandardMaterial({color:0x111311,roughness:.48,metalness:.48})
+    new THREE.MeshStandardMaterial({color:0xb49360,roughness:.40,metalness:.55})
   );
   plate.name='WEIRD_X_MOUNT';group.add(plate);
+  const enamel=new THREE.Mesh(
+    new THREE.PlaneGeometry(.88,.88),
+    new THREE.MeshBasicMaterial({color:0x10201b,toneMapped:false}),
+  );
+  enamel.position.z=.066;
+  group.add(enamel);
   const outline=new THREE.Shape();
   const hole=new THREE.Path();
   const point=(path:THREE.Path,coords:number[][])=>{
@@ -130,15 +137,15 @@ export function makeSocialSign(){
   point(hole,[[17.611,20.645],[19.65,20.645],[6.488,3.24],[4.3,3.24]]);
   outline.holes.push(hole);
   const mark=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.035,bevelEnabled:false}),
-    new THREE.MeshStandardMaterial({color:0xf0f0eb,roughness:.32,metalness:.22,emissive:0x151815}));
-  mark.name='WEIRD_X_EXTRUDED_MARK';mark.position.z=.061;group.add(mark);
+    new THREE.MeshStandardMaterial({color:0xfff8e6,roughness:.32,metalness:.22,emissive:0x494134}));
+  mark.name='WEIRD_X_EXTRUDED_MARK';mark.position.z=.072;group.add(mark);
   group.traverse(o=>{o.userData.socialX=true});
   return group;
 }
 // Decorative wayfinding plaques. Neither is an outbound link or a raycast target.
 const platformPlacards = [
-  { id:'DEXSCREENER', texture:'dexscreener.svg', color:0x151819, z:-2.52 },
-  { id:'PUMPFUN', texture:'pump-fun.png', color:0x14241d, z:-.24 },
+  { id:'DEXSCREENER', texture:'dexscreener.svg', color:0x111b19, z:-2.52 },
+  { id:'PUMPFUN', texture:'pump-fun.png', color:0x10221c, z:-.24 },
 ] as const;
 function makePlatformPlacards(redraw:()=>void){
   const group=new THREE.Group();
@@ -148,27 +155,27 @@ function makePlatformPlacards(redraw:()=>void){
     const mount=new THREE.Group();
     mount.name='WEIRD_'+id+'_PLACEHOLDER';
     // Inside face of the room's right side wall is at x=9.28.
-    mount.position.set(9.21,5.32,z);
+    mount.position.set(9.21,5.11,z);
     mount.rotation.y=-Math.PI/2;
     const plate=new THREE.Mesh(
       new THREE.BoxGeometry(1.59,1.18,.14),
-      new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.22}),
+      new THREE.MeshStandardMaterial({color:0xb49360,roughness:.40,metalness:.55}),
     );
     plate.raycast=()=>{};mount.add(plate);
 
     const inset=new THREE.Mesh(
       new THREE.PlaneGeometry(1.49,1.08),
-      new THREE.MeshBasicMaterial({color:0x0b1110}),
+      new THREE.MeshBasicMaterial({color,toneMapped:false}),
     );
-    inset.position.z=.071;inset.raycast=()=>{};mount.add(inset);
+    inset.position.z=.077;inset.raycast=()=>{};mount.add(inset);
     // Serve both marks with the site. No external requests or runtime tracing.
     const map=loader.load('./assets/platform-brands/'+texture,()=>redraw());
     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
     const mark=new THREE.Mesh(
-      new THREE.PlaneGeometry(.96,.96),
+      new THREE.PlaneGeometry(.88,.88),
       new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.02,toneMapped:false}),
     );
-    mark.position.z=.074;mark.raycast=()=>{};mount.add(mark);
+    mark.position.z=.087;mark.raycast=()=>{};mount.add(mark);
     group.add(mount);
   }
   return group;
@@ -189,20 +196,13 @@ function makeEmptyChairNotice(){
     const loop=new THREE.Mesh(new THREE.BoxGeometry(.045,.15,.084),cords);
     loop.position.set(x,.31,-.04);sign.add(loop);
   }
-  const canvas=document.createElement('canvas');
-  canvas.width=512;canvas.height=224;
-  const ctx=canvas.getContext('2d');
-  if(ctx){
-    ctx.fillStyle='#efe1ad';ctx.fillRect(0,0,512,224);
-    ctx.strokeStyle='#403122';ctx.lineWidth=7;ctx.strokeRect(12,12,488,200);
-    ctx.fillStyle='#55453b';ctx.font='bold 22px monospace';ctx.fillText(brand.name+'  /  DESK 04',34,48);
-    ctx.fillStyle='#251c15';ctx.font='900 70px system-ui';ctx.fillText('SEAT EMPTY.',29,115);
-    ctx.fillStyle='#542f22';ctx.font='900 47px system-ui';ctx.fillText('FOR NOW.',32,168);
-    ctx.fillStyle='#514034';ctx.font='bold 16px monospace';ctx.fillText('READ THE NOTICE   →',34,197);
-    const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-    const face=new THREE.Mesh(new THREE.PlaneGeometry(1.37,.59),new THREE.MeshBasicMaterial({map}));
-    face.name='WEIRD_04_NOTICE_FACE';face.position.z=.024;sign.add(face);
-  }
+  const face=new THREE.Mesh(
+    new THREE.PlaneGeometry(1.37,.59),
+    new THREE.MeshBasicMaterial({map:chairNotice(brand.name),toneMapped:false}),
+  );
+  face.name='WEIRD_04_NOTICE_FACE';
+  face.position.z=.024;
+  sign.add(face);
   return sign;
 }
 function prepareCat(scene: THREE.Object3D, id: CatId) {
