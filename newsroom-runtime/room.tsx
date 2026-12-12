@@ -333,6 +333,8 @@ function Room(){
   const encounter=useRef<ReturnType<typeof createEncounter>|null>(null);
   const cameraAnim=useRef<gsap.core.Timeline|null>(null);
   const portalTimeout=useRef<number|undefined>(undefined);
+  const awaitFirstFrame=useRef(false);
+  const readyFrame=useRef<number | undefined>(undefined);
   const tracking=useRef({elapsed:0,frames:0,slow:0}),clickStart=useRef([0,0]);
   const [hover,setHover]=useState<Hotspot|null>(null);
   const navigating=useRef(false);
@@ -488,15 +490,17 @@ function Room(){
     const stop=()=>{if(!navigating.current && !encounter.current?.active)cameraAnim.current?.kill()};control.addEventListener('start',stop);
     if(!motion.matches)for(const action of Object.values(actions))action?.play();
     control.update();camera.updateMatrixWorld();
-    el('loader').hidden=true;
-    window.dispatchEvent(new Event('weird:ready'));
     layout();
+    awaitFirstFrame.current=true;
+    invalidate();
     const visibility=()=>{tracking.current={elapsed:0,frames:0,slow:0};setFrameloop(document.hidden?'never':motion.matches?'demand':'always')};
     const motionChanged=()=>{meeting.reset();visibility();invalidate();};
     motion.addEventListener('change',motionChanged);
     document.addEventListener('visibilitychange',visibility);visibility();
     return ()=>{motion.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',visibility);control.removeEventListener('start',stop);
       window.clearTimeout(portalTimeout.current);portalTimeout.current=undefined;
+      awaitFirstFrame.current=false;
+      if(readyFrame.current!==undefined)cancelAnimationFrame(readyFrame.current);
       window.removeEventListener('pageshow',returned);meeting.destroy();encounter.current=null;
       roster.removeEventListener('click',choose);directoryButton.removeEventListener('click',meeting.dismiss);
       cameraAnim.current?.kill();
@@ -529,6 +533,14 @@ function Room(){
     return () => { materials.forEach(m => m.emissive.copy(m.userData.restGlow)); };
   },[hover,model]);
   useFrame(({clock,gl},dt)=>{
+    // useFrame runs before Three draws. Reveal only after a frame with the room and its camera.
+    if(awaitFirstFrame.current&&!document.hidden&&!gl.getContext().isContextLost()){
+      awaitFirstFrame.current=false;
+      readyFrame.current=requestAnimationFrame(()=>{
+        if(gl.getContext().isContextLost())awaitFirstFrame.current=true;
+        else window.dispatchEvent(new Event('weird:ready'));
+      });
+    }
     encounter.current?.tick();
     if(!motion.matches){
       const t=clock.elapsedTime;

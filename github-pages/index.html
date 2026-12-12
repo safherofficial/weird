@@ -14,12 +14,50 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;color:#f0eadc;font:14px/1.5 system-ui,sans-serif}button,a{font:inherit;color:inherit}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #c8ef8b;outline-offset:4px}
 #world{position:relative;width:100%;height:100%;height:100dvh;isolation:isolate;background:#151e18}
-#home-cover{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#home-cover{position:absolute;inset:0;z-index:1;pointer-events:none;background:#151e18;overflow:hidden}
 #home-cover img{display:block;width:100%;height:100%;object-fit:cover}
-#world[data-scene-state="paused"] .controls{display:none}
-#load-room{display:block;margin:10px auto 0}
-#loader:focus-within{outline:2px solid #b4c98f}
-@media(max-height:500px) and (pointer:coarse){#loader{max-height:calc(100dvh - 106px);overflow:auto}}
+/* Match openingView's projected litter-box bounds, 18px inset and footer limit.
+   The mobile stills include overscan at camera zoom .49 (landscape) and .31 (portrait). */
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ #home-cover img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;min-width:100%;aspect-ratio:auto;height:clamp(100%,calc((100vw - 36px) * 1.15137),119.706%)}
+}
+@media(max-width:760px) and (aspect-ratio < 1/1), (pointer:coarse) and (max-width:1024px) and (aspect-ratio < 1/1){
+ #home-cover img{height:clamp(100%,calc((100vw - 36px) * 2.85835),204.529%)}
+}
+#world:not([data-scene-state="ready"]) #stage{pointer-events:none}
+#world:not([data-scene-state="ready"]) footer{visibility:hidden}
+#world[data-scene-state="ready"] #home-cover{opacity:0;visibility:hidden;transition:opacity .42s ease,visibility 0s .42s}
+#world[data-scene-state="ready"] footer{animation:room-controls .32s ease-out both}
+@media(prefers-reduced-motion:reduce){#world[data-scene-state="ready"] #home-cover{transition:none}}
+@keyframes room-controls{from{opacity:0}to{opacity:1}}
+#loader{
+ position:absolute;z-index:3;inset:auto 0 0;
+ padding:60px clamp(16px,3vw,48px) max(22px,env(safe-area-inset-bottom));
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ background:linear-gradient(transparent,#07120ece 60%,#07120ff5);
+ pointer-events:none
+}
+#load-status{margin:0;color:#e5e9d8;font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.045em}
+#loader a,#load-room{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px}
+#loader a{color:#d9e8af;font:italic 18px Georgia,serif;gap:10px}
+#loader a:hover{text-decoration:underline;text-underline-offset:5px}
+#loader a span{font:18px system-ui}
+#world[data-scene-state="loading"] #load-status::before{
+ content:"";display:block;width:100%;height:2px;margin-bottom:12px;
+ background:linear-gradient(90deg,transparent,#cae99c,transparent) -100% 0 / 50% 100% no-repeat,#435044;
+ animation:wire-loading 1.65s ease-in-out infinite
+}
+@keyframes wire-loading{to{background-position:200% 0}}
+#world[data-scene-state="paused"] #load-room{border-color:#b4c98f}
+@media(max-width:600px){
+ #loader{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ #load-status{font-size:11px}
+}
+@media(max-height:500px){
+ #loader{padding-top:22px;padding-bottom:max(6px,env(safe-area-inset-bottom));flex-direction:row;flex-wrap:wrap;gap:4px 12px}
+ #load-status{flex:1;min-width:145px;text-align:left}
+ #loader a{font-size:15px}
+}
 #stage{position:absolute;inset:0;touch-action:none;cursor:grab}#stage canvas{display:block;width:100%;height:100%;outline:none}#stage.dragging{cursor:grabbing}#stage.interactive{cursor:pointer}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b110ebb,transparent 19%,transparent 77%,#0b110ebd);z-index:1}
 header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}
@@ -36,10 +74,9 @@ header,footer{position:absolute;z-index:2;left:clamp(16px,3vw,48px);right:clamp(
 #tooltip{--cue:#bedf88;position:absolute;z-index:3;pointer-events:none;width:min(220px,calc(100% - 24px));padding:9px 13px 10px 14px;background:linear-gradient(120deg,#1d2b24,#101813 76%);border:1px solid color-mix(in srgb,var(--cue) 46%,#354539);border-left:3px solid var(--cue);color:#f5f4e8;box-shadow:0 6px 24px #070d09b3;font:700 13px/1.26 system-ui,sans-serif}
 #tooltip-index,#tooltip-label,#tooltip-action{display:block}#tooltip-index{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:var(--cue)}#tooltip-label{margin:3px 0 5px}#tooltip-action{font:500 10px/1.4 ui-monospace,monospace;color:#c4cfc5}#tooltip-action::after{content:" ↗";color:var(--cue)}
 
-#loader{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;background:#111c16f5;border:1px solid #8a9e77;color:#d6edac;text-align:center;max-width:85vw}
 @media(max-width:600px){.brand small{display:block;font-size:8px}.brand strong{font-size:17px}.mark{width:37px;height:37px;font-size:23px}#hint{font-size:11px;max-width:55%}.panel{top:72px;padding:18px}.controls .reset{display:inline-flex} footer{flex-wrap:wrap;gap:6px}}
 [hidden]{display:none!important} #stage>div{height:100%} #stage canvas{touch-action:none}.controls{pointer-events:auto}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn{min-height:44px}.btn:disabled{opacity:.55;cursor:default}#loader{min-width:min(260px,85vw)}#loader p{margin:0 0 10px}#loader a{text-decoration:underline;text-underline-offset:3px}.panel h2{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel .route:focus-visible{outline-offset:0}#fallback-navigation{position:absolute;z-index:3;left:16px;right:16px;bottom:110px;padding:12px;background:#111c16f7;border:1px solid #81936a;display:flex;flex-wrap:wrap;gap:12px}#fallback-navigation a{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}@media(max-width:600px){.btn{backdrop-filter:none}.panel{backdrop-filter:none}#hint{max-width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn{min-height:44px}.btn:disabled{opacity:.55;cursor:default}.panel h2{font:700 32px/1.05 Georgia,serif;margin:16px 0}.panel .route:focus-visible{outline-offset:0}#fallback-navigation{position:absolute;z-index:3;left:16px;right:16px;bottom:110px;padding:12px;background:#111c16f7;border:1px solid #81936a;display:flex;flex-wrap:wrap;gap:12px}#fallback-navigation a{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}@media(max-width:600px){.btn{backdrop-filter:none}.panel{backdrop-filter:none}#hint{max-width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
 #directory-toggle{white-space:nowrap}.cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cat-picker .btn{min-width:58px}.cat-picker [aria-current="true"]{border-color:#d6edac;color:#d6edac;background:#263622}
 
 @media(max-width:600px){footer>div:first-child{width:100%}footer .controls{width:100%}}
@@ -65,7 +102,12 @@ header:has(#directory-fallback[open]:not([hidden])){z-index:5}#directory-fallbac
 </head>
 <body>
 <main id="world"><h1 class="sr-only">HISSWIRE — The trenches gazette</h1>
-<picture id="home-cover" aria-hidden="true"><source media="(max-width:760px) and (orientation:portrait), (pointer:coarse) and (max-width:1024px) and (orientation:portrait)" srcset="./assets/newsroom-preview-portrait-r3.webp" type="image/webp"><source media="(max-width:760px)" srcset="./assets/newsroom-preview-phone.webp" type="image/webp"><img src="./assets/newsroom-preview.jpg" width="1440" height="900" alt="" fetchpriority="high" decoding="async"></picture>
+<picture id="home-cover" aria-hidden="true">
+  <source media="(max-width:760px) and (aspect-ratio &lt; 1/1), (pointer:coarse) and (max-width:1024px) and (aspect-ratio &lt; 1/1)" srcset="./assets/room-portrait.webp" type="image/webp">
+  <source media="(max-width:760px), (pointer:coarse) and (max-width:1024px)" srcset="./assets/room-phone.webp" type="image/webp">
+  <source srcset="./assets/room-wide.webp" type="image/webp">
+  <img src="./assets/newsroom-preview.jpg" width="1920" height="960" alt="" fetchpriority="high" decoding="async">
+</picture>
 <div id="stage" role="region" aria-label="Interactive three-dimensional HISSWIRE Newsroom"></div>
 <div class="shade"></div>
 <header><a class="brand" href="./"><span class="mark" aria-hidden="true">H.</span><span><strong>HISSWIRE</strong><small>The trenches gazette</small></span></a><button class="btn" id="directory-toggle" aria-controls="directory" aria-expanded="false" hidden>NEWSROOM ▾</button><details id="directory-fallback"><summary class="btn">NEWSROOM ▾</summary><nav aria-label="Newsroom directory" class="panel"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a><a class="route" href="./recruitment/">Desk 04</a></nav></details></header>
@@ -90,6 +132,6 @@ header:has(#directory-fallback[open]:not([hidden])){z-index:5}#directory-fallbac
   </div>
 </footer>
 <aside id="directory" class="panel" hidden aria-label="Newsroom directory"><button class="btn close" id="close-directory" aria-label="Close directory">×</button><span class="eyebrow">Explore the newsroom</span><h2>Departments</h2><nav id="routes"><a class="route" href="./breaking-trenches/">Breaking Trenches</a><a class="route" href="./rug-report/">Rug Report</a><a class="route" href="./community/">Community</a><a class="route" href="./manifest/">Manifest</a></nav><a class="directory-notice" href="./recruitment/">Desk 04: Read the empty-chair notice ↗</a><br><a class="btn" id="social-x" href="__OFFICIAL_X_PROFILE__" target="_blank" rel="noopener noreferrer" aria-describedby="social-status" style="margin-top:14px;min-height:44px;display:inline-flex;align-items:center">X / OFFICIAL PROFILE ↗</a><button type="button" class="btn" aria-pressed="false" id="audio-toggle">Room sound: off</button><p id="social-status" class="note" role="status">Opens in a new tab.</p><p class="note"><a href="./privacy/">Privacy</a> · <a href="./terms/">Editorial notice</a></p></aside>
-<div id="tooltip" aria-hidden="true" hidden><span id="tooltip-index"></span><strong id="tooltip-label"></strong><span id="tooltip-action"></span></div><div id="loader"><p id="load-status" role="status">Use the newsroom directory, or go straight to Breaking Trenches.</p><a href="./breaking-trenches/">Skip 3D and read HISSWIRE ↗</a><button type="button" class="btn" id="load-room" hidden>Load 3D newsroom</button></div>
+<div id="tooltip" aria-hidden="true" hidden><span id="tooltip-index"></span><strong id="tooltip-label"></strong><span id="tooltip-action"></span></div><div id="loader"><p id="load-status" role="status">Explore the newsroom</p><a href="./breaking-trenches/">Read the edition <span aria-hidden="true">↗</span></a><button type="button" class="btn" id="load-room" hidden>Load 3D newsroom</button></div>
 <dialog id="profile-card"><div class="file-bar"><span>HISSWIRE / Personnel file</span><button type="button" class="file-close" aria-label="Close profile">×</button></div><!--PROFILE_CARDS--></dialog></main>
-<script defer src="./assets/home-shell.js?v=signs-2"></script></body></html>
+<script defer src="./assets/home-shell.js?v=opening-1"></script></body></html>

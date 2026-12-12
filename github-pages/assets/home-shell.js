@@ -15,21 +15,27 @@
   toggle.addEventListener('click',()=>show(panel.hidden));
   byId('close-directory').addEventListener('click',()=>show(false));
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false)});
-  const status=byId('load-status');
+  const world=byId('world'),status=byId('load-status');
+  const stage=byId('stage'),loader=byId('loader');
   const fail=()=>{
     if(ready)return;
-    status.textContent='3D unavailable or still loading. You can enter any desk directly.';
+    clearTimeout(timer);
+    stage.removeAttribute('aria-busy');
+    world.dataset.sceneState='unavailable';
+    status.textContent='3D unavailable. Choose a desk from the menu.';
     show(true,false);
   };
   function sceneReady(){
-    byId('world').dataset.sceneState='ready';
-    ready=true;byId('loader').hidden=true;picker.hidden=false;
+    world.dataset.sceneState='ready';
+    if(loader.contains(document.activeElement))toggle.focus({preventScroll:true});
+    stage.removeAttribute('aria-busy');
+    ready=true;loader.hidden=true;picker.hidden=false;
     controls.forEach(b=>b.disabled=false);clearTimeout(timer);
   }
   window.addEventListener('weird:ready',()=>{initialized=true;sceneReady()});
   window.addEventListener('weird:restored',()=>{if(initialized)sceneReady()});
   window.addEventListener('weird:unavailable',()=>{
-    ready=false;picker.hidden=true;controls.forEach(b=>b.disabled=true);byId('loader').hidden=false;fail();
+    ready=false;picker.hidden=true;controls.forEach(b=>b.disabled=true);loader.hidden=false;fail();
   });
 
   // Only replace the native menu once this enhancement is operational.
@@ -41,12 +47,12 @@
     const corresponding=previous instanceof HTMLAnchorElement&&Array.from(panel.querySelectorAll('a')).find(a=>a.href===previous.href);
     (corresponding||(!panel.hidden?byId('close-directory'):toggle)).focus();
   }
-  // On desktop, fetch the unchanged scene in parallel with module startup.
-  // Leave touch/mobile, data-saving and the existing import/fallback unchanged.
-  function warmDesktopScene(){
-    if(!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches||
-       matchMedia('(any-pointer: coarse)').matches||navigator.userAgentData?.mobile||
-       typeof WebGL2RenderingContext === 'undefined'||document.hidden)return;
+  // Start the GLB alongside the module once automatic 3D loading is allowed.
+  function mobileConnection(){
+    return matchMedia('(any-pointer:coarse)').matches || navigator.connection?.effectiveType==='3g';
+  }
+  function warmScene(){
+    if(typeof WebGL2RenderingContext==='undefined'||document.hidden)return;
     const hint=(href,rel,as,priority)=>{
       const link=document.createElement('link');
       link.rel=rel;link.href=new URL(href,location.href).href;link.crossOrigin='anonymous';
@@ -54,34 +60,39 @@
       if(priority)link.fetchPriority=priority;
       document.head.append(link);
     };
-    hint('./assets/newsroom.js?v=signs-2','modulepreload');
+    hint('./assets/newsroom.js?v=opening-1','modulepreload');
     hint('./assets/newsroom-with-chief.glb','preload','fetch');
-    if(typeof WebAssembly!=='undefined'){
+    if(typeof WebAssembly!=='undefined' && !mobileConnection()){
       hint('./assets/draco/draco_wasm_wrapper.js','preload','fetch','low');
       hint('./assets/draco/draco_decoder.wasm','preload','fetch','low');
     }
   }
   function startScene(){
     if(started)return;
-    started=true;byId('world').dataset.sceneState='loading';
+    started=true;
+    world.dataset.sceneState='loading';
+    stage.setAttribute('aria-busy','true');
     const wasFocused=document.activeElement===loadRoom;
     loadRoom.hidden=true;
     if(wasFocused)toggle.focus({preventScroll:true});
-    status.textContent='Opening the HISSWIRE Newsroom…';
-    timer=setTimeout(fail,15000);
+    if(typeof WebGL2RenderingContext==='undefined'){fail();return}
+    status.textContent='Opening the newsroom…';
+    timer=setTimeout(()=>{
+      status.textContent='Still loading… You can read the edition now.';
+    },15000);
     // Let the directory, room cover and title paint first.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      import('./newsroom.js?v=signs-2').catch(fail);
+      import('./newsroom.js?v=opening-1').catch(fail);
     }));
   }
   loadRoom.addEventListener('click',startScene);
   const connection=navigator.connection;
   if(connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType) || matchMedia('(prefers-reduced-data: reduce)').matches){
-    byId('world').dataset.sceneState='paused';
-    status.textContent='3D is paused to save data. You can still visit every desk.';
+    world.dataset.sceneState='paused';
+    status.textContent='3D paused to save data.';
     loadRoom.hidden=false;
   }else {
-    warmDesktopScene();
+    warmScene();
     startScene();
   }
 })();

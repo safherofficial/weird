@@ -16,7 +16,7 @@ if(config.socialXUrl!==null){
  const u=new URL(config.socialXUrl);
  if(u.protocol!=='https:'||u.hostname!=='x.com'||u.username||u.password||u.port||!/^\/[A-Za-z0-9_]{1,15}\/?$/.test(u.pathname)||u.search||u.hash)throw Error('Invalid configured X profile URL');
 }
-for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','newsroom-preview-phone.webp','newsroom-preview-portrait-r2.webp','newsroom-preview-portrait-r3.webp','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
+for(const file of ['personnel.css','gazette-desks.css','newsroom-preview.jpg','room-wide.webp','room-portrait.webp','room-phone.webp','newsroom-preview-phone.webp','newsroom-preview-portrait-r2.webp','newsroom-preview-portrait-r3.webp','newsroom-with-chief.glb','share.js','archive.js','home-shell.js','favicon.svg','source-watch.js'])await cp(join(source,'assets',file),join(assets,file));
 const renderSocial = async (file) => {
  const html=await readFile(join(source,file),'utf8');
  if(!config.socialXUrl || !html.includes('__OFFICIAL_X_PROFILE__'))throw Error('Missing official X profile for '+file);
