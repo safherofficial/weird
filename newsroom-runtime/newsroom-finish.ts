@@ -1,6 +1,56 @@
 import * as THREE from 'three';
+import brand from './brand.json';
+import {portals} from './interactions';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+function mastheadMap(){
+ const canvas=document.createElement('canvas');
+ canvas.width=2048;
+ canvas.height=288;
+ const ctx=canvas.getContext('2d',{alpha:false})!;
+ const enamel=ctx.createLinearGradient(0,0,0,canvas.height);
+ enamel.addColorStop(0,'#27473b');
+ enamel.addColorStop(.42,'#143329');
+ enamel.addColorStop(1,'#0c211d');
+ ctx.fillStyle=enamel;
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ const center=canvas.width/2;
+ ctx.textAlign='center';
+ // Size by cap height so the masthead stays centred with platform serif fallbacks.
+ ctx.letterSpacing='12px';
+ ctx.font='bold 216px Georgia, "Times New Roman", serif';
+ const caps=ctx.measureText(brand.name);
+ const baseline=98+(caps.actualBoundingBoxAscent-caps.actualBoundingBoxDescent)/2;
+ const maxWidth=canvas.width-180;
+ ctx.fillStyle='#061610';
+ ctx.fillText(brand.name,center,baseline+6,maxWidth);
+ const ivory=ctx.createLinearGradient(0,24,0,baseline);
+ ivory.addColorStop(0,'#fffdf1');
+ ivory.addColorStop(1,'#f3e5bf');
+ ctx.fillStyle=ivory;
+ ctx.fillText(brand.name,center,baseline,maxWidth);
+
+ ctx.letterSpacing='1px';
+ ctx.font='bold italic 74px Georgia, "Times New Roman", serif';
+ ctx.fillStyle='#d9e8af';
+ ctx.fillText(brand.subtitle,center,253,1120);
+ const halfText=Math.min(560,ctx.measureText(brand.subtitle).width/2);
+ const halfTitle=Math.min(maxWidth,caps.width)/2;
+ ctx.fillStyle='#c69f62';
+ for(const side of [-1,1]){
+   ctx.fillRect(center+side*(halfText+42),229,side*(halfTitle-halfText-42),5);
+   ctx.beginPath();
+   ctx.arc(center+side*956,144,11,0,2*Math.PI);
+   ctx.fill();
+ }
+
+ const map=new THREE.CanvasTexture(canvas);
+ map.colorSpace=THREE.SRGBColorSpace;
+ map.anisotropy=4;
+ return map;
+}
 
 function stoneMap(){
  const c=document.createElement('canvas');c.width=c.height=256;
@@ -42,6 +92,19 @@ export function fitNewsroomFinish(model:THREE.Object3D){
    const key=[w,h,d,edge].join('/');
    if(!geometries.has(key))geometries.set(key,edge?new RoundedBoxGeometry(w,h,d,2,Math.min(edge,w*.45,h*.45,d*.45)):new THREE.BoxGeometry(w,h,d));
    return mesh(geometries.get(key)!,m,x,y,z,parent);
+ }
+ // The GLB batches the original raised lettering with the other wall graphics.
+ // Fit a single enamel face inside its brass surround, clear of the type at local z=.199.
+ const plaque=model.getObjectByName(portals['breaking-trenches'].group);
+ let masthead:THREE.CanvasTexture|undefined;
+ if(plaque){
+   masthead=mastheadMap();
+   const face=new THREE.PlaneGeometry(7.84,1.10);
+   const ink=new THREE.MeshBasicMaterial({map:masthead,toneMapped:false});
+   geometries.set('masthead',face);
+   newMaterials.add(ink);
+   const sign=mesh(face,ink,plaque.position.x,plaque.position.y,plaque.position.z+.229);
+   sign.name='HISSWIRE | Masthead';
  }
  // The original carpet and baked contact shadows remain above this finish.
  const floor=new THREE.PlaneGeometry(18.34,25.88);
@@ -136,7 +199,7 @@ export function fitNewsroomFinish(model:THREE.Object3D){
    o.material=Array.isArray(o.material)?o.material.map(tune):tune(o.material);
  });
  return ()=>{
-  room.removeFromParent();texture.dispose();
+  room.removeFromParent();texture.dispose();masthead?.dispose();
   for(const g of geometries.values())g.dispose();
   for(const m of newMaterials)m.dispose();
   for(const m of clones.values())m.dispose();
