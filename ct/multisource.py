@@ -9,10 +9,10 @@ HOUR=3600
 WINDOW=72*HOUR
 TRACKING={"fbclid","gclid","ref","utm_source","utm_medium","utm_campaign","utm_content","utm_term"}
 HOSTS={"api.stackexchange.com","api.github.com","hn.algolia.com"}
-RELEVANCE=re.compile(r"solana|memecoin|meme coin|pump\.fun|\bspl\b|\bagave\b",re.I)
+RELEVANCE=re.compile(r"\bnfts?\b|metaplex|solana|memecoin|meme coin|pump\.fun|\bspl\b|\bagave\b",re.I)
 SECURITY=re.compile(r"exploit|hack|rug pull|fraud|stolen|compromis|allegation|insider",re.I)
 MARKETS=re.compile(r"memecoin|meme coin|liquidity|market|volatility|trading|price",re.I)
-TECH=re.compile(r"protocol|release|token|transaction|blockchain|solana|ethereum|bridge|governance|validator|launchpad|stablecoin|defi",re.I)
+TECH=re.compile(r"\bnfts?\b|metaplex|arbitrum|polygon|protocol|release|token|transaction|blockchain|solana|ethereum|bridge|governance|validator|launchpad|stablecoin|defi",re.I)
 def canonical(value):
     if not isinstance(value,str) or len(value)>2000 or any(ord(c)<33 for c in value) or "\\" in value:return None
     try:

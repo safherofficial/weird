@@ -6,12 +6,14 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 if __package__:
+    from .standards import inspect
     from .assignments import assignment, editing_notes
     from .authors import ACTIVE
     from .evidence import validate, day, url_key
     from .artwork import artwork_for
     from .sharing import valid_share_text
 else:
+    from standards import inspect
     from assignments import assignment, editing_notes
     from authors import ACTIVE
     from evidence import validate, day, url_key
@@ -20,7 +22,7 @@ else:
 
 ROOT=Path(__file__).parent
 KINDS={"VERIFIED FACT","ATTRIBUTED STATEMENT","ALLEGATION","EDITORIAL INTERPRETATION","UNKNOWN"}
-FIELDS={"event_id","status","as_of","author_id","topic","headline","dek","angle","artwork_id","share_text","paragraphs"}
+FIELDS={"editorial","verdict","event_id","status","as_of","author_id","topic","headline","dek","angle","artwork_id","share_text","paragraphs"}
 CLICKBAIT=re.compile(r"\b(?:you won't believe|shocking truth|guaranteed|100x guaranteed|must buy|breaking now|everyone is talking about)\b",re.I)
 GENERIC=re.compile(r"\b(?:in the ever-evolving world|it remains to be seen|only time will tell|in today's fast-paced|at the end of the day)\b",re.I)
 NUMBERS=re.compile(r"(?<![A-Za-z])\d[\d,.]*(?:%|x)?")
@@ -114,10 +116,21 @@ def review(d,packs,as_of,history=()):
     elif not any(s["access"]=="inspected" and day(s["observed"])<=draft_day for s in x_sources):
         warnings.append("Original X material remains referenced rather than directly inspected.")
     if (as_of-draft_day).days>=3:holds.append("Dated draft needs a fresh source check.")
-    if p.get("follow_up_date") and day(p["follow_up_date"])<=as_of:holds.append("Proposed milestone is due; check outcome before using present-tense claims.")
+    if p.get("follow_up_date") and day(p["follow_up_date"])<=as_of:
+        notes=d.get("editorial",{})
+        if not isinstance(notes,dict) or not text(notes.get("milestone_result"),25,600) or not any(
+                s["url"]==notes.get("milestone_source") and s["access"]=="inspected" and s["kind"]=="primary"
+                and outside_x(s) and day(s["observed"])==as_of for s in p["sources"]):
+            holds.append("Proposed milestone is due; check outcome before using present-tense claims.")
     edits=editing_notes(d,history)
     warnings.extend(edits)
-    return {"event_id":ident,"headline":d.get("headline"),"status":"NEEDS REVISION" if errors else "READY FOR FACT CHECK","errors":errors,"warnings":warnings,"holds":holds,"body_words":total,"reading_minutes":max(1,(total+219)//220),"paragraph_checks":matrix,"author_voice_check":ACTIVE.get(author,{}).get("voice"),"editing_notes":edits,"assignment":assignment(author,ident,p.get("headline","")),"manual_checklist":MANUAL,"publication_allowed":False,"quality_score":None}
+    preflight={"blockers":["Resolve structural errors first"]}
+    if not errors:
+        try:
+            preflight=inspect(d,p,as_of,history,edits)
+        except (ValueError,TypeError,AttributeError,KeyError,IndexError):
+            preflight={"blockers":["Malformed editorial checks or source information"]}
+    return {"preflight":preflight,"event_id":ident,"headline":d.get("headline"),"status":"NEEDS REVISION" if errors else "READY FOR FACT CHECK","errors":errors,"warnings":warnings,"holds":holds,"body_words":total,"reading_minutes":max(1,(total+219)//220),"paragraph_checks":matrix,"author_voice_check":ACTIVE.get(author,{}).get("voice"),"editing_notes":edits,"assignment":assignment(author,ident,p.get("headline","")),"manual_checklist":MANUAL,"publication_allowed":False,"quality_score":None}
 
 def build_report(drafts,packs,as_of,archive=None):
     lookup={p["id"]:p for p in validate(packs,as_of)}
@@ -133,7 +146,9 @@ def build_report(drafts,packs,as_of,archive=None):
         ident=r.get("event_id")
         if ident in seen:r["errors"].append("Duplicate draft event");r["status"]="NEEDS REVISION"
         seen.add(ident);reports.append(r)
-    return {"as_of":as_of.isoformat(),"status":"RESEARCH_ONLY","notice":"Rule-based writing checks, not a fact-check, originality detector, satire score or approval.","drafts":reports}
+    queue=sorted((r for r in reports if "priority" in r.get("preflight",{})),
+                 key=lambda r:-r["preflight"]["priority"]["floor"])
+    return {"review_order":[r["event_id"] for r in queue],"as_of":as_of.isoformat(),"status":"RESEARCH_ONLY","notice":"Rule-based writing checks, not a fact-check, originality detector, satire score or approval.","drafts":reports}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
@@ -142,6 +157,7 @@ if __name__=="__main__":
     p.add_argument("--as-of",type=day,default=dt.datetime.now(dt.timezone.utc).date())
     p.add_argument("--output",type=Path)
     p.add_argument("--strict",action="store_true",help="Fail on structural errors, not unresolved editorial holds")
+    p.add_argument("--preflight",action="store_true",help="Require evidence, freshness, editorial and cross-review checks")
     args=p.parse_args()
     result=build_report(read(args.drafts),read(args.packs),args.as_of)
     data=json.dumps(result,indent=2,ensure_ascii=False)+"\n"
@@ -149,4 +165,6 @@ if __name__=="__main__":
         args.output.parent.mkdir(parents=True,exist_ok=True)
         temp=args.output.with_suffix(".tmp");temp.write_text(data,encoding="utf-8");temp.replace(args.output)
     else:print(data,end="")
+    if args.preflight and (not result["drafts"] or any(r["errors"] or r["holds"] or r["preflight"]["blockers"] for r in result["drafts"])):
+        raise SystemExit(1)
     if args.strict and any(r["errors"] for r in result["drafts"]):raise SystemExit(1)

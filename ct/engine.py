@@ -6,6 +6,7 @@ import tempfile
 import gzip
 import io
 if __package__:
+    from .desk import challenge, memory
     from .assignments import assignment, beat_queries, pointers
     from .brand import NAME
     from .market import enrich, token_refs
@@ -13,6 +14,7 @@ if __package__:
     from .evidence import build_brief
     from .narratives import build_narratives
 else:
+    from desk import challenge, memory
     from assignments import assignment, beat_queries, pointers
     from brand import NAME
     from market import enrich, token_refs
@@ -281,7 +283,9 @@ def run(mode="full", evidence_path=None):
     rows=reporting(seeds)
     narratives=build_narratives(brief["leads"],rows,NOW)
     attach_market_context(narratives["narratives"],rows)
-    atomic_json(CACHE/"narratives.json",narratives)
+    records = read_cache(Path(__file__).with_name("approved.json"), [])
+    today = dt.datetime.fromtimestamp(NOW, dt.timezone.utc).date()
+    atomic_json(CACHE/"desk.json", memory(records, curated, today, narratives["narratives"]))
     print("P6 research narrative groups:",len(narratives["narratives"]))
     entities={actor:r["stamp"] for r in rows for actor in r["posts"].values()}
     if entities:atomic_json(CACHE / "entities.json", dict(sorted(entities.items(),key=lambda x:-x[1])[:16]))
@@ -325,8 +329,11 @@ def run(mode="full", evidence_path=None):
     print("CT discovery links:",len(seeds),"reporting records:",len(rows),"candidate clusters:",len(candidates),"changed:",changed)
     if changed:
         atomic_json(archive, ledger)
+    # X confirmation gets the time budget first. Counter-leads never seed candidates.
+    challenge(narratives["narratives"], jsonget, NOW, lambda: time.monotonic() >= DEADLINE)
+    atomic_json(CACHE/"narratives.json",narratives)
     for p in CACHE.iterdir():
-        if p.is_file() and p.name not in {"drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json","editorial-briefs.json","narratives.json","discovery-narratives.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
+        if p.is_file() and p.name not in {"desk.json","drafts.json","seeds.json","entities.json","research-leads.json","multisource-backoff.json","editorial-briefs.json","narratives.json","discovery-narratives.json"} and time.time()-p.stat().st_mtime>604800:p.unlink()
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Discover CT evidence; never publish automatically.")

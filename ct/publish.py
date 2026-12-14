@@ -9,12 +9,14 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 if __package__:
+    from .editions import history_html, watch_html, notice_html, timeline, validate_edition
     from .brand import NAME, POSITIONING, SUBTITLE, PUBLIC_BASE
     from .authors import ACTIVE, author_for, byline as cat_byline, author_bio, roster, TOPICS
     from .artwork import artwork_for, image_html
     from .archive import render_archive
     from .sharing import valid_share_text, normalized, fit, intent, copy_button, share_box, verdict_tools
 else:
+    from editions import history_html, watch_html, notice_html, timeline, validate_edition
     from brand import NAME, POSITIONING, SUBTITLE, PUBLIC_BASE
     from authors import ACTIVE, author_for, byline as cat_byline, author_bio, roster, TOPICS
     from artwork import artwork_for, image_html
@@ -37,7 +39,7 @@ AUTO_MAX_AGE = dt.timedelta(days=3)
 AUTO_SECTIONS = frozenset(SECTIONS)
 AUTO_RUG_MIN_HOSTS = 2
 AUTO_FIELDS = {
-    "slug", "section", "approval", "reviewer", "reviewed_at", "published_at", "event_at",
+    "edition", "updates", "slug", "section", "approval", "reviewer", "reviewed_at", "published_at", "event_at",
     "headline", "dek", "byline", "angle", "topic", "author_id", "artwork_id", "share_text",
     "verdict", "event_id", "paragraphs", "sources",
 }
@@ -82,7 +84,16 @@ def validate(articles, now=None):
             "Only editorial release records may enter the public ledger"
         )
         published=timestamp(a.get("published_at")); reviewed=timestamp(a.get("reviewed_at")); event=timestamp(a.get("event_at"))
-        require(event<=published and reviewed<=published<=now,"Invalid editorial chronology")
+        withdrawn=timeline(a,published,now,timestamp,require)
+        edition_at=timestamp(a["updates"][-1]["at"]) if a.get("updates") else published
+        require(event<=published and reviewed<=edition_at<=now,"Invalid editorial chronology")
+        if withdrawn:
+            require(reviewed>=published,"Withdrawal must be reviewed after publication")
+            require(isinstance(a.get("event_id"),str) and HEX.fullmatch(a["event_id"]), "Missing notice fingerprint")
+            require((a["event_id"],section) not in events, "Duplicate withdrawn event")
+            events.add((a["event_id"],section))
+            automated_events.add(a["event_id"])
+            continue
         if auto:
             require(section in AUTO_SECTIONS,"Desk does not accept automatic releases")
             if section=="rug-report":
@@ -90,7 +101,7 @@ def validate(articles, now=None):
                 require(valid_text(a.get("right_of_reply"),10,1000),"Document the right-of-reply or public response status")
             else:
                 require(not ({"case_status","right_of_reply"} & a.keys()),"Case fields belong to Rug Report")
-            require(published-reviewed<=AUTO_MAX_AGE,"Automated decision needs a fresh review")
+            require((edition_at if "edition" in a else published)-reviewed<=AUTO_MAX_AGE,"Automated decision needs a fresh review")
             allowed=AUTO_FIELDS | ({"case_status","right_of_reply"} if section=="rug-report" else set())
             require(set(a)<=allowed,"Unpublished or unsupported fields in release record")
         require(valid_text(a.get("headline"),8,200) and valid_text(a.get("dek"),12,500),"Headline and subtitle required")
@@ -126,7 +137,7 @@ def validate(articles, now=None):
                 host=urlsplit(source["url"]).hostname.lower().rstrip(".")
                 social=host in {"x.com","twitter.com","t.co"} or host.endswith((".x.com",".twitter.com"))
                 if source["access"]=="inspected":
-                    require(published-observed<=AUTO_MAX_AGE,"Recheck source before publishing")
+                    require((edition_at if "edition" in a else published)-observed<=AUTO_MAX_AGE,"Recheck source before publishing")
                     inspected.add(source["url"])
                     if source["kind"]=="primary" and not social:
                         primary.add(source["url"])
@@ -155,12 +166,26 @@ def validate(articles, now=None):
             if section=="rug-report":
                 hosts={urlsplit(url).hostname.lower().rstrip(".").removeprefix("www.") for url in cited_primary}
                 require(len(hosts)>=AUTO_RUG_MIN_HOSTS,"Automated Rug Report requires two directly cited primary source hosts")
+            validate_edition(a,edition_at,primary,require)
+        elif "edition" in a:
+            raise ValueError("Edition metadata is reserved for checked automatic records")
         if "ALLEGATION" in kinds or section=="rug-report":
             require(a.get("case_status") in STATUSES and valid_text(a.get("right_of_reply"),10,2000),"Case status and right of reply required")
         normalized=" ".join(" ".join(prose).lower().split())
         fp=hashlib.sha256(normalized.encode()).hexdigest()
         require(fp not in fingerprints,"Duplicate article content")
         fingerprints.add(fp)
+    latest={}
+    for a in sorted(articles,key=lambda item:timestamp(item["published_at"])):
+        prev=a.get("edition",{}).get("follows")
+        if a.get("edition"):
+            thread=a["edition"]["thread"]
+            require(thread not in latest or latest[thread]==prev,"Thread must cite its latest dispatch")
+            latest[thread]=a["slug"]
+        if prev:
+            matches=[r for r in articles if r["slug"]==prev and timestamp(r["published_at"])<timestamp(a["published_at"])]
+            require(len(matches)==1 and matches[0].get("edition",{}).get("thread",a["edition"]["thread"])==a["edition"]["thread"],
+                    "Missing or inconsistent prior dispatch")
     return articles
 
 def column(a):
@@ -176,7 +201,7 @@ def render_article(a):
     case=f'<p><strong>{esc(a["case_status"])}</strong> · {esc(a["right_of_reply"])}</p>' if a.get("case_status") and a.get("right_of_reply") else ""
     slug=esc(a["slug"],quote=True)
     label=esc(column(a) or "Editorial angle")
-    return f'<article id="{slug}"><p class="article-type">NEWSROOM DISPATCH · <time datetime="{esc(a["published_at"])}">{esc(a["published_at"][:10])}</time></p><h3>{esc(a["headline"])}</h3><p class="dek">{esc(a["dek"])}</p><p>By {esc(a["byline"])} · <a href="#{slug}">Permalink</a></p>{case}{paragraphs}<p><strong>{label}</strong>  {esc(a["angle"])}</p><details><summary>Sources and receipts</summary><ul>{receipts}</ul></details></article>'
+    return f'<article id="{slug}"><p class="article-type">NEWSROOM DISPATCH · <time datetime="{esc(a["published_at"])}">{esc(a["published_at"][:10])}</time></p><h3>{esc(a["headline"])}</h3><p class="dek">{esc(a["dek"])}</p><p>By {esc(a["byline"])} · <a href="#{slug}">Permalink</a></p>{history_html(a)}{case}{paragraphs}{watch_html(a)}<p><strong>{label}</strong>  {esc(a["angle"])}</p><details><summary>Sources and receipts</summary><ul>{receipts}</ul></details></article>'
 
 def article_url(a):
     return SITE+WIRE+"/articles/"+a["slug"]+"/"
@@ -190,9 +215,10 @@ def wire_card(a,lead=False):
     url="articles/"+a["slug"]+"/"
     topic=e(a.get("topic","Solana"))
     date=e(a["published_at"][:10])
+    status=f'<span>{e(a["updates"][-1]["status"])}</span>' if a.get("updates") else ""
     cover=image_html(a,"../",eager=lead) or f'<span>H. / DESK 01</span><strong>{topic}</strong><span>{SUBTITLE} · {"LEAD STORY" if lead else "DISPATCH"}</span>'
     art_class=" wire-art-image" if artwork_for(a) else ""
-    return f'<article class="wire-card{" wire-card-lead" if lead else ""}" id="{e(a["slug"])}"><a class="wire-card-art{art_class}" href="{url}" aria-label="{e(a["headline"],quote=True)}">{cover}</a><div class="wire-card-copy"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{date}</time><span>{reading_minutes(a)} MIN READ</span></div><h3><a href="{url}">{e(a["headline"])}</a></h3><p>{e(a["dek"])}</p><div class="wire-card-footer">{cat_byline(a)}<a class="wire-read" href="{url}" aria-label="Read: {e(a["headline"],quote=True)}">READ STORY ↗</a></div></div></article>'
+    return f'<article class="wire-card{" wire-card-lead" if lead else ""}" id="{e(a["slug"])}"><a class="wire-card-art{art_class}" href="{url}" aria-label="{e(a["headline"],quote=True)}">{cover}</a><div class="wire-card-copy"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{date}</time>{status}<span>{reading_minutes(a)} MIN READ</span></div><h3><a href="{url}">{e(a["headline"])}</a></h3><p>{e(a["dek"])}</p><div class="wire-card-footer">{cat_byline(a)}<a class="wire-read" href="{url}" aria-label="Read: {e(a["headline"],quote=True)}">READ STORY ↗</a></div></div></article>'
 
 def wire_front(articles):
     if not articles:
@@ -228,19 +254,21 @@ def wire_detail(a,articles):
     receipts="".join(f'<li id="source-{i}"><a href="{e(s["url"],quote=True)}" rel="noopener noreferrer">{e(s["label"])}</a><span>Observed <time datetime="{e(s["observed_at"])}">{e(s["observed_at"][:10])}</time></span></li>' for i,s in enumerate(a["sources"],1))
     case=f'<aside class="wire-case"><strong>{e(a["case_status"])}</strong><p>{e(a["right_of_reply"])}</p></aside>' if a.get("case_status") and a.get("right_of_reply") else ""
     verdict=f'<aside class="wire-verdict" id="chief-verdict"><span class="eyebrow">THE CHIEF’S VERDICT</span><blockquote>{e(a["verdict"])}</blockquote><p class="verdict-credit">Boss · Editor-in-Chief</p>{verdict_tools(a,canonical)}</aside>' if a.get("verdict") else ""
-    related=sorted((r for r in articles if r["slug"]!=a["slug"]),key=lambda r:(r.get("topic")==a.get("topic"),timestamp(r["published_at"])),reverse=True)[:3]
+    related=sorted((r for r in articles if r["slug"]!=a["slug"]),key=lambda r:(r["slug"]==a.get("edition",{}).get("follows"),r.get("topic")==a.get("topic"),timestamp(r["published_at"])),reverse=True)[:3]
     related_html="".join(f'<li><a href="../{e(r["slug"])}/">{e(r["headline"])} ↗</a></li>' for r in related)
     related_section=f'<section class="wire-related"><h2>More from the trenches</h2><ul>{related_html}</ul></section>' if related else ""
     nav="".join(f'<a href="../../../{route}/"'+(' aria-current="true"' if route==WIRE else '')+f'>{label}</a>' for route,label in ((WIRE,"Breaking Trenches"),("rug-report","Rug Report"),("community","Community"),("manifest","Manifest")))
     # JSON-LD is serialized, then made safe for an HTML script context.
-    structured={"@context":"https://schema.org","@type":"Article","headline":a["headline"],"description":a["dek"],"datePublished":a["published_at"],"dateModified":a["reviewed_at"] if timestamp(a["reviewed_at"])>timestamp(a["published_at"]) else a["published_at"],"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":NAME,"url":SITE},"publisher":{"@type":"Organization","name":NAME},"image":[social_image],"articleSection":a.get("topic","Solana"),"inLanguage":"en"}
+    structured={"@context":"https://schema.org","@type":"Article","headline":a["headline"],"description":a["dek"],"datePublished":a["published_at"],"dateModified":a["updates"][-1]["at"] if a.get("updates") else a["published_at"],"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":NAME,"url":SITE},"publisher":{"@type":"Organization","name":NAME},"image":[social_image],"articleSection":a.get("topic","Solana"),"inLanguage":"en"}
     breadcrumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i,"name":name,"item":url} for i,(name,url) in enumerate((("Newsroom",SITE),("Breaking Trenches",SITE+WIRE+"/"),(a["headline"],canonical)),1)]}
     breadcrumb_ld=json.dumps(breadcrumbs,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     ld=json.dumps(structured,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches | {NAME}</title><meta name="application-name" content="{NAME}"><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="{NAME}"><meta property="og:image" content="{social_image}"><meta property="og:image:alt" content="{e(social_alt,quote=True)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{social_image}"><meta name="twitter:image:alt" content="{e(social_alt,quote=True)}"><script defer src="../../../assets/share.js"></script><script type="application/ld+json">{ld}</script><script type="application/ld+json">{breadcrumb_ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>{NAME} / {POSITIONING}</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">H.</span><span class="brand-copy"><strong>{NAME}</strong><small>{SUBTITLE}<br>{POSITIONING}</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline">{cat_byline(a,"../../")}<a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div>{cover}</header><div class="wire-reading-grid"><div class="wire-prose">{case}{section("What actually happened",facts)}{section(perspective,satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section>{share_box(a,canonical,"../../../"+card_path)}</div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="../../archive/">Browse the archive ↗</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div>{author_bio(a,"../../")}</article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b09"><title>{title} — Breaking Trenches | {NAME}</title><meta name="application-name" content="{NAME}"><meta name="description" content="{dek}"><link rel="canonical" href="{canonical}"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/gazette-desks.css"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{dek}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="{NAME}"><meta property="og:image" content="{social_image}"><meta property="og:image:alt" content="{e(social_alt,quote=True)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="article:published_time" content="{e(a["published_at"])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{dek}"><meta name="twitter:image" content="{social_image}"><meta name="twitter:image:alt" content="{e(social_alt,quote=True)}"><script defer src="../../../assets/share.js"></script><script type="application/ld+json">{ld}</script><script type="application/ld+json">{breadcrumb_ld}</script></head><body data-desk="wire" class="wire-reader"><a class="skip" href="#article">Skip to article</a><div class="topline"><div class="shell"><span>{NAME} / {POSITIONING}</span><span>DESK 01</span></div></div><header class="site-header shell"><a class="brand" href="../../../" aria-label="Newsroom home"><span class="mark">H.</span><span class="brand-copy"><strong>{NAME}</strong><small>{SUBTITLE}<br>{POSITIONING}</small></span></a><div class="header-actions"><a class="control" href="../../../">← HQ</a><a class="control" href="../../">← DESK</a></div></header><main class="shell"><nav class="wire-breadcrumb" aria-label="Breadcrumb"><a href="../../../">Newsroom</a><span> / </span><a href="../../">Breaking Trenches</a><span> / </span><span>{topic}</span></nav><article id="article"><header class="wire-article-header"><div class="wire-card-meta"><span>{topic}</span><time datetime="{e(a["published_at"])}">{e(a["published_at"][:10])}</time><span>{reading_minutes(a)} MIN READ</span></div><h1>{title}</h1><p class="wire-article-dek">{dek}</p><div class="wire-article-byline">{cat_byline(a,"../../")}<a class="control" href="{e(share,quote=True)}" rel="noopener noreferrer">SHARE ON X ↗</a></div>{cover}</header><div class="wire-reading-grid"><div class="wire-prose">{history_html(a)}{case}{section("What actually happened",facts)}{section(perspective,satire,"wire-satire")}<section class="wire-chapter"><h2>Why it matters</h2><p>{e(a["angle"])}</p></section>{section("What remains unknown",unknown)}{watch_html(a)}{verdict}<section class="wire-receipts" id="receipts"><h2>The Receipts</h2><p>Source records reviewed for this article. Dates indicate observation, not necessarily publication.</p><ol>{receipts}</ol></section>{share_box(a,canonical,"../../../"+card_path)}</div><aside class="wire-reading-rail"><nav aria-label="Article navigation"><a href="../../">← Back to the front page</a><a href="../../archive/">Browse the archive ↗</a><a href="#receipts">Jump to receipts ↓</a></nav><p>Facts, attributed statements and editorial interpretation are labelled separately. Read our <a href="../../../manifest/">manifesto</a>.</p></aside></div>{author_bio(a,"../../")}</article>{related_section}<footer class="footer"><h2>EXPLORE THE NEWSROOM / 04 DESKS</h2><nav aria-label="Other departments">{nav}</nav><div class="footer-bottom"><a href="../../../privacy/">Privacy</a><a href="../../../terms/">Editorial notice</a><a href="../../">RETURN TO BREAKING TRENCHES ↗</a></div></footer></main></body></html>'''
 
 def publish(ledger, output):
     articles=validate(json.loads(ledger.read_text(encoding="utf-8")))
+    notices=[a for a in articles if a.get("updates") and a["updates"][-1]["status"]=="RETRACTED"]
+    articles=[a for a in articles if a not in notices]
     outputs={}
     wire=[]
     for section in SECTIONS:
@@ -248,14 +276,16 @@ def publish(ledger, output):
         content=page.read_text(encoding="utf-8")
         require(len(MARKER.findall(content))==1,"Missing or duplicate publication marker: "+section)
         selected=sorted((a for a in articles if a["section"]==section),key=lambda a:timestamp(a["published_at"]),reverse=True)
+        withdrawn=[a for a in notices if a["section"]==section]
         template=MARKER.sub("",content)
         static_ids=set(re.findall(r"""\bid=["']([^"']+)["']""",template))
-        require(not (static_ids & {a["slug"] for a in selected}),"Article slug collides with an existing page anchor: "+section)
+        require(not (static_ids & {a["slug"] for a in selected+withdrawn}),"Article slug collides with an existing page anchor: "+section)
         if section==WIRE:
             wire=selected
             body=wire_front(selected)
         else:
             body="".join(render_article(a) for a in selected) or '<p>No new story has cleared editorial review.</p>'
+            body+="".join(notice_html(a) for a in withdrawn)
         updated=MARKER.sub(lambda _:"<!--APPROVED-START-->"+body+"<!--APPROVED-END-->",content)
         if section==WIRE:
             require(len(ROSTER_MARKER.findall(updated))==1,"Missing or duplicate newsroom marker")
@@ -266,6 +296,7 @@ def publish(ledger, output):
     article_dir=output/WIRE/"articles"
     require(not article_dir.is_symlink(),"Generated article directory cannot be a symlink")
     details={a["slug"]:wire_detail(a,wire) for a in wire}
+    details.update({a["slug"]:notice_html(a) for a in notices if a["section"]==WIRE})
     archive_dir=output/WIRE/"archive"
     require(not archive_dir.is_symlink(),"Archive directory cannot be a symlink")
     archive_dir.mkdir(parents=True,exist_ok=True)

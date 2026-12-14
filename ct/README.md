@@ -45,3 +45,9 @@ Full scans include relevant reporting even when a story has no embedded X post. 
 Inspect the `assignment` in the private narrative, curated brief or social candidate before writing. The three writers share one evidence standard. Each assignment gives them a different question, a suggested structure, a lead to check and a reason to challenge their first reading. A missing assignment on a historical Cope pack means it needs reassignment before any new work. See [the editing guide](../docs/EDITORIAL_QUALITY_ENGINE.md).
 
 A source pointer is an uninspected link extracted from a report. A GitHub release supplies version metadata only. For Wick, a full scan can check up to three explicit Solana token references across the narrative queue. The resulting snapshots keep the provider cache observation time. No ticker matching, financial recommendations or automated conclusions about causation.
+
+### Evidence and release checks
+
+A full scan also writes local desk.json with follow-up dates, possible shared records and archive metrics. Run `python3 -m ct.desk` to audit the ledger without a network call. The original discovery and evidence-pack scores still serve research triage. The weighted editorial ranking appears only in private draft preflight. Unknown audience signals remain unknown.
+
+See the [private review procedure](../docs/EDITORIAL_QUALITY_ENGINE.md#private-review-procedure) before preparing an automatic release. Use `python3 -m unittest discover -s ct` for offline regression tests. Never store private draft packets or review output in the repository.

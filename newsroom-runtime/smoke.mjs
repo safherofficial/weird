@@ -178,7 +178,14 @@ try {
   assert.equal(await page.locator('.desk-share button[data-copy]').isVisible(),true);
   await page.goto(origin+'breaking-trenches/archive/');
   assert.equal(await page.locator('h1').count(),1);
-  const released = JSON.parse(await readFile('ct/approved.json','utf8')).filter(a => a.section === 'breaking-trenches');
+  const wireRecords = JSON.parse(await readFile('ct/approved.json','utf8')).filter(a => a.section === 'breaking-trenches');
+  const released = wireRecords.filter(a => a.updates?.at(-1)?.status !== 'RETRACTED');
+  for (const article of wireRecords.filter(a => !released.includes(a))) {
+    const notice = await page.request.get(origin + 'breaking-trenches/articles/' + article.slug + '/');
+    assert.equal(notice.status(), 200);
+    assert.match(await notice.text(), /Article withdrawn/);
+    assert.equal(await page.locator('.archive-item a[href*="/' + article.slug + '/"]').count(), 0);
+  }
   assert.equal(await page.locator('.archive-empty:visible').count(), released.length ? 0 : 1);
   assert.match(await page.locator('#archive-count').textContent(), new RegExp(released.length + ' published'));
   for (const article of released) {

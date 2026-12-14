@@ -49,7 +49,7 @@ async function renderCards(assets,rows,dest,existingBrowser=null,review=false){
 }
 
 export async function buildSocialCards(assets,approved,existingBrowser=null){
-  return renderCards(assets,[...deskCards,...approved.filter(a=>a.section==='breaking-trenches')],join(assets,'social'),existingBrowser,false);
+  return renderCards(assets,[...deskCards,...approved.filter(a=>a.section==='breaking-trenches' && a.updates?.at(-1)?.status!=='RETRACTED')],join(assets,'social'),existingBrowser,false);
 }
 export async function buildReviewCards(assets,drafts,dest,existingBrowser=null){
   if(drafts.some(d=>d.status!=='DRAFT'||!slugOk(d.event_id)||!['boss','wick','byte','cope'].includes(d.author_id)||!slugOk(d.artwork_id)))throw Error('Invalid review draft');

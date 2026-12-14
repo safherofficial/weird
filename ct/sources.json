@@ -9,7 +9,11 @@
     "Ethereum layer 2 protocol",
     "Bitcoin blockchain development",
     "DeFi stablecoin bridge",
-    "crypto exploit investigation"
+    "crypto exploit investigation",
+    "Solana NFT Metaplex royalties",
+    "Ethereum NFT marketplace fees",
+    "Base memecoin liquidity",
+    "Arbitrum governance execution"
   ],
   "subreddits": [
     "solana",
@@ -30,7 +34,9 @@
         "memecoin",
         "token",
         "liquidity",
-        "transaction"
+        "transaction",
+        "Metaplex",
+        "NFT"
       ],
       "max_requests": 2,
       "ttl": 10800
@@ -85,7 +91,10 @@
         "memecoin",
         "blockchain",
         "Ethereum",
-        "crypto"
+        "crypto",
+        "NFT",
+        "Arbitrum",
+        "Metaplex"
       ],
       "max_requests": 2,
       "ttl": 3500

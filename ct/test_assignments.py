@@ -41,16 +41,17 @@ class DeskTests(unittest.TestCase):
     def test_ledger_and_archive_only_byline(self):
         ledger=json.loads(Path("ct/approved.json").read_text(encoding="utf-8"))
         self.assertEqual(validate(ledger), ledger)
-        self.assertIn("Seat open", roster(ledger))
+        self.assertIn("Seat open", roster([a for a in ledger if "headline" in a]))
         with self.assertRaises(ValueError):
             author_for(dict(author_id="cope",byline="Cope",topic="Timeline culture",slug="fresh-dispatch"))
-        for story in ledger:
+        live=[a for a in ledger if a.get("updates", [{}])[-1].get("status") != "RETRACTED"]
+        for story in live:
             if story.get("author_id")=="cope":
                 self.assertEqual(author_for(story)["id"], "cope")
             if story["section"]!="breaking-trenches" or story["author_id"] not in ACTIVE:
                 continue
             author=ACTIVE[story["author_id"]]
-            output=wire_detail(story,ledger)
+            output=wire_detail(story,live)
             self.assertIn(author["column"], output)
             self.assertNotIn(author["question"], output)
 

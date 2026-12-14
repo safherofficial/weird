@@ -12,6 +12,9 @@ else:
 
 # Extract pointers from the existing feed payload. Never follow arbitrary links.
 POINTERS = {
+    "docs.metaplex.com": "documentation", "developers.metaplex.com": "documentation",
+    "arbitrum.foundation": "governance", "arbiscan.io": "chain record",
+    "optimistic.etherscan.io": "chain record", "forum.arbitrum.foundation": "governance",
     "docs.solana.com": "documentation", "solana.com": "project",
     "pump.fun": "project", "docs.pyth.network": "documentation",
     "docs.walletconnect.com": "documentation", "docs.cloak.ag": "documentation",
@@ -45,7 +48,41 @@ def beat_queries(now):
     return [p["queries"][slot % len(p["queries"])] for p in ACTIVE.values()]
 
 
+REVIEW = {
+    "wick": ("byte", "Does the evidence measure a fill, displayed depth or a price? Check units and time windows."),
+    "byte": ("boss", "Which reader can do something different today? Cut any deployment claim the record cannot support."),
+    "boss": ("wick", "What would a skeptical holder dispute? Test the strongest alternative against the timeline."),
+}
+
+FORMATS = {
+    "dispatch": "Open with the smallest verified change and the affected group.",
+    "editorial": "Put the claim on trial. Ask one question and rule on the evidence.",
+    "timeline": "Order dated observations and distinguish them from event times.",
+    "retrospective": "Revisit the earlier conclusion and show which evidence changed it.",
+    "fact-check": "Quote the precise claim, test its strongest reading and bound the verdict.",
+    "anatomy": "Reconstruct the sequence and mark each missing link.",
+    "first-person": "Test your own earlier reading. Never invent attendance or a trade.",
+    "promise-check": "Set the dated promise beside the result and isolate the gap.",
+    "explainer": "Walk one reader through the mechanism up to its actual limit.",
+    "debate": "Present two defensible readings of the same record and the test that separates them.",
+}
+
+
+def format_for(author, title):
+    for pattern, form in [(r"correction|denies|false claim", "fact-check"),
+                          (r"deadline|promise|postpone|vote|ballot", "promise-check"),
+                          (r"timeline|outage|resumes", "timeline"),
+                          (r"exploit|incident|settlement", "anatomy"),
+                          (r"upgrade|permission|sdk|how to", "explainer")]:
+        if re.search(pattern, title, re.I):
+            return form
+    return {"boss": "editorial", "byte": "explainer", "wick": "dispatch"}[author]
+
+
 STORY_CHECKS = (
+    (r"\b(nfts?|minting|royalties|collection)\b",
+     "Check collection identity, network, mint terms and actual sales. A listing is not a sale.",
+     "collection mint terms royalties"),
     (r"\b(delisting|delist\w*|settlement|perps?)\b",
      "Which contracts settle on which venue, and what happens to outstanding orders?",
      "venue settlement notice"),
@@ -85,12 +122,17 @@ def assignment(author, key, title):
         if search:
             follow = search
         for label, base, q in [
-            ("Original on X", "https://x.com/search?", query + " filter:links"),
+            ("Original on X", "https://x.com/search?", query),
+            ("Challenge the claim", "https://www.google.com/search?", query + " (correction OR denied OR postponed OR rollback)"),
             ("Check the claim", "https://www.google.com/search?", query + " (" + follow + ")")
         ]:
             searches.append({"label": label, "url": base + urlencode({"q": q}),
                              "access": "manual-only"})
-    return {"author_id": author, "column": p["column"], "question": p["question"],
+    form = format_for(author, title)
+    reviewer, challenge = REVIEW[author]
+    return {"format": form, "structure": FORMATS[form],
+            "cross_review": {"reviewer": reviewer, "question": challenge, "status": "REQUESTED"},
+            "author_id": author, "column": p["column"], "question": p["question"],
             "story_check": focus, "checks": p["checks"], "voice": p["voice"],
             "suggested_form": p["forms"][n % len(p["forms"])],
             "searches": searches, "publication_allowed": False}
@@ -146,6 +188,10 @@ def editing_notes(draft, history):
     new = words(joke)
     if not new:
         return notes
+    # Catch recycled images in the middle of otherwise different jokes.
+    def phrases(tokens):
+        return set(zip(tokens, tokens[1:], tokens[2:], tokens[3:], tokens[4:]))
+    images = phrases(new)
     named = 0
     repeated = None
     for other in history:
@@ -154,12 +200,12 @@ def editing_notes(draft, history):
         old = words(editorial_text(other))
         if other.get("author_id") == author and new[0] == author and old[:1] == new[:1]:
             named += 1
-        if new == old or (len(new) >= 6 and new[:6] == old[:6]) or (
+        if images & phrases(old) or new == old or (len(new) >= 6 and new[:6] == old[:6]) or (
                 len(new) >= 7 and new[-7:] == old[-7:]):
             repeated = other.get("slug") or other.get("event_id") or "another story"
     if named >= 2:
         notes.append(f"{named} earlier pieces also opened the joke with the writer's name. "
                      "Start inside the action, with the wrong verb or the detail the reader missed.")
     if repeated:
-        notes.append(f"Rework the reused opening or punchline from {repeated}.")
+        notes.append(f"Rework the reused phrasing, opening or punchline from {repeated}.")
     return notes

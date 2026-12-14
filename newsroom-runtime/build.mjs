@@ -66,7 +66,7 @@ for(const [old,target] of Object.entries(config.redirects)){
 }
 const approved=JSON.parse(await readFile(join(root,'ct/approved.json'),'utf8'));
 await buildSocialCards(assets,approved);
-const articleRoutes=approved.filter(a=>a.section==='breaking-trenches').map(a=>'breaking-trenches/articles/'+a.slug);
+const articleRoutes=approved.filter(a=>a.section==='breaking-trenches' && a.updates?.at(-1)?.status!=='RETRACTED').map(a=>'breaking-trenches/articles/'+a.slug);
 await polishReaderPages(out,[...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes]);
 await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...Object.keys(config.sections),'breaking-trenches/archive','recruitment','privacy','terms',...articleRoutes].map(key=>'<url><loc>'+publicBase+(key?key+'/':'')+'</loc></url>').join('')+'</urlset>');
 // Direct-link Devnet preview; intentionally excluded from navigation and sitemap.
