@@ -1,0 +1,22 @@
+.gotchi-tabs,.forge-pane {width:min(calc(100% - 32px),1212px);margin-inline:auto}
+.gotchi-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-block:16px 3px;padding:5px;border:1px solid #795f45;border-radius:12px;background:#1a1e19;box-shadow:0 10px 24px #0005}
+.gotchi-tabs button {display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:3px 12px;min-height:53px;padding:7px 10px;border:1px solid transparent;border-radius:8px;color:var(--ink);background:#262a21;text-align:center;cursor:pointer}
+.gotchi-tabs button strong {font:800 13px/1.2 var(--mono);letter-spacing:.045em}
+.gotchi-tabs button small {color:var(--muted);font:500 11px/1.1 var(--mono)}
+.gotchi-tabs button[aria-selected="true"] {border-color:#b6c790;background:#354430;color:#eff8d7;box-shadow:inset 0 1px #91ae6630}
+.gotchi-tabs button[aria-selected="true"] small {color:#dae6c1}
+.gotchi-tabs button:focus-visible {outline:2px solid #d5efae;outline-offset:2px}
+.forge-pane {margin-block:14px 28px;border:1px solid #795f45;border-radius:13px;background:#1a1e19;overflow:hidden}
+.forge-pane .forge-head {padding:14px 18px;border-bottom:1px solid #66533e;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#22281f}
+.forge-head h1 {margin:0;color:var(--ink);font:850 clamp(20px,4vw,27px)/1.1 var(--sans);letter-spacing:-.04em}
+.forge-head p {margin:4px 0 0;color:var(--muted);font-size:13px}
+.forge-head .forge-closed {border:1px solid #af885c;border-radius:4px;color:#ffe4b9;padding:5px 8px;font:700 11px/1.25 var(--mono);letter-spacing:.06em}
+.forge-pane iframe {display:block;width:100%;height:clamp(580px,78dvh,930px);border:0;background:#131915}
+@media(max-width:600px){
+ .gotchi-tabs,.forge-pane {width:calc(100% - 16px)}
+ .gotchi-tabs {margin-block:8px 0}
+ .gotchi-tabs button {flex-direction:column;gap:4px}
+ .forge-pane {margin-block:9px 14px}
+ .forge-pane .forge-head {padding:10px 11px}
+ .forge-pane iframe {height:clamp(550px,82dvh,800px)}
+}

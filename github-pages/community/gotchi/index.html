@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#181b18"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://green-dear-toad-43.mypinata.cloud; connect-src 'self' blob: data: https://api.mainnet-beta.solana.com https://green-dear-toad-43.mypinata.cloud; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=club-enamel-2"><script defer src="./gotchi.js?v=club-release-1"></script><script defer src="./pocket-controls.js?v=2"></script></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://green-dear-toad-43.mypinata.cloud; connect-src 'self' blob: data: https://api.mainnet-beta.solana.com https://green-dear-toad-43.mypinata.cloud; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=club-enamel-2"><script defer src="./gotchi.js?v=club-release-1"></script><script defer src="./pocket-controls.js?v=2"></script><link rel="stylesheet" href="./gotchi-tabs.css?v=1"><script defer src="./gotchi-tabs.js?v=1"></script></head>
 <body>
 <header class="mast"><a class="wordmark" href="../../"><b aria-hidden="true">H.</b><span>HISSWIRE<small>The trenches gazette</small></span></a><a class="back" href="../#after-hours">← After Hours</a></header>
+<main id="gotchi-hub">
+  <div id="gotchi-tabs" class="gotchi-tabs" role="tablist" aria-label="GOTCHI mode">
+    <button id="gotchi-tab-play" type="button" role="tab" aria-selected="true" aria-controls="gotchi-play-panel"><strong>Play</strong><small>Care for your cats</small></button>
+    <button id="gotchi-tab-forge" type="button" role="tab" aria-selected="false" aria-controls="forge-panel" tabindex="-1"><strong>Create &amp; Mint</strong><small>Character Forge</small></button>
+  </div>
+  <section id="gotchi-play-panel" role="tabpanel" aria-labelledby="gotchi-tab-play">
 <p id="embedded" class="notice" hidden><a href="./" target="_top">Open GOTCHI in the main window</a> to connect a wallet.</p>
-<main id="care-panel" class="layout">
+<div id="care-panel" class="layout">
   <article class="handheld" aria-label="GOTCHI pocket console">
     <div class="eyelet" aria-hidden="true"></div>
     <div class="case-face">
@@ -45,6 +51,14 @@
     </section>
     <section class="panel" id="roster-panel" hidden><div class="panel-top"><label for="cat-select">Your cats</label><span class="pill" id="roster-count"></span></div><select id="cat-select"></select></section>
   </div>
+</div></section>
+  <section id="forge-panel" class="forge-pane" role="tabpanel" aria-labelledby="gotchi-tab-forge" tabindex="0" hidden>
+    <header class="forge-head">
+      <div><h1>Character Forge</h1><p>Design and remix a cat in 3D. No wallet needed to create.</p></div>
+      <span class="forge-closed">MINT NOT OPEN</span>
+    </header>
+    <iframe id="character-forge" title="Character Forge 3D editor" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  </section>
 </main>
 <noscript><p class="notice">Enable JavaScript to verify ownership and use your GOTCHI.</p></noscript>
 </body></html>
