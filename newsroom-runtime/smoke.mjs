@@ -186,7 +186,9 @@ try {
     assert.equal((await page.request.get(origin + route)).status(), 200);
     assert.equal((await page.request.get(origin + 'assets/social/story-' + article.slug + '.png')).status(), 200);
   }
-  assert.match(await (await page.request.get(origin+'sitemap.xml')).text(),/breaking-trenches\/archive\//);
+  const archiveSitemap=await (await page.request.get(origin+'sitemap.xml')).text();
+  assert.equal(archiveSitemap.includes('breaking-trenches/archive/'),Boolean(released.length));
+  assert.equal(await page.locator('meta[name=robots][content=noindex]').count(),released.length?0:1);
   // A failed 3D module must not block the ordinary links.
   const failed=await browser.newPage({viewport:{width:390,height:844}});
   try{

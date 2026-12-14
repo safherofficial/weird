@@ -98,6 +98,7 @@ publish(ledger,root)
     for(const width of [320,390,768,1280,1920]){
       await page.setViewportSize({width,height:844});
       await page.goto(base+'breaking-trenches/archive/');
+      assert.equal(await page.locator('meta[name=robots][content=noindex]').count(),0);
       assert.equal(await page.locator('.archive-item:visible').count(),2);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'archive overflow '+width);
       await page.locator('[name=q]').fill('fixture one');

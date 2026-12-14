@@ -12,13 +12,27 @@ for(const [file,max] of Object.entries(budget)){
   measurements[file]={bytes:bytes.length,gzip_bytes:gzipSync(bytes).length,budget:max};
 }
 const canonical=brand.publicBase;
+const noindex=html=>/<meta\s+name="robots"[^>]+\bnoindex\b/i.test(html);
+async function checkAuxiliary(dir){
+ for(const entry of await readdir(dir,{withFileTypes:true})){
+  const file=join(dir,entry.name);
+  if(entry.isDirectory())await checkAuxiliary(file);
+  if(entry.isFile()&&entry.name.endsWith('.html'))assert.ok(noindex(await readFile(file,'utf8')),'indexable auxiliary page '+file);
+ }
+}
+for(const dir of ['community/after-hours','community/gotchi','forge-208986f3c13c44f7fc574be9'])await checkAuxiliary(join(root,dir));
+assert.ok(noindex(await readFile(join(root,'404.html'),'utf8')),'404 should not be indexed');
+assert.equal(await readFile(join(root,'robots.txt'),'utf8'),'User-agent: *\nAllow: /\nSitemap: '+canonical+'sitemap.xml\n');
 const sitemap=await readFile(join(root,'sitemap.xml'),'utf8');
 const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
 assert.equal(new Set(urls).size,urls.length,'duplicate sitemap URL');
+const archive=await readFile(join(root,'breaking-trenches/archive/index.html'),'utf8');
+assert.notEqual(urls.includes(canonical+'breaking-trenches/archive/'),noindex(archive),'archive sitemap and indexing policy differ');
 for(const url of urls){
   assert.ok(url.startsWith(canonical),'foreign sitemap URL');
   const path=url.slice(canonical.length);
   const text=await readFile(join(root,path,'index.html'),'utf8');
+  assert.ok(!noindex(text),'sitemap includes a noindex page '+path);
   assert.equal((text.match(/<h1(?:\s|>)/gi)||[]).length,1,'h1 count '+path);
   assert.doesNotMatch(text,/safherofficial\.github\.io(?:\/|%2f)weird/i,'legacy public address '+path);
   assert.match(text,/<meta property="og:url" content="https:\/\/hisswire\.xyz\//,'social preview domain '+path);
