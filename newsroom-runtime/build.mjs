@@ -38,7 +38,7 @@ await cp(join(source,'community','after-hours'),join(out,'community','after-hour
 await cp(join(source,'community','gotchi'),join(out,'community','gotchi'),{recursive:true});
 for(const key of ['privacy','terms']){await mkdir(join(out,key),{recursive:true});await cp(join(source,key,'index.html'),join(out,key,'index.html'))}
 await mkdir(join(out,'recruitment'),{recursive:true});
-for(const file of ['pitch-template.txt','recruitment.css','first-shift.js','guest-edition.js','writer-desk.js'])await cp(join(source,'recruitment',file),join(out,'recruitment',file));
+for(const file of ['pitch-template.txt','recruitment.css','first-shift.js','guest-edition.js','writer-desk.js','pov-desk.css','pov-desk.js'])await cp(join(source,'recruitment',file),join(out,'recruitment',file));
 await renderSocial('recruitment/index.html');
 execFileSync('python3',[join(root,'ct/publish.py'),'--ledger',join(root,'ct/approved.json'),'--output',out],{stdio:'inherit'});
 execFileSync('python3',[join(root,'ct/source_watch.py'),'--page',join(out,'breaking-trenches','index.html')],{stdio:'inherit'});

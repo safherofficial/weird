@@ -12,6 +12,8 @@
 <script defer src="./first-shift.js?v=1"></script>
 <script defer src="./guest-edition.js?v=2"></script>
 <script defer src="./writer-desk.js?v=1"></script>
+<link rel="stylesheet" href="./pov-desk.css?v=1">
+<script defer src="./pov-desk.js?v=1"></script>
 
 <meta property="og:title" content="The Empty Chair | HISSWIRE">
 <meta property="og:description" content="Desk 04 is open. Try a one-minute newsroom challenge, make your own front page, and apply by tagging @hisswire in a public X post.">
@@ -41,7 +43,7 @@
       <p class="kicker">ONE DESK. ZERO OCCUPANTS.</p>
       <h1 id="seat-title">This seat<br>is empty<span>.</span></h1>
       <p class="standfirst">The next byline belongs to somebody from the trenches. Pull up the chair. One case file, three receipts, one headline.</p>
-      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a><a class="subtle-link" href="#guest-edition">Take the newsroom desk</a></nav>
+      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a><a class="subtle-link" href="#guest-edition" data-pov-entry>Take the newsroom desk</a></nav>
     </div>
     <div class="notice" aria-hidden="true">
       <span class="thread"></span><span class="notice-id">HISSWIRE / DESK 04</span>
@@ -125,7 +127,7 @@ Writing sample link:</textarea>
       <div class="desk-backdrop">
         <p class="kicker">04 / NIGHT DESK</p>
         <h2 id="edition-title">Take the chair.</h2>
-        <p class="shift-intro">The late edition is yours. Write the lead, check the receipts, then pull a front-page proof before you post.</p>
+        <p class="shift-intro">The late edition is yours. Sit at the terminal, write your story and pull a front-page proof before you post.</p>
       </div>
       <noscript><p class="fallback-note">Enable JavaScript to use the newsroom desk. You can still apply via the X link above.</p></noscript>
       <div class="writer-anchor">
@@ -134,11 +136,12 @@ Writing sample link:</textarea>
           <div class="writer-state"><span class="writer-lamp" aria-hidden="true"></span><span id="writer-phase">DESK OPEN</span></div>
           <div class="writer-controls">
             <button type="button" class="writer-switch" id="writer-sound" aria-pressed="false" hidden>Key sounds</button>
-            <button type="button" class="writer-switch" id="writer-focus" aria-haspopup="dialog" hidden>Focus mode</button>
+            <button type="submit" class="writer-switch pov-proof-action" form="candidate-edition-form">Print proof</button>
+            <button type="button" class="writer-switch" id="writer-focus" aria-haspopup="dialog" hidden>Enter POV</button>
           </div>
         </div>
         <div class="writer-layout">
-          <form class="edition-form" autocomplete="off" hidden>
+          <form class="edition-form" id="candidate-edition-form" autocomplete="off" hidden>
             <div class="writer-paper">
               <div class="paper-running"><span>HISSWIRE <small>/ MANUSCRIPT</small></span><span>DESK 04</span></div>
               <div class="paper-fields">
@@ -197,8 +200,50 @@ Writing sample link:</textarea>
   </section>
 </main>
 <dialog id="writer-dialog" aria-labelledby="writer-dialog-title">
-  <header class="writer-dialog-bar"><h2 id="writer-dialog-title">HISSWIRE / DESK 04</h2><button type="button" class="writer-switch" id="writer-close">Back to the newsroom</button></header>
-  <div id="writer-dialog-body"></div>
+  <header class="writer-dialog-bar">
+    <h2 id="writer-dialog-title"><span>H.</span> HISSWIRE <small>/ DESK 04 · POV</small></h2>
+    <div class="pov-commands">
+      <button type="button" class="writer-switch" id="pov-notes" aria-pressed="false">Receipts</button>
+      <button type="button" class="writer-switch" id="writer-close">Back to the newsroom</button>
+    </div>
+  </header>
+  <div class="pov-stage">
+    <div class="pov-monitor">
+      <div class="pov-monitor-trim" aria-hidden="true"><span>HISSWIRE <b>·</b> AFTER HOURS</span><span class="pov-power"></span></div>
+      <div class="pov-monitor-screen" id="writer-dialog-body"></div>
+      <div class="pov-monitor-sill" aria-hidden="true"><span>H. / NEWSROOM CRT</span><span>LOCAL SIGNAL</span></div>
+    </div>
+    <div class="pov-desk" aria-hidden="true">
+      <div class="pov-stand"></div>
+      <div class="pov-console">
+        <div class="pov-keyboard">
+          <div class="pov-keyboard-strip"><span>H. / WIREBOARD 04</span><i></i><i></i></div>
+          <div class="pov-keys"></div>
+        </div>
+        <svg class="pov-paw pov-paw-left" viewBox="0 0 220 315" fill="none" focusable="false">
+          <defs>
+            <linearGradient id="pov-fur" x1="152" y1="28" x2="53" y2="304" gradientUnits="userSpaceOnUse"><stop stop-color="#f8d3a2"/><stop offset=".31" stop-color="#d99553"/><stop offset=".69" stop-color="#98582e"/><stop offset="1" stop-color="#513422"/></linearGradient>
+            <radialGradient id="pov-paw-rim" cx="98" cy="58" r="118" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3cd" stop-opacity=".71"/><stop offset="1" stop-color="#fdce8d" stop-opacity="0"/></radialGradient>
+            <path id="pov-paw-outline" d="M56 324C55 285 64 244 66 206C68 179 56 160 45 147C32 131 26 113 31 98C34 87 43 78 54 79C56 60 66 51 84 54C90 36 105 29 120 33C138 36 145 48 146 65C163 58 180 65 187 81C196 102 192 127 182 151C169 179 149 194 147 222C146 254 158 291 158 324Z"/>
+            <clipPath id="pov-paw-cut"><use href="#pov-paw-outline"/></clipPath>
+            <g id="pov-paw-shape">
+              <use href="#pov-paw-outline" fill="url(#pov-fur)" stroke="#4e2e20" stroke-width="3"/>
+              <g clip-path="url(#pov-paw-cut)">
+                <ellipse cx="106" cy="87" rx="100" ry="78" fill="url(#pov-paw-rim)"/>
+                <path d="M31 131Q84 175 164 160L144 185Q74 179 34 153ZM59 206Q97 226 153 212L149 231Q108 235 59 220ZM49 246Q88 270 158 251L158 270Q111 279 51 260ZM45 292Q95 310 163 291L169 312Q111 315 47 305Z" fill="#643518" opacity=".69"/>
+                <path d="M54 95Q62 85 77 91M83 69Q94 59 107 67M116 57Q129 50 140 63M150 88Q165 77 178 87" stroke="#fff1d2" stroke-width="4" stroke-linecap="round" opacity=".49"/>
+                <path d="M57 93Q58 108 69 117M86 69Q83 99 97 108M119 60Q117 87 130 102M147 83Q143 99 151 115" stroke="#713a25" stroke-width="3" stroke-linecap="round" opacity=".57"/>
+                <path d="M46 109l9 15m5-13 9 15m6-10 9 11m14-20 8 15m10-15 8 14m11-7 8 11m12-11 8 12m-98 17 10 10m10-10 9 8m16-6 10 6m14-8 9 7" stroke="#ffdfa9" opacity=".3" stroke-width="1.7" stroke-linecap="round"/>
+              </g>
+            </g>
+          </defs>
+          <use href="#pov-paw-shape"/>
+        </svg>
+        <svg class="pov-paw pov-paw-right" viewBox="0 0 220 315" focusable="false"><use href="#pov-paw-shape"/></svg>
+      </div>
+      <div class="pov-polaroid">AFTER HOURS<br><span>PRESS RUN / 04</span></div>
+    </div>
+  </div>
 </dialog>
 <footer class="shell"><span>The trenches gazette / DESK 04</span><nav aria-label="Editorial links"><a href="../community/">Community</a><a href="../manifest/">Manifest</a><a href="../privacy/">Privacy</a></nav></footer>
 </body>

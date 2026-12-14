@@ -138,8 +138,13 @@ try {
   assert.match(await page.locator('.copy-status').innerText(),/Pitch selected/);
   await page.getByRole('link',{name:'Take the newsroom desk',exact:true}).click();
   assert.equal(new URL(page.url()).hash,'#guest-edition');
-  await page.getByRole('button',{name:'Focus mode'}).click();
-  assert.equal(await page.locator('#writer-dialog').isVisible(),true);
+  await page.locator('#writer-dialog').waitFor({state:'visible'});
+  assert.equal(await page.locator('#writer-dialog .pov-paw:visible').count(),2);
+  assert.ok(await page.locator('#writer-dialog .pov-key:visible').count()>30);
+  await page.getByLabel('Your article',{exact:true}).focus();
+  await page.keyboard.press('a');
+  assert.equal(await page.getByLabel('Your article',{exact:true}).inputValue(),'a');
+
   await page.getByLabel('Headline',{exact:true}).fill('The press test');
   await page.getByLabel('Byline',{exact:true}).fill('A reader');
   await page.getByLabel('Your article',{exact:true}).fill('First paragraph.\n\nSecond paragraph.');
