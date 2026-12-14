@@ -181,7 +181,7 @@
       exportURLs = [URL.createObjectURL(card),URL.createObjectURL(full)];
       [png.href,page.href] = exportURLs;
       const post = new URL('https://twitter.com/intent/tweet');
-      post.searchParams.set('text','“'+cap(content.title,90)+'”\nMy Desk 04 entry for @hisswire.');
+      post.searchParams.set('text','“'+cap(content.title,90)+'”\nI’m applying for Desk 04 at @hisswire.');
       post.searchParams.set('url',shareURL);
       share.href = post.href;
       canvas.setAttribute('aria-label',content.title+' by '+content.name+'. Candidate front page. The full article is available as a download.');

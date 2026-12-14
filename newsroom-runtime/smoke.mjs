@@ -112,11 +112,14 @@ try {
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
   const origin='http://127.0.0.1:4173/';
   await page.goto(origin+'recruitment/');
-  assert.match(await page.locator('.apply-steps').innerText(),/Follow @hisswire[\s\S]*If Message is available[\s\S]*DM us your pitch/);
+  assert.match(await page.locator('.apply-steps').innerText(),/Follow @hisswire[\s\S]*Publish a public post that tags @hisswire/);
   await assertOfficialXPopup(()=>page.getByRole('link',{name:/Open @hisswire on X/}).click());
   const pitch=await page.request.get(origin+'recruitment/pitch-template.txt');
   assert.equal(pitch.status(),200);
-  assert.match(await pitch.text(),/Follow @hisswire on X/);
+  assert.match(await pitch.text(),/publishing a public post with @hisswire/);
+  const application=new URL(await page.locator('#apply-post').getAttribute('href'));
+  assert.equal(application.pathname,'/intent/tweet');
+  assert.match(application.searchParams.get('text'),/@hisswire/);
   await page.getByRole('link',{name:'Start your first shift ↓'}).click();
   assert.equal(new URL(page.url()).hash,'#first-shift');
   await page.locator('.case-file summary').click();
@@ -139,9 +142,9 @@ try {
   await page.getByRole('button',{name:'Print my front page'}).click();
   await page.getByRole('link',{name:'Download PNG'}).waitFor();
   assert.match(await page.getByRole('link',{name:'Download full article'}).getAttribute('href'),/^blob:/);
-  const xDraft=new URL(await page.getByRole('link',{name:/Share on X/}).getAttribute('href'));
+  const xDraft=new URL(await page.getByRole('link',{name:/Apply with this card on X/}).getAttribute('href'));
   assert.equal(xDraft.pathname,'/intent/tweet');
-  assert.match(xDraft.searchParams.get('text'),/@hisswire/);
+  assert.match(xDraft.searchParams.get('text'),/applying for Desk 04 at @hisswire/);
   assert.equal(xDraft.searchParams.get('url'),'https://hisswire.xyz/recruitment/');
 
 
