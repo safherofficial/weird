@@ -136,9 +136,18 @@ try {
   await page.getByLabel('Your pitch for Desk 04').fill('A test pitch');
   await page.getByRole('button',{name:'Copy pitch'}).click();
   assert.match(await page.locator('.copy-status').innerText(),/Pitch selected/);
+  await page.getByRole('link',{name:'Take the newsroom desk',exact:true}).click();
+  assert.equal(new URL(page.url()).hash,'#guest-edition');
+  await page.getByRole('button',{name:'Focus mode'}).click();
+  assert.equal(await page.locator('#writer-dialog').isVisible(),true);
   await page.getByLabel('Headline',{exact:true}).fill('The press test');
   await page.getByLabel('Byline',{exact:true}).fill('A reader');
   await page.getByLabel('Your article',{exact:true}).fill('First paragraph.\n\nSecond paragraph.');
+  assert.equal(await page.locator('#writer-count').innerText(),'4 words');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#writer-dialog').isVisible(),false);
+  assert.match(await page.getByLabel('Your article',{exact:true}).inputValue(),/Second paragraph/);
+
   await page.getByRole('button',{name:'Print my front page'}).click();
   await page.getByRole('link',{name:'Download PNG'}).waitFor();
   assert.match(await page.getByRole('link',{name:'Download full article'}).getAttribute('href'),/^blob:/);
