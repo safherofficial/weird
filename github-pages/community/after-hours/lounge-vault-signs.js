@@ -1,4 +1,4 @@
-var a=t=>document.getElementById(t),E=a("stage"),O=a("pins"),o=a("station"),r=a("station-content"),v=a("scene-status"),s,h,d,y,g=0,C=!1,u=0,N={billiards:["01 / GAMES ROOM","Billiards",async()=>(await import("./chunks/billiards-52DBKQAF.js")).mountBilliards],water:["02 / PRIVATE WELLNESS","Private spa",async()=>(await import("./chunks/spa-fill-boss.js")).mountSpaFill],cigar:["03 / HUMIDOR","Cigar Room",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCigar3D],catnip:["04 / GREEN ROOM","CATNIP",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCatnip3D]};function R(){d?.(!1),++u;let t=h;h=null;try{typeof t=="function"&&t()}finally{r.replaceChildren()}}function L(t,e){let n=document.createElement("p");n.setAttribute("role",e),n.className="vault-copy",n.textContent=t,r.replaceChildren(n)}const deadline=(operation,ms)=>new Promise((resolve,reject)=>{
+var a=t=>document.getElementById(t),E=a("stage"),O=a("pins"),o=a("station"),r=a("station-content"),v=a("scene-status"),s,h,d,y,g=0,C=!1,u=0,N={billiards:["01 / GAMES ROOM","Billiards",async()=>(await import("./chunks/billiards-52DBKQAF.js")).mountBilliards],water:["02 / PRIVATE WELLNESS","Private spa",async()=>(await import("./chunks/spa-fill-boss.js")).mountSpaFill],cigar:["03 / HUMIDOR","Cigar Room",async()=>(await import("./chunks/cigar-3d-pickup.js?v=embers-1")).mountCigar3D],catnip:["04 / GREEN ROOM","CATNIP",async()=>(await import("./chunks/cigar-3d-pickup.js?v=embers-1")).mountCatnip3D]};function R(){d?.(!1),++u;let t=h;h=null;try{typeof t=="function"&&t()}finally{r.replaceChildren()}}function L(t,e){let n=document.createElement("p");n.setAttribute("role",e),n.className="vault-copy",n.textContent=t,r.replaceChildren(n)}const deadline=(operation,ms)=>new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>reject(new Error("Loading timed out")),ms);
  Promise.resolve(operation).then(resolve,reject).finally(()=>clearTimeout(timer));
 });
@@ -68,7 +68,7 @@ async function openVault(trigger){
 }
 async function showStationFilm(event){
  const spa=event.type==="club:spa-full";
- const tray=event.target,{kind,pause}=event.detail??{};
+ const tray=event.target,{kind,pause,session}=event.detail??{};
  if(!o.open||(!spa&&!["cigar","joint","blunt"].includes(kind))||!tray.isConnected||d)return;
  const generation=++u,priorFocus=document.activeElement,oldScroll=o.scrollTop;
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,7 +101,9 @@ async function showStationFilm(event){
   if(!focus||!visible||reduced){dispose(focus);return;}
   if(returning)return;
   returning=true;clearTimeout(timer);film.inert=true;film.setAttribute("aria-hidden","true");
+  cleanup?.freeze?.();
   tray.hidden=false;tray.classList.add("screening-outgoing");tray.inert=true;
+  if(!spa)pause?.(false);
   requestAnimationFrame(()=>{
     if(!valid())return;
     tray.classList.remove("screening-outgoing");film.dataset.phase="leaving";
@@ -110,7 +112,7 @@ async function showStationFilm(event){
  }
  // Existing dialog close always disposes immediately; Escape returns to the tray.
  d=returnToTray;
- if(spa)pause?.(true); // Keep the full bath stable until the cinematic is ready.
+ pause?.(true);tray.inert=true; // Freeze the exact ignition frame during model loading.
  function present(){
   if(!valid()||visible||returning)return;
   clearTimeout(reserve);visible=true;loading.remove();tray.inert=true;pause?.(true);
@@ -124,9 +126,9 @@ async function showStationFilm(event){
   });
  }
  try{
-  const mount=spa?(await deadline(import("./chunks/spa-boss.js"),8500)).mountSpaFilm:(await deadline(kind==="cigar"?import("./chunks/afterglow-cigar-byte-coated.js"):import("./chunks/afterglow-mouth-fit.js"),8500)).mountAfterglow;
+  const mount=spa?(await deadline(import("./chunks/spa-boss.js"),8500)).mountSpaFilm:(await deadline(kind==="cigar"?import("./chunks/afterglow-cigar-byte-coated.js?v=embers-1"):import("./chunks/afterglow-mouth-fit.js?v=embers-1"),8500)).mountAfterglow;
   if(!valid()||returning)return;
-  cleanup=mount(film,{kind,onClose:()=>returnToTray(),onReady:present,deferStart:true});
+  cleanup=mount(film,{kind,session,onClose:()=>returnToTray(),onReady:present,deferStart:true});
   if(!visible)reserve=setTimeout(present,9000);
  }catch(error){
   if(generation===u){console.warn("Afterglow unavailable",error);dispose(true);}
