@@ -38,7 +38,7 @@ let w=new so(wideFov,1,.08,85),q=new m(...wideEye),jt=new m(...wideLook),k=new e
     cat.traverse(object=>{if(object.isMesh)for(const material of [].concat(object.material)){if(material.isMeshStandardMaterial){material.envMap=ze;material.envMapIntensity=1.05}}});
     b.add(cat);H=true;h.dataset.statue="wick-gold";rt();
   } catch {
-    h.dataset.statue="unavailable";
+    h.dataset.statue="unavailable";H=true;rt();
     // The furnished club and station controls remain usable.
   }
 }
@@ -251,8 +251,27 @@ for(let t=0;t<5;t++){let e=-8.93+t*2.15;r(W,7.3,2.66,e,.105,3.42,1.95),r(et(1585
   else{k.target.copy(focus);w.position.copy(eye);k.update();f.render(b,w);}
  }
  H=true;rt()
-}new ResizeObserver(Xe).observe(h),Xe();function Ko(t){
+}new ResizeObserver(Xe).observe(h),Xe();// Allow a short grace period for Wick. Never make entry depend on the GLB.
+let revealTimer,graceExpired=false;
+function presentClub(){
+ if(Ke&&h.classList.contains("rendered"))return;
+ if(!Ke && h.dataset.statue==="loading" && !graceExpired){
+  if(revealTimer===undefined)revealTimer=setTimeout(()=>{graceExpired=true;H=true;rt()},420);
+  return;
+ }
+ h.classList.add("rendered");
+ if(Ke)return;
+ clearTimeout(revealTimer);
+ Ke=true;
+ h.dataset.gotchiCabinet="left-arcade";
+ h.dataset.smokingAreas="amber-and-green";
+ h.dispatchEvent(new Event("club:rendered"));
+ requestAnimationFrame(()=>window.parent.postMessage("hisswire:club-ready",location.origin));
+}
+function Ko(t){
  if(At=null,!gt||Ct||document.hidden)return;
+ // Redraw on GLB completion or timeout instead of animating behind an opaque still.
+ if(!Ke&&revealTimer!==undefined&&!graceExpired&&!H)return;
  rt();
  let settled;
  if($t){
@@ -268,7 +287,7 @@ for(let t=0;t<5;t++){let e=-8.93+t*2.15;r(W,7.3,2.66,e,.105,3.42,1.95),r(et(1585
   }
   if(n===1){$t=null;k.enabled=shot.view!=="vault";h.dataset.view=shot.view;settled=shot.onDone;}
  }
- let e=st-w.zoom;e!==0&&(w.zoom=u||Math.abs(e)<.002?st:w.zoom+e*.2,w.updateProjectionMatrix(),H=!0);let i=k.update();if(!(t-He<(p?32:15)&&!H)&&!(u&&!i&&!H)){if(He=t,u||(Ce.uniforms.uTime.value=t*.001,je(t)),f.render(b,w),H||i)for(let[s,n]of Go){Ot.copy(n).project(w);let a=Math.abs(Ot.x)<.94&&Math.abs(Ot.y)<.79&&Ot.z<1;s.hidden=!a,a&&(s.style.left=((Ot.x*.5+.5)*100).toFixed(2)+"%",s.style.top=((-.5*Ot.y+.5)*100).toFixed(2)+"%")}if(neon&&(H||i)){neonPoint.y=Zt/Lt<.78?4.7:3.55;Ot.copy(neonPoint).project(w);neon.hidden=Ot.z>1||Math.abs(Ot.x)>.93||Math.abs(Ot.y)>.82;if(!neon.hidden){neon.style.left="clamp(72px,"+((Ot.x*.5+.5)*100).toFixed(2)+"%,calc(100% - 72px))";neon.style.top=((-Ot.y*.5+.5)*100).toFixed(2)+"%"}}H=!1,h.classList.contains("rendered")||h.classList.add("rendered"),Ke||(Ke=!0,h.classList.add("rendered"),h.dataset.gotchiCabinet="left-arcade",h.dataset.smokingAreas="amber-and-green",h.dispatchEvent(new Event("club:rendered")),requestAnimationFrame(()=>window.parent.postMessage("hisswire:club-ready",location.origin)));}
+ let e=st-w.zoom;e!==0&&(w.zoom=u||Math.abs(e)<.002?st:w.zoom+e*.2,w.updateProjectionMatrix(),H=!0);let i=k.update();if(!(t-He<(p?32:15)&&!H)&&!(u&&!i&&!H)){if(He=t,u||(Ce.uniforms.uTime.value=t*.001,je(t)),f.render(b,w),H||i)for(let[s,n]of Go){Ot.copy(n).project(w);let a=Math.abs(Ot.x)<.94&&Math.abs(Ot.y)<.79&&Ot.z<1;s.hidden=!a,a&&(s.style.left=((Ot.x*.5+.5)*100).toFixed(2)+"%",s.style.top=((-.5*Ot.y+.5)*100).toFixed(2)+"%")}if(neon&&(H||i)){neonPoint.y=Zt/Lt<.78?4.7:3.55;Ot.copy(neonPoint).project(w);neon.hidden=Ot.z>1||Math.abs(Ot.x)>.93||Math.abs(Ot.y)>.82;if(!neon.hidden){neon.style.left="clamp(72px,"+((Ot.x*.5+.5)*100).toFixed(2)+"%,calc(100% - 72px))";neon.style.top=((-Ot.y*.5+.5)*100).toFixed(2)+"%"}}H=!1;presentClub();}
  if(settled)settled();
 }document.addEventListener("visibilitychange",()=>{if(document.hidden){ce();return}H=!0,rt()}),f.domElement.addEventListener("webglcontextlost",t=>{t.preventDefault(),gt=!1,ce(),h.classList.remove("rendered")}),f.domElement.addEventListener("webglcontextrestored",()=>{gt=!0,H=!0,rt()});function qe(end,focus,kind,onDone){
  const view=kind==="vault"?"vault":kind?"statue":"club";

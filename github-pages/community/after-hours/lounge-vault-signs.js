@@ -135,7 +135,17 @@ async function showStationFilm(event){
 r.addEventListener("club:lit",showStationFilm);
 r.addEventListener("club:spa-full",showStationFilm);
 function b(){o.open&&o.close(),k()}a("close-station").onclick=b;o.addEventListener("cancel",t=>{t.preventDefault(),d?d():b()});o.addEventListener("close",()=>{o.open||k()});o.addEventListener("click",t=>{if(t.target===o&&(!o.classList.contains("vault-spatial")||o.classList.contains("vault-screening"))){let e=o.getBoundingClientRect();(t.clientX<e.left||t.clientX>e.right||t.clientY<e.top||t.clientY>e.bottom)&&b()}});const query=new URLSearchParams(location.search);
-const saveData=Boolean(navigator.connection?.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches;
+E.dataset.clubBoot='started';
+function showStill(){
+ const source=a('still-template');
+ if(source)source.replaceWith(source.content);
+}
+if(self===top)showStill();
+else{
+ document.documentElement.classList.add('embedded');
+ E.addEventListener('webglcontextlost',showStill,{capture:true,once:true});
+}
+const saveData=Boolean(navigator.connection?.saveData)||['slow-2g','2g'].includes(navigator.connection?.effectiveType)||matchMedia('(prefers-reduced-data: reduce)').matches;
 const flat=query.has("flat")||(saveData&&query.get("force3d")!=="1");
 let ready=false;
 const modeLink=a("club-mode");
@@ -149,31 +159,38 @@ function flatNavigation(){
 modeLink.setAttribute("aria-label","2D club view");
 function announceFlat(){
  if(ready)return;
- ready=true;E.dataset.sceneMode="flat";
+ showStill();ready=true;E.dataset.sceneMode="flat";
  s?.pause(true);a("camera-tools").hidden=true;flatNavigation();
  v.textContent="Room still · all stations remain available";
  window.parent.postMessage("hisswire:club-ready",location.origin);
 }
 function preloadRoom(){
  for(const file of (document.querySelector('meta[name="room-modulepreloads"]')?.content??"").trim().split(" ")){
-   if(!file.startsWith("./chunks/")||!file.endsWith(".js"))continue;
+   if(!file.startsWith("./chunks/")||!file.split("?")[0].endsWith(".js"))continue;
    const link=document.createElement("link");
    link.rel="modulepreload";link.href=file;document.head.append(link);
  }
 }
 function fetchStatue(){
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),8500);
- return fetch("./wick-gold-statue.glb",{signal:controller.signal,cache:"force-cache",priority:"low"})
-   .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).finally(()=>clearTimeout(timeout));
+ // The reveal deadline is independent of this request, including on slow GPUs.
+ return fetch("./wick-gold-statue.glb",{cache:"force-cache",priority:"low"})
+   .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 }
 async function startRoom(){
  try{
-   // An unsupported browser should fail softly before downloading a large model.
-   // Statues are decorative: room readiness must never depend on their download.
-   const statue=E.dataset.statueAsset==="yes"?fetchStatue:null;
+   if(typeof WebGL2RenderingContext==="undefined"){announceFlat();return}
    preloadRoom();
-   const {renderLounge}=await import("./chunks/room-vault-signs.js");
+   // Overlap the optional statue with the renderer on normal connections.
+   const enabled=E.dataset.statueAsset==="yes";
+   const early=enabled&&!saveData&&navigator.connection?.effectiveType!=='3g'?fetchStatue():null;
+   if(early){
+     for(const href of ['./chunks/GLTFLoader-JN4DY6ID.js','./chunks/chunk-4SYN6LW5.js']){
+       const hint=document.createElement('link');
+       hint.rel='modulepreload';hint.href=href;hint.fetchPriority='low';document.head.append(hint);
+     }
+   }
+   const statue=enabled?()=>early||fetchStatue():null;
+   const {renderLounge}=await import("./chunks/room-vault-signs.js?v=club-opening-1");
    E.addEventListener("club:rendered",()=>{
      if(ready)return;
      ready=true;E.dataset.sceneMode="three";a("camera-tools").hidden=false;
