@@ -112,7 +112,7 @@ try {
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
   const origin='http://127.0.0.1:4173/';
   await page.goto(origin+'recruitment/');
-  assert.match(await page.locator('.apply-steps').innerText(),/Follow @hisswire[\s\S]*in a DM/);
+  assert.match(await page.locator('.apply-steps').innerText(),/Follow @hisswire[\s\S]*If Message is available[\s\S]*DM us your pitch/);
   await assertOfficialXPopup(()=>page.getByRole('link',{name:/Open @hisswire on X/}).click());
   const pitch=await page.request.get(origin+'recruitment/pitch-template.txt');
   assert.equal(pitch.status(),200);
