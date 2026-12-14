@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10130f">
 <title>The Empty Chair | HISSWIRE</title>
-<meta name="description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
+<meta name="description" content="Desk 04 is open. Try a one-minute newsroom challenge, make your own front page, and pitch for the next HISSWIRE byline.">
 <link rel="canonical" href="https://hisswire.xyz/recruitment/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./recruitment.css?v=first-shift-1">
+<link rel="stylesheet" href="./recruitment.css?v=guest-edition-1">
 <script defer src="./first-shift.js?v=1"></script>
+<script defer src="./guest-edition.js?v=1"></script>
 
 <meta property="og:title" content="The Empty Chair | HISSWIRE">
-<meta property="og:description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
+<meta property="og:description" content="Desk 04 is open. Try a one-minute newsroom challenge, make your own front page, and pitch for the next HISSWIRE byline.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hisswire.xyz/recruitment/">
 <meta property="og:site_name" content="HISSWIRE">
@@ -20,7 +21,7 @@
 <meta property="og:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Empty Chair | HISSWIRE">
-<meta name="twitter:description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
+<meta name="twitter:description" content="Desk 04 is open. Try a one-minute newsroom challenge, make your own front page, and pitch for the next HISSWIRE byline.">
 <meta name="twitter:image" content="https://hisswire.xyz/assets/social/newsroom.png">
 <meta name="twitter:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="application-name" content="HISSWIRE">
@@ -39,7 +40,7 @@
       <p class="kicker">ONE DESK. ZERO OCCUPANTS.</p>
       <h1 id="seat-title">This seat<br>is empty<span>.</span></h1>
       <p class="standfirst">The next byline belongs to somebody from the trenches. Pull up the chair. One case file, three receipts, one headline.</p>
-      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a></nav>
+      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a><a class="subtle-link" href="#guest-edition">Make your front page</a></nav>
     </div>
     <div class="notice" aria-hidden="true">
       <span class="thread"></span><span class="notice-id">HISSWIRE / DESK 04</span>
@@ -116,6 +117,43 @@ Writing sample link:</textarea>
       <p class="state" id="apply-note">X opens in a new tab. Downloading the template does not send an application.</p>
     </section>
   </div>
+  <section class="shift edition-studio" id="guest-edition" aria-labelledby="edition-title">
+    <div class="shift-bar"><span>HISSWIRE / PRINT ROOM</span><span class="shift-indicator">DESK 04 · CANDIDATE EDITION</span></div>
+    <div class="shift-body">
+      <p class="kicker">04 / STOP THE PRESS</p>
+      <h2 id="edition-title">Put your name on it.</h2>
+      <p class="shift-intro">Turn a piece you wrote into a newspaper front page. Take the full edition with you or share the card on X.</p>
+      <noscript><p class="fallback-note">Enable JavaScript to print your front page. You can still pitch via the X link above.</p></noscript>
+      <form class="edition-form" autocomplete="off" hidden>
+        <div class="edition-fields">
+          <label for="guest-title">Headline <input id="guest-title" type="text" maxlength="130" required placeholder="Give the timeline something to read."></label>
+          <label for="guest-byline">Byline <input id="guest-byline" type="text" maxlength="60" required placeholder="Name, pen name or @handle"></label>
+          <label for="guest-story">Your article <textarea id="guest-story" rows="8" maxlength="24000" required placeholder="Paste or write your piece here."></textarea></label>
+          <label for="guest-link">Public article link <span>(optional)</span><input id="guest-link" type="url" inputmode="url" maxlength="300" placeholder="https://" aria-describedby="guest-link-help"></label>
+          <p class="studio-note" id="guest-link-help">Already published elsewhere? Add its HTTPS link for the X post. Otherwise, X will link to Desk 04.</p>
+        </div>
+        <button type="submit" class="cta">Print my front page</button>
+        <p class="studio-note">No login, upload or automatic post. The article stays in this tab unless you download it or choose to share it.</p>
+      </form>
+      <p class="edition-status" id="edition-status" role="status"></p>
+      <section class="edition-output" aria-labelledby="printed-title" hidden>
+        <h3 id="printed-title" tabindex="-1">Fresh off the press.</h3>
+        <div class="edition-proof">
+          <canvas width="1200" height="1500" role="img"></canvas>
+          <div class="edition-share">
+            <p class="file-meta">YOUR CANDIDATE EDITION</p>
+            <p>Download the card, open X and attach the PNG to the prefilled post mentioning @hisswire. Nothing is posted until you do it.</p>
+            <div class="edition-actions">
+              <a class="print-action" id="save-card" download="HISSWIRE-Desk-04-card.png">Download PNG</a>
+              <a class="print-action" id="save-edition" download="HISSWIRE-Desk-04-article.html">Download full article</a>
+              <a class="cta" id="share-edition" target="_blank" rel="noopener noreferrer">Share on X ↗</a>
+            </div>
+            <p class="studio-note">Sharing a card isn’t an application. To apply, follow <a href="#pitch-title">the pitch instructions</a> and DM us on X.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
 </main>
 <footer class="shell"><span>The trenches gazette / DESK 04</span><nav aria-label="Editorial links"><a href="../community/">Community</a><a href="../manifest/">Manifest</a><a href="../privacy/">Privacy</a></nav></footer>
 </body>

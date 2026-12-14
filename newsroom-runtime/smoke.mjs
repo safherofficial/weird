@@ -133,6 +133,17 @@ try {
   await page.getByLabel('Your pitch for Desk 04').fill('A test pitch');
   await page.getByRole('button',{name:'Copy pitch'}).click();
   assert.match(await page.locator('.copy-status').innerText(),/Pitch selected/);
+  await page.getByLabel('Headline',{exact:true}).fill('The press test');
+  await page.getByLabel('Byline',{exact:true}).fill('A reader');
+  await page.getByLabel('Your article',{exact:true}).fill('First paragraph.\n\nSecond paragraph.');
+  await page.getByRole('button',{name:'Print my front page'}).click();
+  await page.getByRole('link',{name:'Download PNG'}).waitFor();
+  assert.match(await page.getByRole('link',{name:'Download full article'}).getAttribute('href'),/^blob:/);
+  const xDraft=new URL(await page.getByRole('link',{name:/Share on X/}).getAttribute('href'));
+  assert.equal(xDraft.pathname,'/intent/tweet');
+  assert.match(xDraft.searchParams.get('text'),/@hisswire/);
+  assert.equal(xDraft.searchParams.get('url'),'https://hisswire.xyz/recruitment/');
+
 
 
   for(const width of [320,390,768,1024,1440,1920]){
