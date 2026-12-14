@@ -1,1 +1,1 @@
-export {mountAfterglow} from './afterglow.js';
+export {mountAfterglow} from './afterglow.js?v=match-2';

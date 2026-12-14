@@ -4,8 +4,23 @@ import {a as RoundedBoxGeometry} from './chunk-ZREVBUII.js';
 import './chunk-PG3KV7LE.js';
 import {e as ACESFilmicToneMapping,Ga as HemisphereLight,H as Color,Ia as PointLight,J as MeshBasicMaterial,Ja as DirectionalLight,N as Mesh,O as BoxGeometry,Q as PerspectiveCamera,V as Group,S as PlaneGeometry,W as WebGLRenderer,Y as Fog,Z as Scene,aa as SpriteMaterial,ba as Sprite,w as MathUtils,na as CanvasTexture,pa as CylinderGeometry,ta as SphereGeometry,u as SRGBColorSpace,B as Vector3,wa as MeshStandardMaterial} from './chunk-YRQ7GFU4.js';
 const T={ACESFilmicToneMapping,HemisphereLight,Color,PointLight,MeshBasicMaterial,DirectionalLight,Mesh,BoxGeometry,PerspectiveCamera,Group,PlaneGeometry,WebGLRenderer,Fog,Scene,SpriteMaterial,Sprite,MathUtils,CanvasTexture,CylinderGeometry,SphereGeometry,SRGBColorSpace,Vector3,MeshStandardMaterial};
-const css=`.afterglow{position:relative;aspect-ratio:1.75;min-height:230px;isolation:isolate;overflow:hidden;border:1px solid #987b50;border-radius:6px;background:#100e10;color:#ffeece;margin-bottom:12px}.afterglow img,.afterglow canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.afterglow img{object-position:center 42%;filter:brightness(.85)}.afterglow canvas{opacity:0;pointer-events:none}.afterglow canvas[data-ready]{opacity:1}.afterglow::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 80px 8px #1108058f;background:linear-gradient(180deg,#100c0ca8,transparent 30%,transparent 57%,#110905bf);pointer-events:none}.afterglow .ag-top,.afterglow .ag-note{position:absolute;z-index:2;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.afterglow .ag-top{top:8px}.afterglow .ag-note{bottom:12px;justify-content:flex-end;text-align:right;transition:opacity .55s ease}.afterglow:not([data-shot=lounge]):not([data-shot=still]) .ag-note{opacity:0}.afterglow .ag-note .ag-meta{font-size:8px;letter-spacing:.08em}.afterglow .ag-meta{display:block;color:#ecd1a3;font:700 9px/1.26 ui-monospace,monospace;letter-spacing:.13em}.afterglow .ag-title{font:500 clamp(20px,4vw,36px)/.95 Georgia,serif;text-shadow:0 2px 6px #000}.afterglow button{flex:none;color:#fff4df;background:#251710;text-shadow:none;border:1px solid #ad8b60;min-height:44px;padding:4px 10px;border-radius:3px}.afterglow button:focus-visible{outline:2px solid #ffe6b5;outline-offset:3px}@media(max-width:520px){.afterglow{aspect-ratio:1.17}.afterglow .ag-meta{font-size:8px}.afterglow .ag-note .ag-meta{display:none}.afterglow button{font-size:11px;padding-inline:8px}}@media(prefers-reduced-motion:reduce){.afterglow canvas{transition:none}}`;
-export function mountAfterglow(container,{kind='cigar',session={time:0},onClose,onReady,deferStart=false,asset='./afterglow-byte-coated.glb',poster='./afterglow-byte-poster.webp'}={}){
+const css=`.afterglow{position:relative;aspect-ratio:1.75;min-height:230px;isolation:isolate;overflow:hidden;border:1px solid #987b50;border-radius:6px;background:#100e10;color:#ffeece;margin-bottom:12px}.afterglow img,.afterglow canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.afterglow img{object-position:center 42%;filter:brightness(.85)}.afterglow canvas{opacity:0;pointer-events:none}.afterglow canvas[data-ready]{opacity:1}.afterglow::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 80px 8px #1108058f;background:linear-gradient(180deg,#100c0ca8,transparent 30%,transparent 57%,#110905bf);pointer-events:none}.afterglow .ag-top,.afterglow .ag-note{position:absolute;z-index:2;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.afterglow .ag-top{top:8px}.afterglow .ag-note{bottom:12px;justify-content:flex-end;text-align:right;transition:opacity .55s ease}.afterglow:not([data-shot=lounge]):not([data-shot=still]) .ag-note{opacity:0}.afterglow .ag-note .ag-meta{font-size:8px;letter-spacing:.08em}.afterglow .ag-meta{display:block;color:#ecd1a3;font:700 9px/1.26 ui-monospace,monospace;letter-spacing:.13em}.afterglow .ag-title{font:500 clamp(20px,4vw,36px)/.95 Georgia,serif;text-shadow:0 2px 6px #000}.afterglow button{flex:none;color:#fff4df;background:#251710;text-shadow:none;border:1px solid #ad8b60;min-height:44px;padding:4px 10px;border-radius:3px}.afterglow button:focus-visible{outline:2px solid #ffe6b5;outline-offset:3px}@media(max-width:600px){.afterglow{aspect-ratio:1.18}.afterglow .ag-meta{font-size:8px}.afterglow .ag-note .ag-meta{display:none}.afterglow button{font-size:11px;padding-inline:8px}}@media(prefers-reduced-motion:reduce){.afterglow canvas{transition:none}}`;
+// At most one transfer per actor. Keep bytes, never share a live GL scene.
+const warmModels=new Map();
+export function warmAfterglow(kind){
+ const cigar=kind==='cigar';
+ const asset=cigar?'afterglow-byte-coated.glb':'afterglow-wick.glb';
+ const url=new URL(asset,document.baseURI).href;
+ if(warmModels.has(url))return;
+ const coat=new Image();
+ coat.src=new URL(cigar?'afterglow-byte-coat-v2.jpg':'afterglow-wick-coat-0.png',document.baseURI).href;
+ const request=fetch(url,{cache:'force-cache',priority:'low'}).then(response=>{
+   if(!response.ok)throw Error('Model preload unavailable');
+   return response.arrayBuffer();
+ }).catch(()=>{warmModels.delete(url);return null});
+ warmModels.set(url,request);
+}
+export function mountAfterglow(container,{matchCut=false,kind='cigar',session={time:0},onClose,onReady,deferStart=false,asset='./afterglow-byte-coated.glb',poster='./afterglow-byte-poster.webp'}={}){
  const startTime=session.time,wick=kind!=='cigar';
  const name=wick?'Wick':'Byte';
  const doc=container.ownerDocument,win=doc.defaultView;
@@ -141,7 +156,9 @@ export function mountAfterglow(container,{kind='cigar',session={time:0},onClose,
  const wisps=smokeTrail(plumes.slice(0,split).map(p=>p.o));
  const exhale=smokeTrail(plumes.slice(split).map(p=>p.o),true);
  const end=life-startTime+4.4;
- let previous=null,last=0,elapsed=0,ready=false,playing=!deferStart,painted=0;
+ // The flame is already in contact on the tray. Enter on the same beat.
+ const entry=matchCut&&!reduced?1.18:0;
+ let previous=null,last=0,elapsed=entry,ready=false,playing=!deferStart,painted=entry;
  cleanup.freeze=()=>{playing=false;win.cancelAnimationFrame(raf);raf=0;previous=null;};
  cleanup.start=()=>{playing=true;if(ready&&!reduced&&!raf&&!doc.hidden&&elapsed<end)raf=win.requestAnimationFrame(frame);};
  function paint(t){
@@ -171,13 +188,17 @@ export function mountAfterglow(container,{kind='cigar',session={time:0},onClose,
   ashes.update(socket,radius*(isJoint?1.09:.98),clock,dt,reduced);
   prop.localToWorld(tip.set(0,currentLength,0));actor.localToWorld(mouth.copy(smokeMouth));
   const approach=smooth(t,.09,.89),retract=smooth(t,2.33,3.93);
-  lighter.position.copy(tip).add(burnerPoint.set(.14*(1-approach)-.53*retract,-.18-(1-approach)*.25-1.12*retract,.008+.10*(1-approach)+.22*retract));
+  // Keep the burner in frame even for the narrower paper roll, then ease the paw down.
+  const contact=entry?1-smooth(t,entry,2.12):0;
+  const gap=T.MathUtils.lerp(.18,.034+radius*2.15,contact);
+  const flameScale=gap/.18;
+  lighter.position.copy(tip).add(burnerPoint.set(.14*(1-approach)-.53*retract,-gap-(1-approach)*.25-1.12*retract,.008*(1-contact)+.10*(1-approach)+.22*retract));
   lighter.rotation.set(.05,.46+.32*orbit,-.23+.07*orbit);
   lighter.visible=t<3.94;
   const flicker=.84+.11*Math.sin(t*38.3)+.09*Math.sin(t*58.1);
   fire.visible=ignition>.001;fireMat.opacity=ignition;
-  fire.position.copy(lighter.position);fire.position.y+=.117;fire.position.x+=.014*Math.sin(t*25);
-  fire.scale.set(.145+.026*flicker,.248+.055*flicker,1);fireMat.rotation=.04*Math.sin(t*31);
+  fire.position.copy(lighter.position);fire.position.y+=.117*flameScale;fire.position.x+=.014*flameScale*Math.sin(t*25);
+  fire.scale.set((.145+.026*flicker)*flameScale,(.248+.055*flicker)*flameScale,1);fireMat.rotation=.04*Math.sin(t*31);
   flare.position.copy(tip).add(burnerPoint.set(.015,-.03,.095));flare.intensity=ignition*(.23+.39*flicker);
   // Start just past Byte's shoulder and move around to reveal the lit cheek.
   const yaw=T.MathUtils.lerp(-1.34,.04,orbit),distance=T.MathUtils.lerp(2.56,2.32,orbit)*(camera.aspect<1.46?1.13:1);
@@ -185,7 +206,17 @@ export function mountAfterglow(container,{kind='cigar',session={time:0},onClose,
   shotTarget.copy(shotFace).lerp(heroTarget,wide);
   camera.position.set(shotFace.x+Math.sin(yaw)*distance,shotFace.y+.176+orbit*.041,shotFace.z+Math.cos(yaw)*distance);
   heroEye.set((.38+.10*(1-smooth(t,4.4,9.4)))*range,2.14,(4.72+.10*(1-smooth(t,4.4,9.4)))*range);
-  camera.position.lerp(heroEye,wide);camera.fov=T.MathUtils.lerp(27.5,36,wide);camera.updateProjectionMatrix();camera.lookAt(shotTarget);
+  camera.position.lerp(heroEye,wide);camera.fov=T.MathUtils.lerp(27.5,36,wide);
+  if(entry&&t<3.12){
+   const close=1-smooth(t,entry,3.12);
+   const distance=radius*18.5;
+   // Match the projected radius, position and direction of the outgoing tip.
+   burnerPoint.set(tip.x-distance*.965,tip.y+distance*.17,tip.z+distance*.20);
+   camera.position.lerp(burnerPoint,close);
+   shotTarget.lerp(burnerPoint.copy(tip).addScaledVector(Y,-radius*.24),close);
+   camera.fov=T.MathUtils.lerp(camera.fov,30,close);
+  }
+  camera.updateProjectionMatrix();camera.lookAt(shotTarget);
   ember.visible=lit>.001;ember.material.emissiveIntensity=lit*(1.35+1.65*breath);emberLight.intensity=lit*(.036+.085*breath);
   box.dataset.shot=t<2.55?'ignition':t<5.72?'draw':t<8.35?'pullback':'lounge';
   wisps(dt,tip,active?lit*(1.15+.18*breath):0,.96,reduced);
@@ -213,19 +244,30 @@ export function mountAfterglow(container,{kind='cigar',session={time:0},onClose,
  ro=new win.ResizeObserver(measure);ro.observe(box);measure();
  const url=new URL(asset,doc.baseURI);
  waiting=win.setTimeout(()=>{request.abort();fallback();},7800);
- fetch(url,{signal:request.signal}).then(response=>{if(!response.ok)throw Error(name+' asset unavailable');return response.arrayBuffer();}).then(bytes=>new GLTFLoader().parseAsync(bytes,new URL('.',url).href)).then(gltf=>{
+ async function loadActor(){
+  const data=await warmModels.get(url.href);
+  if(dead||request.signal.aborted)return;
+  const bytes=data||await fetch(url,{signal:request.signal}).then(response=>{
+   if(!response.ok)throw Error(name+' asset unavailable');
+   return response.arrayBuffer();
+  });
+  if(dead||request.signal.aborted)return;
+  return new GLTFLoader().parseAsync(bytes,new URL('.',url).href);
+ }
+ loadActor().then(gltf=>{
+  if(!gltf)return;
   if(dead||request.signal.aborted){disposeModel(gltf.scene);return;}
   // GLTFLoader can return a scene when an image fails. Do not reveal a white coat.
   let hasCoat=false;
   gltf.scene.traverse(mesh=>{
    for(const material of [].concat(mesh.material||[])){
     const tex=material.map?.image;
-    if(/painted mackerel tabby/i.test(material.name||'')&&tex?.width>0&&tex?.height>0)hasCoat=true;
+    if((wick||/painted mackerel tabby/i.test(material.name||''))&&tex?.width>0&&tex?.height>0)hasCoat=true;
    }
   });
-  if(!hasCoat&&!wick){disposeModel(gltf.scene);fallback();return;}
+  if(!hasCoat){disposeModel(gltf.scene);fallback();return;}
   model=gltf.scene;actor.add(model);ready=true;
-  if(reduced)paint(4.7);else{paint(0);if(playing&&!doc.hidden&&!raf)raf=win.requestAnimationFrame(frame);}
+  if(reduced)paint(4.7);else{paint(entry);if(playing&&!doc.hidden&&!raf)raf=win.requestAnimationFrame(frame);}
  }).catch(error=>{if(!dead){console.warn('Afterglow model did not load',error);ready=false;stage.removeAttribute('data-ready');img.hidden=false;fallback();}});
  return cleanup;
 }

@@ -218,3 +218,23 @@ dialog::backdrop{background:#111713b8}.modal-head{display:flex;align-items:flex-
 
 /* Announce the verdict without moving the playing frame. */
 .vault-console[data-stage=playing] .vault-alert{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Live ignition to Afterglow. The film covers an opaque moving tray. */
+#station-content.ember-cut{overflow:clip}
+.ember-cut>.cigar3d.screening-outgoing{opacity:1}
+.ember-cut>.cigar3d>:not(.cg-view){transition:opacity .26s ease}
+.ember-cut>.cigar3d.screening-outgoing>:not(.cg-view){opacity:0}
+.ember-cut>.screening{transition:opacity .68s cubic-bezier(.4,0,.15,1)}
+.ember-cut>.screening[data-phase="leaving"]{transition-duration:.36s}
+.ember-cut>.screening-wait{animation-delay:1.85s}
+.ember-cut .afterglow .ag-top{transition:opacity .38s ease}
+.ember-cut .screening:not([data-phase="shown"]) .ag-top{opacity:0}
+.ember-cut .screening[data-phase="showing"] .afterglow::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse 32% 51% at 50% 50%,#ffda938a,#ed793c33 41%,transparent 84%);
+ animation:ember-lens .72s ease-out both;
+}
+@keyframes ember-lens{0%,100%{opacity:0}37%{opacity:.82}}
+.cigar3d .cg-view :is(.cg-seal,.cg-tip){transition:opacity .25s ease}
+.cigar3d[data-phase="lighting"] .cg-view :is(.cg-seal,.cg-tip),
+.ember-cut .cg-view :is(.cg-seal,.cg-tip){opacity:0}
