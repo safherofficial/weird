@@ -117,6 +117,23 @@ try {
   const pitch=await page.request.get(origin+'recruitment/pitch-template.txt');
   assert.equal(pitch.status(),200);
   assert.match(await pitch.text(),/Follow @hisswire on X/);
+  await page.getByRole('link',{name:'Start your first shift ↓'}).click();
+  assert.equal(new URL(page.url()).hash,'#first-shift');
+  await page.locator('.case-file summary').click();
+  assert.equal(await page.locator('.receipt:visible').count(),3);
+  await page.getByRole('button',{name:/Patch live/}).click();
+  assert.match(await page.getByRole('status').filter({hasText:'BOSS'}).innerText(),/HOLD THE PRESS/);
+  const supported=page.getByRole('button',{name:/Patch staged/});
+  await supported.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await supported.getAttribute('aria-pressed'),'true');
+  assert.match(await page.getByRole('status').filter({hasText:'BOSS'}).innerText(),/PRINT IT/);
+  await page.locator('.draft summary').click();
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}},configurable:true}));
+  await page.getByLabel('Your pitch for Desk 04').fill('A test pitch');
+  await page.getByRole('button',{name:'Copy pitch'}).click();
+  assert.match(await page.locator('.copy-status').innerText(),/Pitch selected/);
+
 
   for(const width of [320,390,768,1024,1440,1920]){
     await page.setViewportSize({width,height:844});

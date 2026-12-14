@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10130f">
 <title>The Empty Chair | HISSWIRE</title>
-<meta name="description" content="Desk 04 has an empty chair. See how to pitch for a writing role at HISSWIRE and send your writing sample to @hisswire on X.">
+<meta name="description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
 <link rel="canonical" href="https://hisswire.xyz/recruitment/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./recruitment.css">
+<link rel="stylesheet" href="./recruitment.css?v=first-shift-1">
+<script defer src="./first-shift.js?v=1"></script>
 
 <meta property="og:title" content="The Empty Chair | HISSWIRE">
-<meta property="og:description" content="Desk 04 has an empty chair. See how to pitch for a writing role at HISSWIRE and send your writing sample to @hisswire on X.">
+<meta property="og:description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hisswire.xyz/recruitment/">
 <meta property="og:site_name" content="HISSWIRE">
@@ -19,14 +20,14 @@
 <meta property="og:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Empty Chair | HISSWIRE">
-<meta name="twitter:description" content="Desk 04 has an empty chair. See how to pitch for a writing role at HISSWIRE and send your writing sample to @hisswire on X.">
+<meta name="twitter:description" content="Desk 04 is open. Try a one-minute newsroom challenge and pitch for the next HISSWIRE byline via @hisswire on X.">
 <meta name="twitter:image" content="https://hisswire.xyz/assets/social/newsroom.png">
 <meta name="twitter:image:alt" content="HISSWIRE Newsroom — editorial preview">
 <meta name="application-name" content="HISSWIRE">
 <meta name="twitter:site" content="@hisswire">
 </head>
 <body>
-<a class="skip" href="#brief">Skip to the notice</a>
+<a class="skip" href="#brief">Skip to recruitment</a>
 <header class="masthead shell">
   <a aria-label="HISSWIRE Newsroom home" class="brand" href="../"><span class="mark" aria-hidden="true">H.</span><span><strong>HISSWIRE</strong><small>The trenches gazette<br>INDEPENDENT DEGEN MEDIA</small></span></a>
   <a class="return" href="../">← Back to the newsroom</a>
@@ -37,7 +38,8 @@
     <div>
       <p class="kicker">ONE DESK. ZERO OCCUPANTS.</p>
       <h1 id="seat-title">This seat<br>is empty<span>.</span></h1>
-      <p class="standfirst">Everybody in the trenches has a take. We’re looking for somebody who can turn one into a story, check the receipts, and make us laugh.</p>
+      <p class="standfirst">The next byline belongs to somebody from the trenches. Pull up the chair. One case file, three receipts, one headline.</p>
+      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a></nav>
     </div>
     <div class="notice" aria-hidden="true">
       <span class="thread"></span><span class="notice-id">HISSWIRE / DESK 04</span>
@@ -45,9 +47,38 @@
       <b>SEAT EMPTY.</b><em>FOR NOW.</em>
     </div>
   </section>
+  <section class="shift" id="first-shift" aria-labelledby="shift-title">
+    <div class="shift-bar"><span>HISSWIRE / INTERNAL WIRE</span><span class="shift-indicator">DESK 04 · 01 MIN</span></div>
+    <div class="shift-body">
+      <p class="kicker">01 / THE FIRST SHIFT</p>
+      <h2 id="shift-title">Everybody says it’s live.</h2>
+      <p class="shift-intro">The timeline says a protocol patch just shipped. Open the desk file and pick the headline you’d put under your name.</p>
+      <details class="case-file">
+        <summary><span><span class="file-meta">CASE FILE 004 · DESK EXERCISE</span><strong>The patch that shipped on X</strong></span><span class="file-toggle" aria-hidden="true"></span></summary>
+        <div class="case-inside">
+          <div class="receipts" aria-label="Three source records">
+            <section class="receipt"><p class="file-meta">01 / THE TIMELINE</p><h3>Project post</h3><p>“Patch is live. Go touch grass.”</p><span>21:34 UTC · PUBLIC CLAIM</span></section>
+            <section class="receipt"><p class="file-meta">02 / THE DOCUMENT</p><h3>Release notes</h3><p>v0.9.4 is staged. Production rollout is still pending.</p><span>21:36 UTC · PRIMARY SOURCE</span></section>
+            <section class="receipt"><p class="file-meta">03 / THE RECEIPT</p><h3>On-chain record</h3><p>Production still shows v0.9.3 at the time checked.</p><span>21:38 UTC · INDEPENDENT CHECK</span></section>
+          </div>
+          <div class="headline-options" hidden>
+            <h3 id="headline-prompt">What makes the front page?</h3>
+            <div class="choices" role="group" aria-labelledby="headline-prompt">
+              <button type="button" class="headline" data-answer="live" aria-pressed="false"><span aria-hidden="true">A</span> Patch live. The timeline was right for once.</button>
+              <button type="button" class="headline" data-answer="staged" aria-pressed="false"><span aria-hidden="true">B</span> Patch staged. The post got there first.</button>
+              <button type="button" class="headline" data-answer="coverup" aria-pressed="false"><span aria-hidden="true">C</span> Team covers up a botched upgrade.</button>
+            </div>
+          </div>
+          <div class="boss-note" role="status" aria-atomic="true"></div>
+          <noscript><p class="fallback-note"><strong>BOSS:</strong> “Patch staged” is what we can print. The release notes say it’s pending and the chain still shows v0.9.3 at 21:38 UTC. Neither proves a failed upgrade.</p></noscript>
+          <p class="practice-note">The desk exercise is optional. Your answer isn’t sent, stored, or part of your application.</p>
+        </div>
+      </details>
+    </div>
+  </section>
   <div class="brief-grid">
     <section aria-labelledby="role-title">
-      <p class="kicker">01 / THE JOB</p>
+      <p class="kicker">02 / THE SEAT</p>
       <h2 id="role-title">Write from the trenches.</h2>
       <p>We’re looking for a writer for <cite>HISSWIRE</cite>. Pitch stories about Solana, memecoins, and the people, projects, and promises shaping the timeline.</p>
       <ul>
@@ -57,9 +88,23 @@
       </ul>
     </section>
     <section aria-labelledby="pitch-title">
-      <p class="kicker">02 / THE PITCH</p>
+      <p class="kicker">03 / THE PITCH</p>
       <h2 id="pitch-title">Give us a story we’d open.</h2>
-      <p>A headline, a one-paragraph angle, your strongest public sources, and one writing sample are enough to start.</p>
+      <p>Send one headline, one paragraph on why it matters, your best public sources, and a link to something you’ve already written. No full article required.</p>
+      <details class="draft" hidden>
+        <summary>Draft your pitch here</summary>
+        <label for="pitch-draft">Your pitch for Desk 04</label>
+        <textarea id="pitch-draft" rows="8" maxlength="4000" spellcheck="true" aria-describedby="draft-note">Headline:
+
+Angle and why it matters:
+
+Public sources (and what I couldn’t verify):
+
+Writing sample link:</textarea>
+        <p id="draft-note" class="state">This draft stays in this tab until you close or reload it.</p>
+        <button type="button" class="copy-pitch">Copy pitch</button>
+        <span class="copy-status" role="status"></span>
+      </details>
       <ol class="apply-steps">
         <li>Follow <strong>@hisswire</strong> on X.</li>
         <li>If <strong>Message</strong> is available on the profile, DM us your pitch and a link to one writing sample.</li>
