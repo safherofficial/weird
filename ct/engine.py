@@ -6,15 +6,17 @@ import tempfile
 import gzip
 import io
 if __package__:
+    from .assignments import assignment, beat_queries, pointers
     from .brand import NAME
     from .market import enrich, token_refs
-    from .multisource import collect, HOSTS
+    from .multisource import collect, HOSTS, route, canonical, RELEVANCE, PRODUCT, TAPE, POLICY, SECURITY
     from .evidence import build_brief
     from .narratives import build_narratives
 else:
+    from assignments import assignment, beat_queries, pointers
     from brand import NAME
     from market import enrich, token_refs
-    from multisource import collect, HOSTS
+    from multisource import collect, HOSTS, route, canonical, RELEVANCE, PRODUCT, TAPE, POLICY, SECURITY
     from evidence import build_brief
     from narratives import build_narratives
 import hashlib
@@ -135,7 +137,8 @@ def discovery():
     learned=CACHE / "entities.json"
     entities=read_cache(learned, {})
     if not isinstance(entities, dict): entities = {}
-    for query in CFG["queries"]+["@"+h for h in list(dict.fromkeys(CFG["handles"]+list(entities)))[:16]]:
+    queries=list(dict.fromkeys(CFG["queries"]+beat_queries(NOW)))
+    for query in queries+["@"+h for h in list(dict.fromkeys(CFG["handles"]+list(entities)))[:16]]:
         url="https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?limit=30&sort=latest&q="+quote(query)
         for post in jsonget(url,3500).get("posts",[]):
             record=post.get("record",{})
@@ -145,11 +148,22 @@ def discovery():
         for profile in profiles:
             for link in profile.get("links",[]):
                 seeds.update(refs(link.get("url",""),NOW))
-    for query in CFG["queries"]:
+    for query in queries:
         url="https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=30&query="+quote(query)
         for hit in jsonget(url,3500).get("hits",[]):
             seeds.update(refs(hit.get("url") or "",NOW))
     return seeds
+
+def report_row(publisher,link,title,body,stamp):
+    """Retain relevant reporting even without a social embed. No automatic verification."""
+    url=canonical(link)
+    if not url or not 0<=NOW-stamp<=259200 or not title.strip():return None
+    posts=refs(body,NOW)
+    if not posts and not any(p.search(title) for p in (NICHE,RELEVANCE,PRODUCT,TAPE,POLICY,SECURITY)):
+        return None
+    return dict(source=publisher,url=url,title=title,posts=posts,stamp=stamp,
+                niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body)),
+                token_refs=token_refs(body),pointers=pointers(body))
 
 def reporting(seeds=None):
     rows=[]
@@ -165,11 +179,8 @@ def reporting(seeds=None):
             if not 0<=NOW-stamp<=259200:continue
             title=item.findtext("title") or ""
             body=html.unescape(" ".join(item.itertext()))
-            posts=refs(body,NOW)
-            link=item.findtext("link") or ""
-            if urlsplit(link).scheme=="https" and posts:
-                rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
-                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body)),token_refs=token_refs(body)))
+            row=report_row(publisher,item.findtext("link") or "",title,body,stamp)
+            if row:rows.append(row)
     after=dt.datetime.fromtimestamp((NOW//10800)*10800-259200,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     requests=[(publisher,endpoint+"?per_page=35&orderby=date&after="+quote(after),10800)
               for publisher,endpoint in CFG["publications"].items()]
@@ -189,11 +200,29 @@ def reporting(seeds=None):
                 body=html.unescape(item["content"]["rendered"])
                 link=item["link"]
             except (TypeError,KeyError,ValueError):continue
-            posts=refs(body,NOW)
-            if posts and 0<=NOW-stamp<=259200 and urlsplit(link).scheme=="https":
-                rows.append(dict(source=publisher,url=link,title=title,posts=posts,stamp=stamp,
-                                 niche=bool(NICHE.search(body)),incident=bool(INCIDENT.search(body)),token_refs=token_refs(body)))
-    return list({r["url"]:r for r in rows}.values())
+            row=report_row(publisher,link,title,body,stamp)
+            if row:rows.append(row)
+    # Reprints and tracking parameters cannot refresh a known story.
+    return list({r["url"]:r for r in sorted(rows,key=lambda r:-r["stamp"])}.values())
+
+def market_context(rows):
+    # A cached quote keeps its own observation time, even on a later scan.
+    result=enrich(rows,jsonget,NOW)
+    for record in result:
+        digest=hashlib.sha256(record["provider_endpoint"].encode()).hexdigest()
+        cached=read_cache(CACHE/digest,{})
+        record["observed_at"]=cached.get("checked") if isinstance(cached,dict) else None
+    return result
+
+def attach_market_context(narratives, rows):
+    # At most three explicitly linked assets across the whole Wick queue.
+    by_url={r["url"]:r for r in rows if r.get("token_refs")}
+    groups=[g for g in narratives if g["suggested_author"]=="wick"]
+    reports=[by_url[s["url"]] for g in groups for s in g["sources"] if s["url"] in by_url]
+    evidence=market_context(reports) if reports else []
+    for group in groups:
+        urls={s["url"] for s in group["sources"]}
+        group["market_evidence"]=[r for r in evidence if urls.intersection(r["linked_reports"])]
 
 def assess(rows,now,watch):
     if not rows: return {"eligible":False}
@@ -204,6 +233,7 @@ def assess(rows,now,watch):
         unique_titles={re.sub(r"\W+"," ",r["title"].lower()).strip() for r in rows}
         if len(unique_titles)<2:sources=set(list(sources)[:1])
     hours=(now-min(r["stamp"] for r in rows))/3600
+    if any(r["stamp"]>now for r in rows):return {"eligible":False}
     relevant=bool(accounts & set(watch))
     niche=any(r["niche"] for r in rows)
     event=any(r["incident"] for r in rows)
@@ -250,6 +280,7 @@ def run(mode="full", evidence_path=None):
         return
     rows=reporting(seeds)
     narratives=build_narratives(brief["leads"],rows,NOW)
+    attach_market_context(narratives["narratives"],rows)
     atomic_json(CACHE/"narratives.json",narratives)
     print("P6 research narrative groups:",len(narratives["narratives"]))
     entities={actor:r["stamp"] for r in rows for actor in r["posts"].values()}
@@ -286,7 +317,10 @@ def run(mode="full", evidence_path=None):
         topic=" ".join(r["title"] for r in group)
         section="rug-report" if re.search(r"hack|wallet|compromis|rug|insider|investigat|alleg|fraud|theft", topic, re.I) else "community" if re.search(r"community|takeover|culture",topic,re.I) else "breaking-trenches"
         fingerprint=hashlib.sha256("|".join(sorted(info["posts"])).encode()).hexdigest()
-        ledger.insert(0,dict(**info,event_id=fingerprint,section=section,status="UNDER REVIEW",follow_up=bool(prior),discovered_at=NOW,statements=statements,reports=group,market_evidence=enrich(group,jsonget,NOW)))
+        # Same routing as the narrative queue. The social candidate is still private.
+        _,writer,_=route(topic,"report")
+        info["assignment"]=assignment(writer,fingerprint,topic)
+        ledger.insert(0,dict(**info,event_id=fingerprint,section=section,status="UNDER REVIEW",follow_up=bool(prior),discovered_at=NOW,statements=statements,reports=group,market_evidence=market_context(group)))
         seen.update(info["posts"]);changed=True
     print("CT discovery links:",len(seeds),"reporting records:",len(rows),"candidate clusters:",len(candidates),"changed:",changed)
     if changed:

@@ -4,8 +4,10 @@ import re
 from collections import Counter
 from urllib.parse import urlsplit
 if __package__:
+    from .assignments import assignment
     from .multisource import canonical, plain, route, RELEVANCE
 else:
+    from assignments import assignment
     from multisource import canonical, plain, route, RELEVANCE
 
 HOUR=3600
@@ -60,7 +62,16 @@ def make_record(r,now,reported=False):
     ids={x for x in ids if 0<=now-(((int(x)>>22)+1288834974657)//1000)<=WINDOW}
     words,anchors,actions=signature(title)
     host=urlsplit(url).hostname
-    return dict(url=url,title=title,published_at=stamp,platform=platform,provider=provider,host=host,source_kind="report" if reported else r.get("source_kind","unknown"),metrics={} if reported else {k:v for k,v in (r.get("metrics") or {}).items() if k in {"hn_points","stack_question_score"} and type(v) is int},x_status_ids=sorted(ids),words=words,anchors=anchors,actions=actions,observations=[dict(platform=platform,provider=provider)])
+    record=dict(url=url,title=title,published_at=stamp,platform=platform,provider=provider,host=host,source_kind="report" if reported else r.get("source_kind","unknown"),metrics={} if reported else {k:v for k,v in (r.get("metrics") or {}).items() if k in {"hn_points","stack_question_score"} and type(v) is int},x_status_ids=sorted(ids),words=words,anchors=anchors,actions=actions,observations=[dict(platform=platform,provider=provider)])
+
+    if reported:
+        record["pointers"]=r.get("pointers",[])
+        record["x_originals"]=[{"url":"https://x.com/"+actor+"/status/"+key,"access":"referenced"}
+                               for key,actor in r.get("posts",{}).items()
+                               if key in ids and isinstance(actor,str) and re.fullmatch(r"[a-zA-Z0-9_]{1,15}",actor)]
+    elif r.get("release"):
+        record["release"]=r["release"]
+    return record
 
 def relation(a,b):
     if set(a["x_status_ids"])&set(b["x_status_ids"]):return "SHARED_X_REFERENCE"
@@ -80,6 +91,10 @@ def records(leads,reports,now):
             if r["url"] in unique:
                 prev=unique[r["url"]]
                 if r["observations"][0] not in prev["observations"]:prev["observations"].extend(r["observations"])
+                for field in ("pointers","x_originals"):
+                    for link in r.get(field,[]):
+                        if link not in prev.setdefault(field,[]):prev[field].append(link)
+                if "release" in r:prev["release"]=r["release"]
                 prev["x_status_ids"]=sorted(set(prev["x_status_ids"])|set(r["x_status_ids"]))
                 # Do not let a repost refresh the timestamp of a known URL.
                 prev["published_at"]=min(prev["published_at"],r["published_at"])
@@ -106,7 +121,7 @@ def build_narratives(leads,reports,now):
         latest=max(r["published_at"] for r in g)
         earliest=min(r["published_at"] for r in g)
         text=" ".join(r["title"] for r in g)
-        section,author,reason=route(text,"release" if any(r["source_kind"]=="release" for r in g) else "search")
+        section,author,reason=route(text,"release" if any(r["source_kind"]=="release" or "release" in r for r in g) else "search")
         niche=bool(RELEVANCE.search(text))
         # Source counts are discovery coverage, not independently verified evidence.
         # Rank a separate discovery score; never use it to bypass the X evidence gate.
@@ -114,6 +129,10 @@ def build_narratives(leads,reports,now):
         clean=[{k:v for k,v in r.items() if k not in {"words","anchors","actions"}} for r in g]
         label="SHARED_X_REFERENCE" if len(g)>1 and ids else "SIMILAR_TOPIC_UNVERIFIED" if len(g)>1 else "SINGLE_LEAD"
         key="|".join(sorted(r["url"] for r in g))
-        result.append(dict(id=hashlib.sha256(key.encode()).hexdigest(),title=g[0]["title"],status="RESEARCH_ONLY",publication_allowed=False,event_at=None,match_basis=label,source_count=len(g),distinct_hosts=len(hosts),distinct_titles=len(titles),observed_platforms=sorted(platforms),independence_verified=False,attention_score=None,x_engagement=None,score_components=parts,discovery_score=sum(parts.values()),score_max=60,latest_publication_at=latest,earliest_publication_at=earliest,records_24h=sum(now-r["published_at"]<=24*HOUR for r in g),records_72h=len(g),suggested_section=section,suggested_author=author,reason=reason,unknowns=["Confirm that related titles describe the same event.","Check primary statements, chronology and independent corroboration.","Actual audience reach and cross-platform popularity are not established."],sources=clean))
+        identity=hashlib.sha256(key.encode()).hexdigest()
+        plan=assignment(author,identity,g[0]["title"])
+        plan["shared_x_references"]=sorted(ids)
+        plan["check_common_origin"]=bool(ids and len(g)>1) or len(titles)<len(g)
+        result.append(dict(id=identity,assignment=plan,title=g[0]["title"],status="RESEARCH_ONLY",publication_allowed=False,event_at=None,match_basis=label,source_count=len(g),distinct_hosts=len(hosts),distinct_titles=len(titles),observed_platforms=sorted(platforms),independence_verified=False,attention_score=None,x_engagement=None,score_components=parts,discovery_score=sum(parts.values()),score_max=60,latest_publication_at=latest,earliest_publication_at=earliest,records_24h=sum(now-r["published_at"]<=24*HOUR for r in g),records_72h=len(g),suggested_section=section,suggested_author=author,reason=reason,unknowns=["Confirm that related titles describe the same event.","Check primary statements, chronology and independent corroboration.","Actual audience reach and cross-platform popularity are not established."],sources=clean))
     result.sort(key=lambda g:(-g["discovery_score"],-g["latest_publication_at"],g["id"]))
     return dict(generated_at=now,status="RESEARCH_ONLY",notice="Possible related topics, not verified event clusters. Publication dates are not event dates; source counts are not popularity.",narratives=result[:100])
