@@ -33,7 +33,31 @@ export async function testPocketControls(browser, origin) {
         features:{'standard:connect':{connect:async()=>({accounts})},'standard:events':{on:()=>()=>{}}}
       }));
     }, owner);
-    for (const [path,width] of [['community/gotchi/',1280],['community/after-hours/night-5f27c13b/community/gotchi/',320]]) {
+    const requests = [];
+    const record = request => requests.push(request.url());
+    page.on('request', record);
+    for (const width of [1280,320]) {
+      await page.setViewportSize({width,height:760});
+      await page.goto(new URL('community/gotchi/', origin).href);
+      const play = page.getByRole('tab',{name:/Play Coming soon/});
+      await play.waitFor();
+      assert.equal(await play.getAttribute('aria-selected'),'true');
+      assert.equal(await page.getByRole('heading',{name:'Play is coming soon.'}).isVisible(),true);
+      assert.equal(await page.locator('#gotchi-connect').count(),0);
+      assert.equal(await page.locator('#pad-confirm').isDisabled(),true);
+      await page.getByRole('tab',{name:/Create & Mint/}).click();
+      assert.equal(await page.getByText('MINT NOT OPEN',{exact:true}).isVisible(),true);
+      const forge = page.frameLocator('#character-forge');
+      await forge.locator('[data-panel=mint]').click();
+      assert.equal(await forge.getByRole('button',{name:'Public mint is not open',exact:true}).isDisabled(),true);
+      await play.click();
+      assert.equal(await page.getByRole('heading',{name:'Play is coming soon.'}).isVisible(),true);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+    }
+    page.off('request', record);
+    assert.ok(!requests.some(url=>/gotchi-collection\.json|solana\.com|\/gotchi\.js/.test(url)),
+      'Closed public Play must not initialize wallet or issue ownership requests');
+    for (const [path,width] of [['community/after-hours/night-5f27c13b/community/gotchi/',1280],['community/after-hours/night-5f27c13b/community/gotchi/',320]]) {
       await page.setViewportSize({width,height:760});
       await page.goto(new URL(path, origin).href);
       await page.waitForFunction(()=>!document.getElementById('gotchi-connect').disabled);
