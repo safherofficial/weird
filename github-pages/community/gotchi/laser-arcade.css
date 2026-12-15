@@ -1,0 +1,36 @@
+/* Backlighting and prizes stay in the LCD; controls and scores stay on the shell. */
+#pocket-screen [data-laser=true] .candle-bug{transition:none;}
+#cat-view[data-laser=true][data-heading=left] #portrait{scale:-1.03 1.03;}
+#cat-view[data-arcade-stage="1"] .candle-bug{
+ background:linear-gradient(90deg,#596d84 0 24%,#d1e4ec 28% 58%,#7d9eba 62%);
+ box-shadow:0 0 0 3px #dcebf0cd,0 0 10px #50758f;
+}
+#cat-view[data-arcade-stage="2"] .candle-bug{
+ background:linear-gradient(90deg,#846247 0 24%,#fdf0a3 29% 56%,#b6875b 62%);
+ box-shadow:0 0 0 3px #fff3beda,0 0 11px #d1853e;
+}
+.room-pennant,.room-arcade-lamp{display:none;position:absolute;pointer-events:none;}
+#cat-view:is([data-arcade-decor="2"],[data-arcade-decor="3"]) .room-pennant{
+ display:block;top:14%;right:19%;width:7%;height:22%;max-width:52px;
+ background:repeating-linear-gradient(90deg,#562d4d 0 10%,#a16383 11% 15%,#7d4669 16% 84%,#a16383 85% 89%,#562d4d 90% 100%);
+ clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);box-shadow:inset 0 4px #ecd298;
+}
+#cat-view[data-arcade-decor="3"] .room-arcade-lamp{
+ display:block;top:19%;right:31%;width:3.75%;aspect-ratio:1;border:2px solid #ffefb3;
+ border-radius:50%;background:#c78d6763;box-shadow:0 0 14px 5px #ffe0aa85,inset 0 0 8px #ffefc0;
+}
+#pocket-screen .candle-bug {pointer-events:none;}
+#care-panel .arcade-line{display:flex;flex-wrap:wrap;gap:4px 11px;margin-top:7px;align-items:center;font:700 11px/1.3 var(--mono);}
+#run-clock{font-variant-numeric:tabular-nums;padding-inline:5px;border:1px solid #748761;border-radius:4px;}
+#care-panel .arcade-head h2{font-size:clamp(12px,2.1vw,16px);}
+#care-panel #run-result{font-size:12px;line-height:1.45;margin:8px 0;}
+#arcade-finish label{display:block;color:#2b412c;font:800 11px/1.25 var(--mono);margin-bottom:4px;}
+.arcade-replay{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:5px;}
+.arcade-replay :is(select,button){min-width:0;min-height:44px;border:1px solid #506041;border-radius:5px;padding:4px 7px;background:#eff1db;color:#253423;font:750 11px/1.2 var(--mono);}
+.arcade-replay #replay-shift{color:#eef2d8;background:#2e4938;}
+#care-panel .case-face:has(#arcade-finish:not([hidden])) .keypad{display:none;}
+#care-panel .arcade-replay :focus-visible{outline:2px solid #493322;outline-offset:2px;}
+#arcade-progress {border-top:1px solid #9a86576b;padding-top:8px;display:grid;gap:5px;}
+#arcade-progress label {font:750 11px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;}
+#arcade-progress select {min-width:0;min-height:44px;padding:4px 6px;border:1px solid #87876b;border-radius:4px;background:#16231c;color:#f6ead7;font-size:12px;}
+#personal-records {font:650 11px/1.32 var(--mono);color:#e1c999;margin:0;}

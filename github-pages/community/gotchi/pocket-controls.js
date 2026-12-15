@@ -35,12 +35,12 @@
   });
   showSound();
   function mode() {
-    if (!get('locked').hidden) return 'wallet';
-    return get('play-panel').hidden ? 'care' : 'game';
+    if (!get('locked').hidden) return 'empty';
+    return get('play-panel').hidden ? 'care' : get('arcade-run').hidden ? 'result' : 'game';
   }
   function options(state) {
     if (state === 'care') return [...get('needs').querySelectorAll('button[data-need]')];
-    if (state === 'game') return [...get('tiles').querySelectorAll('button')];
+    if (state === 'game') return [...get('play-panel').querySelectorAll('[data-steer]')];
     return [];
   }
   function sync() {
@@ -55,15 +55,15 @@
       (key.closest('.need') || key).dataset.selected = String(index === picked && !key.disabled);
     });
     const target = keys[picked];
-    const label = state === 'wallet' ? 'Wallet' : state === 'game' ? 'Tap' : target?.textContent || 'Use';
+    const label = state === 'empty' ? 'Create' : state === 'game' ? (target?.dataset.steer?.replace('Arrow','') || 'Move') : target?.textContent || 'Use';
     get('pad-label').textContent = label;
-    confirm.setAttribute('aria-label', state === 'wallet' ? 'Open wallet controls' :
-      state === 'game' ? 'Tap tile ' + (picked + 1) : label);
+    confirm.setAttribute('aria-label', state === 'empty' ? 'Create cat in Character Forge' :
+      state === 'game' ? (target?.getAttribute('aria-label') || 'Move laser') : label);
     const canMove = keys.filter(key => !key.disabled).length > 1;
     previous.disabled = next.disabled = !canMove;
-    previous.setAttribute('aria-label', state === 'game' ? 'Previous tile' : 'Previous action');
-    next.setAttribute('aria-label', state === 'game' ? 'Next tile' : 'Next action');
-    confirm.disabled = state !== 'wallet' && (!target || target.disabled);
+    previous.setAttribute('aria-label', state === 'game' ? 'Previous laser direction' : 'Previous action');
+    next.setAttribute('aria-label', state === 'game' ? 'Next laser direction' : 'Next action');
+    confirm.disabled = state !== 'empty' && (!target || target.disabled);
   }
   function step(direction) {
     const keys = options(mode());
@@ -73,15 +73,14 @@
       if (!keys[index].disabled) { picked = index; break; }
     }
     sync();
-    get('pad-announcement').textContent = mode() === 'game' ? 'Tile ' + (picked + 1) : keys[picked].textContent;
+    get('pad-announcement').textContent = mode() === 'game' ? keys[picked].getAttribute('aria-label') : keys[picked].textContent;
     beep(direction > 0 ? 520 : 430);
   }
   previous.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
   confirm.addEventListener('click', () => {
-    if (mode() === 'wallet') {
-      const target = get('gotchi-wallet-provider');
-      (target.getClientRects().length && !target.disabled ? target : get('access-title')).focus();
+    if (mode() === 'empty') {
+      get('open-create').click();
       beep(440);
       return;
     }
@@ -98,11 +97,10 @@
     const index = options(mode()).indexOf(key);
     if (index >= 0) { picked = index; sync(); }
   }
-  for (const id of ['needs', 'tiles']) get(id).addEventListener('click', pickDirectly, true);
+  for (const id of ['needs', 'play-panel']) get(id).addEventListener('click', pickDirectly, true);
   const watch = new MutationObserver(sync);
-  for (const id of ['locked', 'play-panel']) watch.observe(get(id), {attributes:true, attributeFilter:['hidden']});
+  for (const id of ['locked', 'play-panel', 'arcade-run']) watch.observe(get(id), {attributes:true, attributeFilter:['hidden']});
   watch.observe(get('needs'), {subtree:true, childList:true, attributes:true, attributeFilter:['disabled']});
-  watch.observe(get('tiles'), {childList:true});
   new MutationObserver(() => {
     if (get('cat-view').dataset.action) beep(740, .085);
   }).observe(get('cat-view'), {attributes:true, attributeFilter:['data-action']});

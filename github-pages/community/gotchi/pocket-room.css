@@ -1,0 +1,95 @@
+/* The room renders in the existing LCD, with no external assets or WebGL loop. */
+.playable-room{isolation:isolate;overflow:hidden}
+.playable-room:focus-visible{outline:2px solid #fff3a7;outline-offset:-3px}
+.playable-room:has([data-laser=true]){touch-action:none;cursor:crosshair}
+.playable-room #cat-view{inset:0;display:block;--lcd-deep:#3e5540;--lcd-light:#d9e8a7;
+ background:radial-gradient(ellipse at 42% 23%,#f0efbb 0%,transparent 50%),linear-gradient(180deg,#b3c58b 0%,#8caa78 57%,#6e966b 58%,#436d57 100%)}
+.playable-room #cat-view::before{content:"";position:absolute;inset:58% -15% -22%;transform:perspective(160px) rotateX(32deg);transform-origin:center top;
+ background:repeating-linear-gradient(90deg,transparent 0 23px,#294d3f48 24px 25px),repeating-linear-gradient(0deg,transparent 0 18px,#294d3f60 19px 20px)}
+.playable-room #cat-view::after{content:"";position:absolute;z-index:11;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0 2px,#18342422 3px 4px);opacity:.28;box-shadow:inset 0 0 19px #2c423589}
+.room-casement{position:absolute;top:11%;left:10%;width:26%;height:34%;border:5px solid #435744;border-radius:52% 52% 9% 9%;background:radial-gradient(circle at 54% 36%,#eef1bd 0 14%,#95b8a0 15% 23%,#6e928d 24%);box-shadow:0 3px 0 #f6f7ba6b,inset 0 2px 6px #192f27}
+.room-casement::before,.room-casement::after{content:"";position:absolute;background:#445c48;inset:0 47%}
+.room-casement::after{inset:51% 0 46%}
+.room-dresser{position:absolute;right:9%;top:39%;width:20%;height:19%;border:2px solid #3b5646;border-radius:4px;
+ background:linear-gradient(180deg,#a4bc83 0 10%,#668565 13% 48%,#466653 50% 54%,#6c8c6b 57% 94%,#435e50);box-shadow:3px 4px 0 #3f62495c}
+.room-dresser::before{content:"";position:absolute;top:-57%;left:33%;width:35%;height:65%;border-radius:16% 16% 18% 18%;background:linear-gradient(90deg,#435344,#7b7460 46%,#677458);clip-path:polygon(25% 0,74% 0,100% 80%,59% 80%,59% 100%,42% 100%,42% 80%,0 80%);filter:drop-shadow(0 1px 3px #f6ffd5)}
+.room-carpet{position:absolute;left:13%;right:13%;top:69%;height:22%;border-radius:50%;border:3px solid #5b6545;
+ background:repeating-radial-gradient(ellipse at center,#7e9c6a 0 6px,#708d63 7px 10px,#608560 11px 15px);box-shadow:0 5px 8px #2a53494d}
+#cat-view[data-trinket=receipt] .room-carpet{border-color:#e6d090;
+ background:repeating-linear-gradient(100deg,#665058 0 12px,#b28774 13px 15px,#8c5a5e 16px 27px);box-shadow:0 3px 8px #59454cb0}
+#cat-view[data-trinket=receipt] .room-dresser::after{content:"";position:absolute;left:7%;top:-21%;width:28%;height:22%;transform:rotate(-12deg);border-radius:1px;background:repeating-linear-gradient(0deg,#ece6ad 0 3px,#736c50 4px 5px)}
+.playable-room #pet-stage,.playable-room #cat-view[data-action] #pet-stage{
+ inset:auto;left:var(--pos-x,49%);top:var(--pos-y,63%);z-index:4;width:77%;height:83%;
+ transform:translate(-50%,-52%);transform-origin:50% 72%;transition:left .30s cubic-bezier(.15,.64,.34,1),top .30s cubic-bezier(.15,.64,.34,1);animation:none;pointer-events:none;
+ filter:drop-shadow(0 4px 4px #25463670)}
+.playable-room #cat-view[data-laser=true] #pet-stage{transition:none}
+.playable-room #pet-stage #portrait{display:block;width:94%;height:94%;max-width:none;object-fit:contain;animation:none;transform-origin:50% 72%}
+.playable-room #pet-stage #portrait[hidden]{display:none}
+.playable-room .actor-shadow,.playable-room .pet-touch,.playable-room .room-flare,.playable-room .placed-tool,.playable-room .candle-bug,.playable-room .laser-dot{position:absolute;left:var(--pos-x,49%);top:var(--pos-y,63%);transform:translate(-50%,-50%)}
+.actor-shadow{pointer-events:none;z-index:2;width:32%;height:9%;border-radius:50%;background:#213e3b78;filter:blur(4px)}
+.playable-room #cat-view[data-health=dead] .actor-shadow{display:none}
+.playable-room #pet-skeleton{z-index:5;left:0;right:0;margin:auto;top:16%;width:70%;height:76%}
+.playable-room .pet-touch{z-index:7;width:34%;height:38%;cursor:grab;background:transparent;border:0;border-radius:48%;color:#e8eabb}
+.playable-room .pet-touch:focus-visible{outline:2px dashed #f8f3d0}
+.playable-room #cat-view[data-asleep=true] #portrait{filter:brightness(.85) saturate(.64)}
+.playable-room #cat-view[data-health=warning] #portrait{filter:saturate(.6)}
+.playable-room #cat-view[data-health=critical] #portrait{filter:saturate(.35) brightness(.77)}
+.playable-room #cat-view[data-action=food] #portrait,.playable-room #cat-view[data-action=munch] #portrait{animation:room-munch .40s ease-in-out 2 alternate}
+.playable-room #cat-view[data-action=water] #portrait,.playable-room #cat-view[data-action=drink] #portrait{animation:room-drink .46s ease-in-out 2 alternate}
+.playable-room #cat-view[data-action=brush] #portrait,.playable-room #cat-view[data-action=clean] #portrait{animation:room-wiggle .23s ease-in-out 4 alternate}
+.playable-room #cat-view[data-action=purr] #portrait{animation:room-munch .25s ease-in-out 2 alternate}
+.playable-room #cat-view[data-action=huff] #portrait{animation:room-drink .29s ease-in-out 2 alternate}
+.playable-room #cat-view[data-action=zoom] #portrait,.playable-room #cat-view[data-action=pounce] #portrait{animation:room-jump .21s ease-out 2 alternate}
+@keyframes room-munch{to{transform:translateY(6%) scale(1.055,.94)}}
+@keyframes room-drink{to{transform:translateY(7%) rotate(-7deg)}}
+@keyframes room-wiggle{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes room-jump{to{transform:translateY(-13%) scale(.98,1.05)}}
+.placed-tool{display:none;width:24%;z-index:8;pointer-events:none;filter:drop-shadow(2px 4px 2px #384637a0)}
+#cat-view[data-placement] .placed-tool{display:block}
+#cat-view[data-placement=clean] .placed-tool{animation:brush-pass .33s ease-in-out 3 alternate}
+@keyframes brush-pass{to{transform:translate(24%,-82%) rotate(9deg)}}
+#cat-view[data-drop=ready]::after{box-shadow:inset 0 0 0 2px #f6f8ba,inset 0 0 24px #dce5a0;opacity:.63}
+#cat-view[data-stroke=true] .pet-stage{filter:drop-shadow(0 4px 5px #f5fac7)}
+.room-flare{z-index:9;width:32%;height:24%;pointer-events:none;display:none}
+.room-flare[data-effect]{display:block;animation:little-signal .85s ease-out both}
+.room-flare[data-effect=food],.room-flare[data-effect=clean],.room-flare[data-effect=catch],.room-flare[data-effect=purr],.room-flare[data-effect=zoom]{
+ background:radial-gradient(circle,#fff6b8 0 4px,transparent 5px) 25% 30%/13px 13px no-repeat,radial-gradient(circle,#fff6b8 0 3px,transparent 4px) 50% 12%/9px 9px no-repeat,radial-gradient(circle,#fff6b8 0 3px,transparent 4px) 76% 32%/8px 8px no-repeat}
+.room-flare[data-effect=water],.room-flare[data-effect=sleep],.room-flare[data-effect=huff]{background:radial-gradient(ellipse,#c3faf0 0 3px,transparent 4px) 30% 34%/11px 15px no-repeat,radial-gradient(ellipse,#e3f9ca 0 3px,transparent 4px) 60% 27%/9px 12px no-repeat}
+@keyframes little-signal{from{opacity:0;transform:translate(-50%,-17%) scale(.7)}25%{opacity:1}to{opacity:0;transform:translate(-50%,-77%) scale(1.35)}}
+.candle-bug,.laser-dot{display:none;pointer-events:none}
+#cat-view[data-laser=true] .candle-bug{display:block}
+#cat-view[data-laser=true][data-lit=true] .laser-dot{display:block}
+.laser-dot{z-index:9;width:10px;height:10px;border-radius:50%;background:#fff4ab;box-shadow:0 0 0 3px #c1444ab8,0 0 15px 7px #ff72539c}
+.candle-bug{z-index:6;width:18px;height:20px;border:2px solid #4d312a;border-radius:4px;background:linear-gradient(90deg,#b45947 0 22%,#e69461 24% 58%,#bb674c 60%);box-shadow:0 0 0 3px #f3edb491;transition:left .2s,top .2s}
+.candle-bug::before{content:"";position:absolute;width:3px;height:31px;left:6px;top:-7px;background:#563b31;z-index:-1}
+.candle-bug::after{content:"";position:absolute;inset:2px -6px;border-image:linear-gradient(180deg,transparent 0 14%,#684541 16% 30%,transparent 32% 65%,#684541 67% 81%,transparent 83%) 1;border-inline:5px solid;animation:bug-legs .3s ease-in-out infinite alternate}
+@keyframes bug-legs{to{transform:scaleX(.76) rotate(9deg)}}
+.prop-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 10px;padding:8px;
+ border:1px solid #6d5943;border-radius:12px;background:linear-gradient(160deg,#2c261dc4,#32291edb);box-shadow:inset 0 2px 8px #1409067f}
+.tactile-tool{touch-action:none;min-height:58px;padding:2px;display:grid;align-content:center;justify-items:center;gap:2px;
+ background:linear-gradient(#ded2aa,#796751);color:#161b14;border:1px solid #e8d6a5;border-radius:8px;cursor:grab;box-shadow:0 3px 1px #171411}
+.tactile-tool:hover,.tactile-tool:focus-visible{background:linear-gradient(#f4e3b7,#b8a177);outline:2px solid #def2ab;outline-offset:1px}
+.tactile-tool:active{cursor:grabbing;transform:translateY(2px);box-shadow:none}
+.tactile-tool:disabled{opacity:.55;cursor:default}
+.tool-graphic{height:28px;width:40px;line-height:1}.tool-graphic svg,.placed-tool svg,.tool-ghost svg{width:100%;height:auto}
+.tool-caption{font:800 9px/1.1 var(--mono);letter-spacing:-.04em;text-align:center}
+.tool-ghost{position:fixed;z-index:50;top:var(--ghost-y);left:var(--ghost-x);transform:translate(-50%,-50%);width:60px;pointer-events:none;filter:drop-shadow(2px 5px 3px #1c23209d)}
+.play.steering{margin-top:0;padding:9px 11px}
+.steering-guide{font-size:11px!important;line-height:1.32}
+.steer-keys{display:flex;gap:4px;flex-wrap:wrap;margin:.4rem 0 0}
+.steer-keys button{min-width:42px;min-height:44px}
+#end-play{margin-left:auto}
+#room-guide{font-size:11px;margin:.45rem 0 0;color:#e5d6b3}
+@media (max-width:389px){.prop-tray{gap:4px;padding:6px}.tool-caption{font-size:8.5px}}
+@media (prefers-reduced-motion:reduce){
+ .playable-room #pet-stage,.candle-bug{transition:none}
+ .playable-room #cat-view[data-action] #portrait,.candle-bug::after,.placed-tool{animation:none}
+ .room-flare[data-effect]{animation:none;opacity:.8}
+}
+.playable-room #cat-view:not([data-action]) #portrait{animation:idle-purr 3.8s ease-in-out infinite;will-change:transform}
+.playable-room #cat-view[data-laser=true]:not([data-action]) #portrait{animation:none}
+.playable-room #cat-view[data-asleep=true]:not([data-action]) #portrait{animation-duration:6s}
+@keyframes idle-purr{50%{transform:translateY(-1.25%) scale(1.014,.992)}}
+@media (prefers-reduced-motion:reduce){.playable-room #cat-view:not([data-action]) #portrait{animation:none;will-change:auto}}
+.room-casement{outline:1px solid var(--house-ink,#dfbc61);outline-offset:1px}

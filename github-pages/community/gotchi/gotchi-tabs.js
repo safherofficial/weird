@@ -9,9 +9,15 @@
       tab.tabIndex = active ? 0 : -1;
       document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
     }
-    if (index === 1 && !frame.hasAttribute('src')) frame.setAttribute('src', './character-forge.html?v=gotchi-forge-1');
+    if (index === 1 && !frame.hasAttribute('src')) frame.setAttribute('src', './character-forge.html?v=free-release-1');
+    document.dispatchEvent(new CustomEvent('gotchi:tab',{detail:index}));
     if (focus) tabs[index].focus();
   }
+  document.getElementById('open-create').onclick = () => select(1,true);
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'hisswire-open-gotchi') select(0,true);
+  });
   for (const [i, tab] of tabs.entries()) {
     tab.addEventListener('click', () => select(i));
     tab.addEventListener('keydown', (event) => {

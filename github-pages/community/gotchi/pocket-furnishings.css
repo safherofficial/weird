@@ -1,0 +1,53 @@
+/* Side-car ledger and catalogue. Nothing covers the console or the toys. */
+#pawprints-panel {display:grid;min-width:0;gap:7px;padding:10px 0 0;border-top:1px solid #9a86576b;color:#f0e2c7;font:650 12px/1.35 var(--mono);}
+.paws-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.paws-head h2 {margin:0;color:#f1e4ce;font:750 22px/1.1 Georgia,serif;}
+.paws-head p {margin:3px 0 0;color:#c5d3b3;font-size:10px;text-transform:uppercase;letter-spacing:.085em;}
+#paws-total {font-size:clamp(18px,2.4vw,27px);line-height:1;font-variant-numeric:tabular-nums;color:#f4d28a;padding:5px 7px;border:1px solid #9d7e4c;border-radius:4px;background:#1a222087;}
+.paws-bank {background:#16211c;padding:7px;border:1px solid #5b654d;border-radius:5px;display:grid;gap:5px;}
+.paws-bank span {color:#ebc77f;}
+#pawprints-panel button,#shop-slot {min-height:44px;border:1px solid #95a17a;border-radius:4px;font:750 11px/1.25 var(--mono);max-width:100%;padding:5px 7px;}
+#idle-claim {background:#daedb1;color:#20301c;}
+#idle-claim:disabled {background:#293c31;color:#c6ccb1;border-color:#637058;}
+.paws-rules {margin:0;color:#d4c7a8;font-size:11px;}
+#room-shop {padding-top:2px;}
+#room-shop summary {color:#f4ddaa;cursor:pointer;min-height:44px;align-content:center;border-block:1px solid #80705385;}
+#room-shop summary:focus-visible {outline:2px solid #d5efae;outline-offset:3px;}
+#room-shop label {display:block;margin:8px 0 4px;color:#cfddba;font-size:10px;text-transform:uppercase;}
+#shop-slot {width:100%;background:#16231c;color:#f7ecd9;}
+#shop-items {display:grid;list-style:none;padding:0;gap:6px;margin:6px 0;}
+.shop-card {min-width:0;display:grid;grid-template-columns:24px minmax(0,1fr) max-content;gap:5px;align-items:center;border:1px solid #736849;background:#1b2822;border-radius:5px;padding:5px;}
+.shop-card[data-equipped=true] {border-color:#b9c68a;}
+.shop-copy {display:grid;gap:2px;}
+.shop-title {font:750 12px/1.1 var(--sans);overflow-wrap:anywhere;}
+.shop-desc {font:600 10px/1.2 var(--sans);color:#c5c6ae;}
+.shop-buy,#see-room {background:#d6d9a8;color:#252d1f;}
+.shop-buy[disabled] {background:#28382e;color:#b9b29a;border-color:#77745a;}
+#see-room {width:100%;margin-top:4px;background:#34483b;color:#e5eecf;}
+#points-feedback {margin:0;color:#f4dda3;font-size:11px;}
+#points-feedback:empty {display:none;}
+.decor-swatch {display:block;aspect-ratio:1;border:1px solid #c8b478;border-radius:5px;background:#60465a;}
+:is(.decor-swatch[data-item=moss],#cat-view[data-shop-rug=moss] .room-carpet) {background:repeating-radial-gradient(ellipse,#4b6840 0 9px,#86a356 10px 13px,#354e3a 14px 21px);border-color:#b1bf78;}
+:is(.decor-swatch[data-item=check],#cat-view[data-shop-rug=check] .room-carpet) {background:conic-gradient(#4c3a63 25%,#8d71ab 0 50%,#4c3a63 0 75%,#8d71ab 0) 0 0/24px 24px;border-color:#e1c0d0;}
+:is(.decor-swatch[data-item=bullion],#cat-view[data-shop-rug=bullion] .room-carpet) {background:repeating-radial-gradient(ellipse,#2c272a 0 16px,#c29a52 17px 18px,#2c272a 19px 24px);border-color:#e8c77d;}
+.shop-decor-wall,.shop-decor-light {display:none;pointer-events:none;position:absolute;}
+#cat-view[data-shop-light] .room-arcade-lamp,#cat-view[data-shop-wall] .room-pennant {display:none;}
+#cat-view[data-shop-light] .shop-decor-light{display:block;right:13%;top:26%;width:7%;height:13%;border-radius:50%;}
+:is(.decor-swatch[data-item=amber],#cat-view[data-shop-light=amber] .shop-decor-light){background:linear-gradient(110deg,#8b5434,#fbdb8b 48%,#ac7545);filter:drop-shadow(0 0 4px #f8c56d);clip-path:polygon(25% 7%,73% 7%,98% 56%,58% 56%,58% 92%,75% 92%,75% 98%,26% 98%,26% 92%,44% 92%,44% 56%,2% 56%);}
+#cat-view[data-shop-light=amber] .room-dresser::before{display:none;}
+:is(.decor-swatch[data-item=mint],#cat-view[data-shop-light=mint] .shop-decor-light){background:linear-gradient(90deg,transparent 35%,#d1ff9d 36% 63%,transparent 64%),linear-gradient(180deg,transparent 21%,#58ca7c 22% 76%,transparent 77%);filter:drop-shadow(0 0 6px #bdf6a0);}
+:is(.decor-swatch[data-item=rose],#cat-view[data-shop-light=rose] .shop-decor-light){background:radial-gradient(circle,#ffe1d8 10%,#f590ae 44%,#ae647b 65%,transparent 66%);filter:drop-shadow(0 0 6px #f8a6c2);}
+#cat-view[data-shop-wall] .shop-decor-wall {display:block;right:27%;top:13%;width:12%;height:22%;border:2px solid #8a693b;box-shadow:0 2px 3px #38574175;}
+:is(.decor-swatch[data-item=poster],#cat-view[data-shop-wall=poster] .shop-decor-wall){background:linear-gradient(#544b3e,#544b3e) 50% 20%/75% 10% no-repeat,repeating-linear-gradient(#efe3ba 0 4px,#796855 5px 6px) center 65%/75% 51% no-repeat,#e6d9aa;}
+:is(.decor-swatch[data-item=moon],#cat-view[data-shop-wall=moon] .shop-decor-wall){background:radial-gradient(ellipse at 60% 41%,#3d4c51 0 20%,transparent 22%),radial-gradient(ellipse at 46% 52%,#f2cd77 0 31%,#34454c 34%);}
+:is(.decor-swatch[data-item=hiss],#cat-view[data-shop-wall=hiss] .shop-decor-wall){background:linear-gradient(#e9d297,#e9d297) center/50% 10% no-repeat,linear-gradient(90deg,transparent 26%,#e9d297 27% 37%,transparent 38% 61%,#e9d297 62% 72%,transparent 73%) center/82% 61% no-repeat,#654d58;}
+#cat-view[data-shop-rug] .room-carpet {border-width:3px;}
+@media (min-width:761px) and (max-width:1100px){
+ .shop-card{grid-template-columns:21px minmax(0,1fr) max-content;padding:4px;}
+ .shop-buy{padding-inline:4px!important;}
+}
+
+.paws-earn-rules summary {min-height:44px;align-content:center;color:#ecdebd;cursor:pointer;}
+.paws-earn-rules p {margin:0 0 2px;color:#d4c7a8;font-size:11px;}
+.paws-earn-rules summary:focus-visible {outline:2px solid #d5efae;outline-offset:3px;}
+#paws-total,#idle-banked{overflow-wrap:anywhere;min-width:0;max-width:100%;}

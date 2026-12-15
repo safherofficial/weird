@@ -8,7 +8,7 @@
 .gotchi-tabs button:focus-visible {outline:2px solid #d5efae;outline-offset:2px}
 .forge-pane {margin-block:14px 28px;border:1px solid #795f45;border-radius:13px;background:#1a1e19;overflow:hidden}
 .forge-pane .forge-head {padding:14px 18px;border-bottom:1px solid #66533e;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#22281f}
-.forge-head h1 {margin:0;color:var(--ink);font:850 clamp(20px,4vw,27px)/1.1 var(--sans);letter-spacing:-.04em}
+.forge-head h2 {margin:0;color:var(--ink);font:850 clamp(20px,4vw,27px)/1.1 var(--sans);letter-spacing:-.04em}
 .forge-head p {margin:4px 0 0;color:var(--muted);font-size:13px}
 .forge-head .forge-closed {border:1px solid #af885c;border-radius:4px;color:#ffe4b9;padding:5px 8px;font:700 11px/1.25 var(--mono);letter-spacing:.06em}
 .forge-pane iframe {display:block;width:100%;height:clamp(580px,78dvh,930px);border:0;background:#131915}
@@ -20,3 +20,21 @@
  .forge-pane .forge-head {padding:10px 11px}
  .forge-pane iframe {height:clamp(550px,82dvh,800px)}
 }
+#cat-view[data-action] #portrait { animation: gotchi-bob .42s ease-in-out 2 alternate; }
+#cat-view[data-action="water"] #portrait { animation: gotchi-drink .5s ease-in-out 2 alternate; }
+#cat-view[data-action="clean"] #portrait { animation: gotchi-groom .22s ease-in-out 4 alternate; }
+#cat-view[data-action="play"] #portrait { animation: gotchi-jump .36s ease-in-out 2 alternate; }
+#cat-view[data-asleep="true"] #portrait { filter: brightness(.8); }
+#cat-view[data-health="warning"] #portrait { filter:saturate(.68); }
+#cat-view[data-health="critical"] #portrait { filter:saturate(.3) brightness(.77); }
+#restart-life[hidden] {display:none!important}
+#open-create,#restart-life{min-height:44px}
+@keyframes gotchi-bob {to{transform:translateY(4%) scaleX(1.05) scaleY(.95)}}
+@keyframes gotchi-drink {to{transform:translateY(8%) rotate(-7deg)}}
+@keyframes gotchi-groom {to{transform:translateX(4%) rotate(5deg)}}
+@keyframes gotchi-jump {to{transform:translateY(-13%) scale(.98)}}
+@media (prefers-reduced-motion:reduce){#cat-view[data-action] #portrait{animation:none!important}}
+#open-create,#restart-life{border:1px solid #798b62;border-radius:4px;padding:8px 13px;background:#d1dfae;color:#1b2315;font-weight:800;cursor:pointer}
+#open-create:hover,#restart-life:hover{background:#e5efcd}
+
+.local-save-note{margin:0 auto 6px;padding:0 6px;text-align:center;color:#e6d9bb;font:650 11px/1.35 var(--mono);}

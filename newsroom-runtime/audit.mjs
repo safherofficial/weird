@@ -20,7 +20,12 @@ async function checkAuxiliary(dir){
   if(entry.isFile()&&entry.name.endsWith('.html'))assert.ok(noindex(await readFile(file,'utf8')),'indexable auxiliary page '+file);
  }
 }
-for(const dir of ['community/after-hours','community/gotchi','forge-208986f3c13c44f7fc574be9'])await checkAuxiliary(join(root,dir));
+await checkAuxiliary(join(root,'community/after-hours'));
+assert.ok(noindex(await readFile(join(root,'community/gotchi/character-forge.html'),'utf8')),'embedded Forge must not be indexed separately');
+await assert.rejects(stat(join(root,'forge-208986f3c13c44f7fc574be9')),{code:'ENOENT'});
+await assert.rejects(stat(join(root,'community/gotchi/gotchi-collection.json')),{code:'ENOENT'});
+const club=await readFile(join(root,'community/index.html'),'utf8');
+assert.doesNotMatch(club,/Play (?:is )?coming soon/i);
 assert.ok(noindex(await readFile(join(root,'404.html'),'utf8')),'404 should not be indexed');
 assert.equal(await readFile(join(root,'robots.txt'),'utf8'),'User-agent: *\nAllow: /\nSitemap: '+canonical+'sitemap.xml\n');
 const sitemap=await readFile(join(root,'sitemap.xml'),'utf8');
