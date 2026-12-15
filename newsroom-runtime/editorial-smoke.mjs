@@ -22,6 +22,8 @@ export async function testEditorialPages(browser) {
     await cp('_site/assets/share.js',join(temp,'assets','share.js'));
     await cp('_site/assets/archive.js',join(temp,'assets','archive.js'));
     await cp('_site/assets/newsroom-preview.jpg',join(temp,'assets','newsroom-preview.jpg'));
+    await mkdir(join(temp,'community','after-hours'),{recursive:true});
+    await cp('_site/community/after-hours/club-desktop.webp',join(temp,'community','after-hours','club-desktop.webp'));
     execFileSync('python3',['-c',`import json, sys
 from pathlib import Path
 from ct.test_publish import PublicationGateTests

@@ -193,6 +193,9 @@ try {
     assert.equal(await page.locator('#author-'+id+' img').getAttribute('src'), '../assets/editorial/'+id+'-portrait.webp');
   }
   assert.equal(await page.locator('#author-cope img').count(),0);
+  assert.equal(await page.locator('#author-cope .cat-seat').textContent(),'?');
+  assert.equal(await page.locator('#author-cope a').getAttribute('href'),'../recruitment/');
+  for(const id of ['boss','wick','byte'])assert.equal(await page.locator('#author-'+id+' .cat-beat').count(),1);
   const homeSource = await (await page.request.get(origin)).text();
   assert.ok(!homeSource.includes('assets/editorial/'), 'Editorial renders leaked into the homepage');
   for (const id of ['boss','wick','byte']) assert.ok(homeSource.includes('./assets/portraits/'+id+'.webp'));

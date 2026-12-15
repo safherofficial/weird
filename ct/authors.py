@@ -72,7 +72,7 @@ def roster(articles):
     cards=[]
     for p in AUTHORS:
         if p["id"] not in ACTIVE:
-            cards.append('<article class="cat-profile" id="author-cope"><div class="cat-profile-copy"><p class="cat-role">DESK 04 · COMMUNITY</p><h3>Seat open</h3><p>'+e(p["bio"])+'</p><a href="../recruitment/">Read the notice ↗</a></div></article>')
+            cards.append('<article class="cat-profile" id="author-cope"><span class="cat-avatar signature cat-seat" aria-hidden="true">?</span><div class="cat-profile-copy"><p class="cat-role">DESK 04 · COMMUNITY</p><h3>Seat open</h3><p>'+e(p["bio"])+'</p><a href="../recruitment/">Read the notice ↗</a></div></article>')
             continue
         stories=[a for a in articles if a["author_id"]==p["id"]][:3]
         links="".join(f'<li><a href="articles/{a["slug"]}/">{e(a["headline"])} ↗</a></li>' for a in stories)
