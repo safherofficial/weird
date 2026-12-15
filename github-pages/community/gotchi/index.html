@@ -5,12 +5,16 @@
 <link rel="canonical" href="https://hisswire.xyz/community/gotchi/">
 <meta property="og:url" content="https://hisswire.xyz/community/gotchi/"><meta property="og:site_name" content="HISSWIRE"><meta name="application-name" content="HISSWIRE">
 <meta property="og:title" content="GOTCHI &amp; Character Forge — HISSWIRE"><meta property="og:description" content="Make a cat. Download it. Play for free in its room.">
-<meta property="og:image" content="https://hisswire.xyz/assets/social/community.png"><meta name="twitter:card" content="summary_large_image">
-<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=club-enamel-2"><link rel="stylesheet" href="./gotchi-tabs.css?v=free-release-1"><link rel="stylesheet" href="./pocket-room.css?v=1"><link rel="stylesheet" href="./pocket-wide.css?v=colony-1"><link rel="stylesheet" href="./laser-arcade.css?v=1"><link rel="stylesheet" href="./pocket-furnishings.css?v=1"><link rel="stylesheet" href="./pocket-drawer.css?v=colony-1"><link rel="stylesheet" href="./pocket-overlay.css?v=free-release-1"><script defer src="./gotchi-tabs.js?v=free-release-1"></script><script type="module" src="./gotchi-free.mjs?v=free-release-1"></script><script defer src="./pocket-controls.js?v=colony-1"></script></head>
+<meta property="og:image" content="https://hisswire.xyz/assets/social/community-club.png"><meta name="twitter:card" content="summary_large_image">
+<title>GOTCHI · HISSWIRE After Hours</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="./gotchi.css?v=club-enamel-2"><link rel="stylesheet" href="./gotchi-tabs.css?v=free-release-1"><link rel="stylesheet" href="./pocket-room.css?v=1"><link rel="stylesheet" href="./pocket-wide.css?v=colony-1"><link rel="stylesheet" href="./laser-arcade.css?v=1"><link rel="stylesheet" href="./pocket-furnishings.css?v=1"><link rel="stylesheet" href="./pocket-drawer.css?v=colony-1"><link rel="stylesheet" href="./pocket-overlay.css?v=free-release-1"><link rel="stylesheet" href="./gotchi-backup.css?v=1"><script defer src="./gotchi-tabs.js?v=backup-1"></script><script type="module" src="./gotchi-free.mjs?v=backup-1"></script><script defer src="./pocket-controls.js?v=colony-1"></script></head>
 <body>
 <header class="mast"><a class="wordmark" href="../../"><b aria-hidden="true">H.</b><span>HISSWIRE<small>The trenches gazette</small></span></a><a class="back" href="../#after-hours">← After Hours</a></header>
 <main id="gotchi-hub"><h1 class="sr">GOTCHI &amp; Character Forge</h1>
-  <p class="local-save-note">Your cats and progress are saved on this browser only.</p>
+  <div class="save-tools">
+    <p class="local-save-note">Saves stay in this browser.</p>
+    <button id="open-backup" type="button" aria-haspopup="dialog" aria-controls="backup-dialog" disabled>Backup / Restore</button>
+    <p id="backup-result" role="status"></p>
+  </div>
   <div id="gotchi-tabs" class="gotchi-tabs" role="tablist" aria-label="GOTCHI mode">
     <button id="gotchi-tab-play" type="button" role="tab" aria-selected="true" aria-controls="gotchi-play-panel"><strong>Play</strong><small>Your cats</small></button>
     <button id="gotchi-tab-forge" type="button" role="tab" aria-selected="false" aria-controls="forge-panel" tabindex="-1"><strong>Create</strong><small>Character Forge</small></button>
@@ -120,6 +124,31 @@
       <button type="button" id="idle-claim" aria-disabled="true" hidden>Nothing to claim</button>
       <p id="points-feedback" role="status" aria-atomic="true"></p>
       <button type="button" id="see-room">Back to game <span aria-hidden="true">↗</span></button>
+    </div>
+  </dialog>
+  <dialog id="backup-dialog" class="save-dialog" aria-labelledby="backup-title">
+    <div class="save-head">
+      <div><small>GOTCHI / LOCAL SAVES</small><h2 id="backup-title">Backup / Restore</h2></div>
+      <button id="close-backup" type="button" aria-label="Close Backup / Restore" autofocus>×</button>
+    </div>
+    <div class="save-body">
+      <p>Keep one file with your cats, room décor, Pawprints and game progress. Nothing is uploaded.</p>
+      <button id="backup-download" type="button">Download backup</button>
+      <form id="backup-form">
+        <h3>Restore from a file</h3>
+        <label for="backup-file">Choose a GOTCHI backup (.json)</label>
+        <input id="backup-file" type="file" accept=".json,application/json" aria-describedby="backup-file-hint">
+        <p id="backup-file-hint">A Forge design file only contains one design and cannot restore a game.</p>
+        <section id="backup-summary" hidden aria-label="Backup contents">
+          <strong id="backup-file-info"></strong>
+          <p id="backup-points-info"></p><ul id="backup-cat-list"></ul>
+        </section>
+        <label id="backup-warning" hidden><input type="checkbox" id="backup-overwrite">
+          <span>Replace the saves in this browser. Download your current backup first if you want to keep it.</span>
+        </label>
+        <button id="backup-confirm" type="submit" disabled>Restore backup</button>
+      </form>
+      <p id="backup-status" role="status" aria-atomic="true"></p>
     </div>
   </dialog>
   <section id="forge-panel" class="forge-pane" role="tabpanel" aria-labelledby="gotchi-tab-forge" tabindex="0" hidden>

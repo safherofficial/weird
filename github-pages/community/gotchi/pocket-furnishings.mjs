@@ -1,6 +1,6 @@
 import {items,slots} from './pawprints.mjs';
-import {readCats,collectionKey,locked} from './cat-save.mjs';
-import {blank,loadColony,settleColony,due,claimColony,queueReward,changeRoom} from './colony-ledger.mjs';
+import {readCats,collectionKey,locked} from './cat-save.mjs?v=backup-1';
+import {blank,loadColony,settleColony,due,claimColony,queueReward,changeRoom} from './colony-ledger.mjs?v=backup-1';
 export const colonyKey=collectionKey+':pawprints-colony:2';
 export function bankBirth(id){
  try{const row=JSON.parse(localStorage.getItem(colonyKey))?.banks?.[id];return row?.since;}catch{return null;}

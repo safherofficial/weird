@@ -1,12 +1,13 @@
-import {readCats,collectionKey,selectedCat,selectCat} from './cat-save.mjs';
+import {readCats,collectionKey,selectedCat,selectCat} from './cat-save.mjs?v=backup-1';
 import {makeCat,readCat,care,rates} from './care-engine.mjs';
 import {installRoom} from './pocket-room.mjs?v=colony-1';
 
 import {stages,readArcade,finishRun,formatRun} from './laser-arcade.mjs';
 
-import {installFurnishings,bankBirth} from './pocket-furnishings.mjs?v=pocket-ux-1';
+import {installFurnishings,bankBirth} from './pocket-furnishings.mjs?v=backup-1';
 
 import {installPocketOverlay} from './pocket-overlay.mjs?v=2';
+import {installBackup} from './gotchi-backup.mjs?v=1';
 
 const $ = id => document.getElementById(id);
 const play = $('play-panel'), portrait = $('portrait'), display=$('cat-view');
@@ -154,7 +155,7 @@ $('exit-shift').onclick=closeArcade;
 $('shift-picker').onchange=event=>{choose(Number(event.target.value));arcadeSummary();};
 $('default-shift').onchange=event=>{choose(Number(event.target.value));arcadeSummary();};
 $('replay-shift').onclick=()=>room.use('play');
-document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('pocket-menu').open)return;if(room.running)room.stop();else if(!play.hidden)closeArcade();});
+document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('pocket-menu').open||$('backup-dialog').open)return;if(room.running)room.stop();else if(!play.hidden)closeArcade();});
 for(const button of document.querySelectorAll('[data-steer]'))button.onclick=()=>{
  $('pocket-screen').dispatchEvent(new KeyboardEvent('keydown',{key:button.dataset.steer}));
 };
@@ -171,6 +172,8 @@ const overlay=installPocketOverlay({
 });
 document.addEventListener('gotchi:tab',event=>{if(event.detail===1)overlay.close();});
 $('menu-create').onclick=()=>overlay.close(false,()=>$('open-create').click());
+installBackup({pause:paused=>room.pauseForMenu(paused)});
+$('open-backup').disabled=false;
 addEventListener('focus',refresh);
 document.addEventListener('gotchi:room-state',paint);
 setInterval(()=>{if(!document.hidden)paint();},15e3);

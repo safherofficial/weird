@@ -1,5 +1,5 @@
 import {loadWallet,pending,INTERVAL,earnIdle,earnActive,furnish} from './pawprints.mjs';
-import {idOK} from './cat-save.mjs';
+import {idOK} from './cat-save.mjs?v=backup-1';
 const safe=(number)=>Number.isSafeInteger(number)&&number>0?number:0;
 const add=(a,b)=>Math.min(Number.MAX_SAFE_INTEGER,safe(a)+safe(b));
 export const blank=()=>({v:2,balance:0,banks:{}});

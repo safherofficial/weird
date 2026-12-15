@@ -9,7 +9,7 @@
       tab.tabIndex = active ? 0 : -1;
       document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
     }
-    if (index === 1 && !frame.hasAttribute('src')) frame.setAttribute('src', './character-forge.html?v=free-release-1');
+    if (index === 1 && !frame.hasAttribute('src')) frame.setAttribute('src', './character-forge.html?v=backup-1');
     document.dispatchEvent(new CustomEvent('gotchi:tab',{detail:index}));
     if (focus) tabs[index].focus();
   }

@@ -68,6 +68,22 @@ export async function testPocketControls(browser, origin) {
       return x.saveCat({id:'4'.repeat(64),name:'Fourth',portrait:x.readCats()[0].portrait});
     });
     assert.equal(result.status,'limit');
+    await page.locator('#open-backup').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#backup-download').click()]);
+    const {readFile}=await import('node:fs/promises');
+    const data=await readFile(await download.path());
+    const backup=JSON.parse(data.toString('utf8'));
+    assert.equal(backup.format,'hisswire-gotchi-backup');
+    assert.equal(backup.payload.cats.length,3);
+    assert.equal(backup.payload.pawprints.balance,9);
+    await page.locator('#backup-file').setInputFiles({name:'gotchi-save.json',mimeType:'application/json',buffer:data});
+    await page.locator('#backup-status').filter({hasText:'Backup verified'}).waitFor();
+    assert.ok(await page.locator('#backup-confirm').isDisabled());
+    await page.locator('#backup-overwrite').check();
+    await page.locator('#backup-confirm').click();
+    await page.locator('#backup-result').filter({hasText:'Backup restored.'}).waitFor();
+    await text('cat-name','Wick');
+
     assert.deepEqual(outbound,[],'GOTCHI and Forge must not make off-site network requests');
     assert.deepEqual(errors,[]);
   } finally {await page.close();}

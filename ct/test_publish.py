@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from ct.publish import validate,publish,SECTIONS,safe_url
+from ct.editions import checksum
 from ct.engine import allowed_request
 from ct.authors import AUTHORS, BY_ID, validate_registry
 
@@ -166,6 +167,11 @@ class PublicationGateTests(unittest.TestCase):
         a["sources"]=[dict(a["sources"][1],kind="primary",access="inspected")]
         a["paragraphs"][0]["sources"]=[self.report]
         a["paragraphs"].append(dict(kind="UNKNOWN",text="The fictional test has no field observations."))
+        a.update(share_text="A closer look at the synthetic fixture.",
+                 edition=dict(thread="fixture",chain="solana",project="example",format="anatomy",
+                              watch_next="Check the published release record for a change.",
+                              check_on=None,follows=None,origins=[1],checked_by="boss"))
+        a["edition"]["checksum"]=checksum(a)
         return a
 
     def test_automated_primary_source_without_x(self):
@@ -210,11 +216,15 @@ class PublicationGateTests(unittest.TestCase):
         a["sources"].append(dict(url=cite,label="Second fixture record",observed_at=a["reviewed_at"],
                                  kind="primary",access="inspected"))
         a["paragraphs"][0]["sources"].append(cite)
+        a["edition"]["thread"]="fixture-rug"
+        a["edition"]["origins"]=[1,2]
+        a["edition"]["checksum"]=checksum(a)
         return a
 
     def test_automated_community_and_documented_rug_route_only_to_their_desks(self):
         community=self.automated()
         community.update(section="community",slug="fixture-community")
+        community["edition"]["checksum"]=checksum(community)
         rug=self.auto_rug()
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -260,6 +270,7 @@ class PublicationGateTests(unittest.TestCase):
     def test_historical_system_approval_preserves_provenance(self):
         record = self.automated()
         record["reviewer"] = "WEIRD Editorial System"
+        record["edition"]["checksum"]=checksum(record)
         self.assertEqual(validate([record], self.now), [record])
         record["approval"] = "APPROVED"
         with self.assertRaises(ValueError):
@@ -267,6 +278,7 @@ class PublicationGateTests(unittest.TestCase):
 
     def test_auto_no_desk_duplication_or_static_anchor_collision(self):
         other=self.automated();other.update(section="community",slug="fixture-community")
+        other["edition"]["checksum"]=checksum(other)
         with self.assertRaisesRegex(ValueError,"across desks"):
             validate([self.automated(),other],self.now)
         with tempfile.TemporaryDirectory() as d:

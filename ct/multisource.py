@@ -9,10 +9,10 @@ HOUR=3600
 WINDOW=72*HOUR
 TRACKING={"fbclid","gclid","ref","utm_source","utm_medium","utm_campaign","utm_content","utm_term"}
 HOSTS={"api.stackexchange.com","api.github.com","hn.algolia.com"}
-RELEVANCE=re.compile(r"solana|memecoin|meme coin|pump\.fun|\bspl\b|\bagave\b",re.I)
+RELEVANCE=re.compile(r"\bnfts?\b|metaplex|solana|memecoin|meme coin|pump\.fun|\bspl\b|\bagave\b",re.I)
 SECURITY=re.compile(r"exploit|hack|rug pull|fraud|stolen|compromis|allegation|insider",re.I)
 MARKETS=re.compile(r"memecoin|meme coin|liquidity|market|volatility|trading|price",re.I)
-TECH=re.compile(r"protocol|release|token|transaction|blockchain|solana|ethereum|bridge|governance|validator|launchpad|stablecoin|defi",re.I)
+TECH=re.compile(r"\bnfts?\b|metaplex|arbitrum|polygon|protocol|release|token|transaction|blockchain|solana|ethereum|bridge|governance|validator|launchpad|stablecoin|defi",re.I)
 def canonical(value):
     if not isinstance(value,str) or len(value)>2000 or any(ord(c)<33 for c in value) or "\\" in value:return None
     try:
@@ -35,11 +35,20 @@ def stamp(value):
         return int(parsed.timestamp()) if parsed.tzinfo else None
     except (AttributeError,ValueError,TypeError):return None
 
+POLICY=re.compile(r"\b(?:votes?|voted|ballot|governance|proposals?|ratif\w*|referendum|denies|retract\w*|correction|reversal|postpone\w*|deadlines?)\b",re.I)
+PRODUCT=re.compile(r"\b(?:deploy\w*|changelog|upgrade\w*|protocol|permission\w*|validator\w*|patch\w*|sdk|api|rollout|integrat\w*|release[sd]?)\b",re.I)
+TAPE=re.compile(r"\b(?:liquidity|price[sd]?|spread|slippage|volumes?|rall(?:y|ied)|plung\w*|volatility|outflows?|inflows?|perps?|delist\w*|settlement|dump\w*|surge[sd]?)\b",re.I)
+
 def route(title,source):
     if SECURITY.search(title):return "rug-report","boss","Security claim requires evidence and human review"
-    if source=="release" or TECH.search(title):return "breaking-trenches","byte","Protocol and ecosystem developments"
+    if source=="release":return "breaking-trenches","byte","Check release scope and rollout"
+    if POLICY.search(title) and not re.search(r"\b(?:perps?|delist\w*|settlement)\b",title,re.I):
+        return "breaking-trenches","boss","Compare the claim to the decision and its conditions"
+    if TAPE.search(title):return "breaking-trenches","wick","Check the move against the timestamped market record"
+    if PRODUCT.search(title):return "breaking-trenches","byte","Trace the actual user action and its limit"
     if MARKETS.search(title):return "breaking-trenches","wick","Market narrative, not trading advice"
-    return "community","cope","Community discussion, not verified consensus"
+    if TECH.search(title):return "breaking-trenches","byte","Check the mechanism before assignment"
+    return "community","boss","Check the public claim before describing a wider trend"
 
 def row(source,item,now):
     kind=source["kind"]
@@ -61,11 +70,18 @@ def row(source,item,now):
     if not url or not title or published is None or not 0<=now-published<=WINDOW:return None
     # Release context matters even when its tag is the only title.
     context=title+" "+url+" "+source["id"]
-    desk,persona,reason=route(context,kind)
+    desk,persona,reason=route(title,kind)
     # This score is a relevance/freshness triage score, not a measured popularity index.
     niche=bool(RELEVANCE.search(context))
     score=(50 if niche else 25)+(30 if now-published<=24*HOUR else 15)+(20 if kind=="release" else 0)
-    return dict(id=hashlib.sha256(url.encode()).hexdigest(),source_id=source["id"],platform=source["platform"],source_kind=kind,url=url,title=title,author=plain(author) or None,published_at=published,observed_at=now,event_at=None,metrics={metric_name:metric} if metric_name and isinstance(metric,int) and not isinstance(metric,bool) else {},x_engagement=None,triage_score=score,triage_basis="relevance/freshness/source type only",suggested_section=desk,suggested_author=persona,reason=reason,status="LEAD_ONLY",needs_corroboration=True)
+    result=dict(id=hashlib.sha256(url.encode()).hexdigest(),source_id=source["id"],platform=source["platform"],source_kind=kind,url=url,title=title,author=plain(author) or None,published_at=published,observed_at=now,event_at=None,metrics={metric_name:metric} if metric_name and isinstance(metric,int) and not isinstance(metric,bool) else {},x_engagement=None,triage_score=score,triage_basis="relevance/freshness/source type only",suggested_section=desk,suggested_author=persona,reason=reason,status="LEAD_ONLY",needs_corroboration=True)
+    if kind=="release":
+        parts=urlsplit(url)
+        repo=next((repo for repo in source["repositories"] if parts.hostname=="github.com" and parts.path.startswith("/"+repo+"/releases/")),None)
+        if not repo:return None
+        result["release"]={"repository":repo,"tag":plain(item.get("tag_name")) or None,
+                           "access":"metadata only","deployment_verified":False}
+    return result
 
 def validate_registry(config):
     if not isinstance(config,dict) or not isinstance(config.get("automated"),list):raise ValueError("Invalid source registry")

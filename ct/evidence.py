@@ -7,9 +7,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 if __package__:
     from .multisource import canonical
+    from .assignments import assignment
     from .authors import BY_ID
 else:
     from multisource import canonical
+    from assignments import assignment
     from authors import BY_ID
 
 WEIGHTS={"attention":25,"relevance":25,"evidence":20,"cross_platform":15,"freshness":10,"satire":5}
@@ -94,6 +96,7 @@ def build_brief(packs,as_of,automatic=None):
     # Only exact canonical URLs can bind automatic leads to curated events.
     # No fuzzy text matching or inferred shared event from keyword similarity.
     for p in ranked:
+        p["assignment"]=assignment(p["author_id"],p["id"],p["headline"])
         keys={url_key(s["url"]) for s in p["sources"]}
         p["matching_automatic_leads"]=[{"url":r["url"],"source_id":r["source_id"]} for r in (automatic or []) if url_key(r.get("url")) in keys]
     ranked.sort(key=lambda p:(-p["score_floor"],p["evidence_age_days"],p["id"]))

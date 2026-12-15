@@ -27,7 +27,8 @@ export async function polishReaderPages(out,routes){
       landmark=id??'reader-start';
       return tag.slice(0,-1)+(id?'':' id="reader-start"')+(/\btabindex=/.test(tag)?'':' tabindex="-1"')+'>';
     });
-    if(landmark)html=html.replace(/<body\b[^>]*>/,tag=>tag+`<a class="skip-reader" href="#${landmark}">Skip to content</a>`);
+    const hasLandmarkSkip=landmark&&html.includes('class="skip" href="#'+landmark+'"');
+    if(landmark&&!hasLandmarkSkip)html=html.replace(/<body\b[^>]*>/,tag=>tag+`<a class="skip-reader" href="#${landmark}">Skip to content</a>`);
     if(key.startsWith('breaking-trenches/articles/')&&html.includes('id="receipts"')){
       const jump='<nav class="reader-jumps" aria-label="Article quick links"><a href="#story">Read the story</a><a href="#receipts">Jump to receipts</a></nav>';
       html=html.replace(/(<header class="wire-article-header">[\s\S]*?)(<\/header>)/,'$1'+jump+'$2');

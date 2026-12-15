@@ -1,4 +1,4 @@
-import {saveCat,readCats,CAT_LIMIT,collectionKey} from './cat-save.mjs';
+import {saveCat,readCats,CAT_LIMIT,collectionKey} from './cat-save.mjs?v=backup-1';
 
 const $ = id => document.getElementById(id);
 const levels = [

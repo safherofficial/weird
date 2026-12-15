@@ -22,7 +22,8 @@ def render_archive(articles,site):
     for a in articles:
         date=archive_date(a)
         # Search is intentionally limited to the public headline, dek and metadata.
-        cards.append(f'<article class="archive-item" data-author="{e(a["author_id"],quote=True)}" data-topic="{e(a["topic"],quote=True)}" data-date="{date}" data-time="{e(a["published_at"],quote=True)}"><div class="archive-item-meta"><span>{e(a["topic"])}</span><time datetime="{e(a["published_at"],quote=True)}">{date}</time></div><h2><a href="../articles/{e(a["slug"])}/">{e(a["headline"])}</a></h2><p>{e(a["dek"])}</p><div class="archive-item-footer"><a href="../#author-{e(a["author_id"])}">{e(a["byline"])}</a><a href="../articles/{e(a["slug"])}/">READ DISPATCH ↗</a></div></article>')
+        status=f'<span>{e(a["updates"][-1]["status"])}</span>' if a.get("updates") else ""
+        cards.append(f'<article class="archive-item" data-author="{e(a["author_id"],quote=True)}" data-topic="{e(a["topic"],quote=True)}" data-date="{date}" data-time="{e(a["published_at"],quote=True)}"><div class="archive-item-meta"><span>{e(a["topic"])}</span><time datetime="{e(a["published_at"],quote=True)}">{date}</time>{status}</div><h2><a href="../articles/{e(a["slug"])}/">{e(a["headline"])}</a></h2><p>{e(a["dek"])}</p><div class="archive-item-footer"><a href="../#author-{e(a["author_id"])}">{e(a["byline"])}</a><a href="../articles/{e(a["slug"])}/">READ DISPATCH ↗</a></div></article>')
     count=len(cards)
     summary=f"{count} published dispatch"+("es" if count!=1 else "")
     empty='<div class="archive-empty"><h2>No approved articles yet.</h2><p>The archive will fill when stories clear editorial review. Research leads are not published articles.</p><a href="../#source-watch">Explore Source Watch ↗</a></div>' if not cards else ""

@@ -1,4 +1,4 @@
-var a=t=>document.getElementById(t),E=a("stage"),O=a("pins"),o=a("station"),r=a("station-content"),v=a("scene-status"),s,h,d,y,g=0,C=!1,u=0,N={billiards:["01 / GAMES ROOM","Billiards",async()=>(await import("./chunks/billiards-52DBKQAF.js")).mountBilliards],water:["02 / PRIVATE WELLNESS","Private spa",async()=>(await import("./chunks/spa-fill-boss.js")).mountSpaFill],cigar:["03 / HUMIDOR","Cigar Room",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCigar3D],catnip:["04 / GREEN ROOM","CATNIP",async()=>(await import("./chunks/cigar-3d-pickup.js")).mountCatnip3D]};function R(){d?.(!1),++u;let t=h;h=null;try{typeof t=="function"&&t()}finally{r.replaceChildren()}}function L(t,e){let n=document.createElement("p");n.setAttribute("role",e),n.className="vault-copy",n.textContent=t,r.replaceChildren(n)}const deadline=(operation,ms)=>new Promise((resolve,reject)=>{
+var a=t=>document.getElementById(t),E=a("stage"),O=a("pins"),o=a("station"),r=a("station-content"),v=a("scene-status"),s,h,d,y,g=0,C=!1,u=0,N={billiards:["01 / GAMES ROOM","Billiards",async()=>(await import("./chunks/billiards-52DBKQAF.js")).mountBilliards],water:["02 / PRIVATE WELLNESS","Private spa",async()=>(await import("./chunks/spa-fill-boss.js")).mountSpaFill],cigar:["03 / HUMIDOR","Cigar Room",async()=>(await import("./chunks/cigar-3d-pickup.js?v=match-2")).mountCigar3D],catnip:["04 / GREEN ROOM","CATNIP",async()=>(await import("./chunks/cigar-3d-pickup.js?v=match-2")).mountCatnip3D]};function R(){d?.(!1),++u;let t=h;h=null;try{typeof t=="function"&&t()}finally{r.replaceChildren()}}function L(t,e){let n=document.createElement("p");n.setAttribute("role",e),n.className="vault-copy",n.textContent=t,r.replaceChildren(n)}const deadline=(operation,ms)=>new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>reject(new Error("Loading timed out")),ms);
  Promise.resolve(operation).then(resolve,reject).finally(()=>clearTimeout(timer));
 });
@@ -68,8 +68,9 @@ async function openVault(trigger){
 }
 async function showStationFilm(event){
  const spa=event.type==="club:spa-full";
- const tray=event.target,{kind,pause}=event.detail??{};
+ const tray=event.target,{kind,pause,session,hold}=event.detail??{};
  if(!o.open||(!spa&&!["cigar","joint","blunt"].includes(kind))||!tray.isConnected||d)return;
+ const matchCut=!spa&&typeof hold==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  const generation=++u,priorFocus=document.activeElement,oldScroll=o.scrollTop;
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const film=document.createElement("section");
@@ -78,6 +79,16 @@ async function showStationFilm(event){
  const loading=document.createElement("p");loading.className="screening-wait";
  loading.setAttribute("role","status");loading.textContent=spa?"Preparing BOSS’s soak…":"Preparing Afterglow…";
  r.append(film,loading);r.classList.add("screening-stack");
+ let resize;
+ function fit(next,duration){
+  if(!matchCut||!r.animate)return;
+  const from=r.getBoundingClientRect().height;
+  resize?.cancel();
+  const to=next.getBoundingClientRect().height;
+  if(to<1||Math.abs(to-from)<1)return;
+  resize=r.animate([{height:from+"px"},{height:to+"px"}],
+    {duration,easing:"cubic-bezier(.36,0,.2,1)",fill:"forwards"});
+ }
  let cleanup=null,visible=false,returning=false,timer=0,reserve=0;
  const valid=()=>generation===u&&o.open&&tray.isConnected;
  function restoreFocus(){
@@ -89,7 +100,7 @@ async function showStationFilm(event){
   if(generation!==u)return;
   ++u;d=null;clearTimeout(timer);clearTimeout(reserve);
   try{cleanup?.();}finally{
-   film.remove();loading.remove();
+   resize?.cancel();r.classList.remove("ember-cut");film.remove();loading.remove();
    tray.hidden=false;tray.inert=false;tray.classList.remove("screening-outgoing");
    r.classList.remove("screening-stack");o.classList.remove("screening-view");
    pause?.(false);
@@ -101,33 +112,43 @@ async function showStationFilm(event){
   if(!focus||!visible||reduced){dispose(focus);return;}
   if(returning)return;
   returning=true;clearTimeout(timer);film.inert=true;film.setAttribute("aria-hidden","true");
+  cleanup?.freeze?.();
+  const before=r.getBoundingClientRect().height;
   tray.hidden=false;tray.classList.add("screening-outgoing");tray.inert=true;
+  if(matchCut){r.style.height=before+"px";fit(tray,420);r.style.removeProperty("height")}
+  if(!spa)pause?.(false);
   requestAnimationFrame(()=>{
     if(!valid())return;
     tray.classList.remove("screening-outgoing");film.dataset.phase="leaving";
-    timer=setTimeout(()=>dispose(true),310);
+    timer=setTimeout(()=>dispose(true),matchCut?430:310);
   });
  }
  // Existing dialog close always disposes immediately; Escape returns to the tray.
  d=returnToTray;
- if(spa)pause?.(true); // Keep the full bath stable until the cinematic is ready.
+ if(matchCut){r.classList.add("ember-cut");hold()}
+ else pause?.(true);
+ tray.inert=true;
  function present(){
   if(!valid()||visible||returning)return;
-  clearTimeout(reserve);visible=true;loading.remove();tray.inert=true;pause?.(true);
+  clearTimeout(reserve);visible=true;loading.remove();tray.inert=true;if(!matchCut)pause?.(true);
   o.classList.add("screening-view");o.scrollTo({top:0,behavior:reduced?"instant":"smooth"});
   requestAnimationFrame(()=>{
    if(!valid()||returning)return;
    film.inert=false;film.removeAttribute("aria-hidden");
+   if(matchCut){
+    // Play immediately behind the live flame. Do not dissolve both layers into black.
+    fit(film,780);cleanup?.start?.();
+   }
    film.dataset.phase="showing";tray.classList.add("screening-outgoing");
-   const settle=()=>{if(!valid()||returning)return;tray.hidden=true;film.dataset.phase="shown";film.querySelector("button")?.focus({preventScroll:true});cleanup?.start?.();};
-   if(reduced)settle();else timer=setTimeout(settle,340);
+   const settle=()=>{if(!valid()||returning)return;if(matchCut)pause?.(true);tray.hidden=true;resize?.cancel();film.dataset.phase="shown";film.querySelector("button")?.focus({preventScroll:true});if(!matchCut)cleanup?.start?.();};
+   if(reduced)settle();else timer=setTimeout(settle,matchCut?800:340);
   });
  }
  try{
-  const mount=spa?(await deadline(import("./chunks/spa-boss.js"),8500)).mountSpaFilm:(await deadline(kind==="cigar"?import("./chunks/afterglow-cigar-byte-coated.js"):import("./chunks/afterglow-mouth-fit.js"),8500)).mountAfterglow;
+  const mount=spa?(await deadline(import("./chunks/spa-boss.js"),8500)).mountSpaFilm:(await deadline(kind==="cigar"?import("./chunks/afterglow-cigar-byte-coated.js?v=match-2"):import("./chunks/afterglow-mouth-fit.js?v=match-2"),8500)).mountAfterglow;
   if(!valid()||returning)return;
-  cleanup=mount(film,{kind,onClose:()=>returnToTray(),onReady:present,deferStart:true});
-  if(!visible)reserve=setTimeout(present,9000);
+  cleanup=mount(film,{kind,session,matchCut,onClose:()=>returnToTray(),onReady:present,deferStart:true});
+  if(!visible)reserve=setTimeout(()=>{if(matchCut)dispose(true);else present()},9000);
  }catch(error){
   if(generation===u){console.warn("Afterglow unavailable",error);dispose(true);}
  }
