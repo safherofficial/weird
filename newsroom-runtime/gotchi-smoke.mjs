@@ -91,4 +91,67 @@ export async function testPocketControls(browser, origin) {
     assert.equal(await page.locator('#needs-panel').isVisible(),false);
     assert.equal(await page.locator('#pad-next').isDisabled(),true);
   } finally { await page.close(); }
+  await testForgeFace(browser,origin);
+}
+
+async function testForgeFace(browser, origin) {
+  const page = await browser.newPage({viewport:{width:1100,height:840},reducedMotion:'reduce'});
+  const faults = [];
+  page.on('pageerror', err => faults.push(err.message));
+  try {
+    await page.addInitScript(() => {
+      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+      window.__mouthTestMode = 'delay';
+      Object.defineProperty(HTMLImageElement.prototype,'src',{
+        configurable:true, get:src.get, set(value) {
+          if (typeof value !== 'string' || !value.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAdYAAAFACAY')) {
+            return src.set.call(this,value);
+          }
+          if (window.__mouthTestMode === 'fail') {
+            queueMicrotask(() => this.dispatchEvent(new Event('error')));
+            return;
+          }
+          if (window.__mouthTestMode === 'delay') {
+            window.__releaseMouth = () => src.set.call(this,value);
+            return;
+          }
+          return src.set.call(this,value);
+        }
+      });
+    });
+    await page.goto(new URL('community/gotchi/character-forge.html',origin).href);
+    const view = page.locator('#view');
+    await view.locator('canvas').waitFor();
+    await page.waitForFunction(() => window.__releaseMouth && document.querySelector('#view').dataset.mouthState === 'loading');
+    const before = await view.screenshot();
+    await page.evaluate(() => { window.__mouthTestMode = 'pass'; window.__releaseMouth(); });
+    await page.waitForFunction(() => document.querySelector('#view').dataset.mouthState === 'ready');
+    const after = await view.screenshot();
+    assert.notDeepEqual(before,after,'The decoded mouth must render without a camera move');
+    await page.locator('#your-design summary').click();
+    await page.evaluate(() => { window.__mouthTestMode = 'fail'; });
+    await page.locator('#mouthStyle').selectOption('2');
+    await page.waitForFunction(() => { const p = document.querySelector('#view').dataset;return p.mouthStyle==='2'&&p.mouthState==='fallback'; });
+    assert.match(await page.locator('#status').innerText(),/classic mouth/i);
+    await page.evaluate(() => { window.__mouthTestMode = 'pass'; });
+    for (const style of ['1','2','3','4','5','6','7','8','9','10']) {
+      await page.locator('#mouthStyle').selectOption(style);
+      await page.waitForFunction(expected => { const p = document.querySelector('#view').dataset;return p.mouthStyle===expected&&p.mouthState==='ready'; },style);
+    }
+    await page.locator('#accessory').selectOption('visor');
+    for (const style of ['1','2','3','4','5']) {
+      await page.locator('#eyeStyle').selectOption(style);
+      const c = await page.evaluate(() => window.forgeConfig());
+      assert.equal(c.eyeStyle,style);
+      assert.equal(c.accessory,'visor','Changing eyes must not change cosmetic gear');
+      assert.equal(c.mouthStyle,'10');
+    }
+    const remixes=await page.evaluate(() => {
+      const button = document.querySelector('#remix-proxy');
+      return Array.from({length:250},() => {button.click(); return window.forgeConfig();});
+    });
+    assert.ok(remixes.every(c => /^[1-5]$/.test(c.eyeStyle) && /^(?:[1-9]|10)$/.test(c.mouthStyle) && c.body===1.25));
+    assert.deepEqual(faults,[]);
+    console.log('Verified Forge redraw on texture load, fallback and retry, all 10 mouths, eye independence and 250 remixes.');
+  } finally { await page.close(); }
 }
