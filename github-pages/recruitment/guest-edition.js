@@ -1,5 +1,5 @@
 (() => {
-  const studio = document.querySelector('.edition-studio');
+  const studio = document.querySelector('#writer-dialog');
   if (!studio) return;
   const form = studio.querySelector('form');
   const output = studio.querySelector('.edition-output');

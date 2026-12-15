@@ -131,11 +131,8 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await supported.getAttribute('aria-pressed'),'true');
   assert.match(await page.getByRole('status').filter({hasText:'BOSS'}).innerText(),/PRINT IT/);
-  await page.locator('.draft summary').click();
-  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}},configurable:true}));
-  await page.getByLabel('Your pitch for Desk 04').fill('A test pitch');
-  await page.getByRole('button',{name:'Copy pitch'}).click();
-  assert.match(await page.locator('.copy-status').innerText(),/Pitch selected/);
+  assert.equal(await page.locator('textarea:visible').count(),0);
+  assert.equal(await page.locator('#writer-dialog form.edition-form').count(),1);
   await page.getByRole('link',{name:'Take the newsroom desk',exact:true}).click();
   assert.equal(new URL(page.url()).hash,'#guest-edition');
   await page.locator('#writer-dialog').waitFor({state:'visible'});
@@ -151,9 +148,10 @@ try {
   assert.equal(await page.locator('#writer-count').innerText(),'4 words');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#writer-dialog').isVisible(),false);
+  assert.equal(await page.locator('textarea:visible').count(),0);
+  await page.getByRole('button',{name:'Enter POV'}).click();
   assert.match(await page.getByLabel('Your article',{exact:true}).inputValue(),/Second paragraph/);
-
-  await page.getByRole('button',{name:'Print my front page'}).click();
+  await page.getByRole('button',{name:'Print proof'}).click();
   await page.getByRole('link',{name:'Download PNG'}).waitFor();
   assert.match(await page.getByRole('link',{name:'Download full article'}).getAttribute('href'),/^blob:/);
   const xDraft=new URL(await page.getByRole('link',{name:/Apply with this card on X/}).getAttribute('href'));

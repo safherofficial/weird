@@ -1,5 +1,5 @@
 (() => {
-  const anchor = document.querySelector('.writer-anchor');
+  const anchor = document.querySelector('#writer-dialog');
   if (!anchor) return;
   const workspace = anchor.querySelector('.writer-workspace');
   const form = anchor.querySelector('.edition-form');
@@ -9,12 +9,15 @@
   const print = anchor.querySelector('.edition-output');
   const phase = anchor.querySelector('#writer-phase');
   const count = anchor.querySelector('#writer-count');
-  const focusButton = anchor.querySelector('#writer-focus');
+  const focusButton = document.querySelector('#writer-focus');
   const soundButton = anchor.querySelector('#writer-sound');
-  const dialog = document.querySelector('#writer-dialog');
-  const dialogBody = document.querySelector('#writer-dialog-body');
+  const dialog = anchor;
+  const unavailable = document.querySelector('#writer-unavailable');
   const closeButton = document.querySelector('#writer-close');
-  if (form.hidden) return;
+  if (form.hidden || typeof dialog.showModal !== 'function') {
+    if (unavailable) unavailable.hidden = false;
+    return;
+  }
   workspace.querySelector('.writer-command').hidden = false;
   workspace.querySelector('.writer-rail').hidden = false;
 
@@ -36,17 +39,15 @@
     focusButton.hidden = false;
     focusButton.addEventListener('click', () => {
       if (dialog.open) return;
-      dialogBody.append(workspace);
       try {
         dialog.showModal();
         closeButton.focus();
       } catch {
-        anchor.append(workspace);
+        if (unavailable) unavailable.hidden = false;
       }
     });
     closeButton.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
-      anchor.append(workspace);
       focusButton.focus({preventScroll:true});
     });
   }

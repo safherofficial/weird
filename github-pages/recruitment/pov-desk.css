@@ -1,5 +1,6 @@
 /* A viewport-sized diorama. The terminal is an ordinary, accessible editor. */
 #writer-dialog{--console-ground:#241812;--pov-ink:#e6e9cd;margin:0;padding:0;width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;border:0;background:#101611;color:var(--pov-ink);overflow:hidden}
+#writer-dialog:not([open]){display:none}
 #writer-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 #writer-dialog::backdrop{background:#0d120e}
 #writer-dialog .writer-dialog-bar{min-height:44px;background:#111713;border-bottom:1px solid #625746;padding:2px clamp(7px,2.1vw,30px);position:relative;z-index:5;gap:6px;flex-wrap:nowrap}
@@ -55,5 +56,4 @@
 .pov-proof-action{display:none}
 #writer-dialog .pov-proof-action{display:inline-flex;align-items:center;color:#241e11;background:#dcc488;border-color:#ecd499}
 #writer-dialog .pov-proof-action:hover{background:#ffdf99}
-#writer-dialog .writer-print>button{display:none}
 #writer-dialog .writer-print{margin-top:7px}

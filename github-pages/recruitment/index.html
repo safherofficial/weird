@@ -8,11 +8,11 @@
 <meta name="description" content="Desk 04 is open. Try a one-minute newsroom challenge, make your own front page, and apply by tagging @hisswire in a public X post.">
 <link rel="canonical" href="https://hisswire.xyz/recruitment/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./recruitment.css?v=newsroom-desk-1">
-<script defer src="./first-shift.js?v=1"></script>
-<script defer src="./guest-edition.js?v=2"></script>
-<script defer src="./writer-desk.js?v=1"></script>
-<link rel="stylesheet" href="./pov-desk.css?v=1">
+<link rel="stylesheet" href="./recruitment.css?v=pov-only-1">
+<script defer src="./first-shift.js?v=2"></script>
+<script defer src="./guest-edition.js?v=3"></script>
+<script defer src="./writer-desk.js?v=2"></script>
+<link rel="stylesheet" href="./pov-desk.css?v=2">
 <script defer src="./pov-desk.js?v=1"></script>
 
 <meta property="og:title" content="The Empty Chair | HISSWIRE">
@@ -43,7 +43,7 @@
       <p class="kicker">ONE DESK. ZERO OCCUPANTS.</p>
       <h1 id="seat-title">This seat<br>is empty<span>.</span></h1>
       <p class="standfirst">The next byline belongs to somebody from the trenches. Pull up the chair. One case file, three receipts, one headline.</p>
-      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">Skip to the pitch</a><a class="subtle-link" href="#guest-edition" data-pov-entry>Take the newsroom desk</a></nav>
+      <nav class="hero-actions" aria-label="Recruitment"><a class="cta" href="#first-shift">Start your first shift ↓</a><a class="subtle-link" href="#pitch-title">How to apply</a><a class="subtle-link" href="#guest-edition" data-pov-entry>Take the newsroom desk</a></nav>
     </div>
     <div class="notice" aria-hidden="true">
       <span class="thread"></span><span class="notice-id">HISSWIRE / DESK 04</span>
@@ -95,20 +95,6 @@
       <p class="kicker">03 / THE PITCH</p>
       <h2 id="pitch-title">Give us a story we’d open.</h2>
       <p>Show us an angle worth opening. Share a front-page card or link to a piece you’ve already written. No full article required for the application.</p>
-      <details class="draft" hidden>
-        <summary>Draft your pitch here</summary>
-        <label for="pitch-draft">Your pitch for Desk 04</label>
-        <textarea id="pitch-draft" rows="8" maxlength="4000" spellcheck="true" aria-describedby="draft-note">Headline:
-
-Angle and why it matters:
-
-Public sources (and what I couldn’t verify):
-
-Writing sample link:</textarea>
-        <p id="draft-note" class="state">This draft stays in this tab until you close or reload it.</p>
-        <button type="button" class="copy-pitch">Copy pitch</button>
-        <span class="copy-status" role="status"></span>
-      </details>
       <ol class="apply-steps">
         <li>Follow <strong>@hisswire</strong> on X.</li>
         <li>Publish a <strong>public post</strong> that tags <strong>@hisswire</strong> in the text. Attach your Candidate Edition card or include a public link to your writing.</li>
@@ -116,7 +102,6 @@ Writing sample link:</textarea>
       <div class="apply-actions">
         <a class="cta" id="apply-post" href="https://twitter.com/intent/tweet?text=I%E2%80%99m+applying+for+Desk+04+at+%40hisswire.&amp;url=https%3A%2F%2Fhisswire.xyz%2Frecruitment%2F" target="_blank" rel="noopener noreferrer" aria-describedby="apply-note">Write your application post on X ↗</a>
         <a class="template" href="__OFFICIAL_X_PROFILE__" target="_blank" rel="noopener noreferrer" aria-describedby="apply-note">Open @hisswire on X ↗</a>
-        <a class="template" href="./pitch-template.txt" download="HISSWIRE-Desk-04-pitch.txt">Download the pitch template ↓</a>
       </div>
       <p class="state" id="apply-note">Your public post is your application. The composer opens in a new tab; nothing is posted automatically.</p>
     </section>
@@ -128,16 +113,31 @@ Writing sample link:</textarea>
         <p class="kicker">04 / NIGHT DESK</p>
         <h2 id="edition-title">Take the chair.</h2>
         <p class="shift-intro">The late edition is yours. Sit at the terminal, write your story and pull a front-page proof before you post.</p>
+        <button type="button" class="cta writer-entry" id="writer-focus" aria-haspopup="dialog" hidden>Enter POV</button>
+        <p class="fallback-note" id="writer-unavailable" hidden>This browser cannot open the POV desk. You can still apply via X above.</p>
       </div>
       <noscript><p class="fallback-note">Enable JavaScript to use the newsroom desk. You can still apply via the X link above.</p></noscript>
-      <div class="writer-anchor">
+    </div>
+  </section>
+</main>
+<dialog id="writer-dialog" aria-labelledby="writer-dialog-title">
+  <header class="writer-dialog-bar">
+    <h2 id="writer-dialog-title"><span>H.</span> HISSWIRE <small>/ DESK 04 · POV</small></h2>
+    <div class="pov-commands">
+      <button type="button" class="writer-switch" id="pov-notes" aria-pressed="false">Receipts</button>
+      <button type="button" class="writer-switch" id="writer-close">Back to the newsroom</button>
+    </div>
+  </header>
+  <div class="pov-stage">
+    <div class="pov-monitor">
+      <div class="pov-monitor-trim" aria-hidden="true"><span>HISSWIRE <b>·</b> AFTER HOURS</span><span class="pov-power"></span></div>
+      <div class="pov-monitor-screen" id="writer-dialog-body">
       <div class="writer-workspace">
         <div class="writer-command" hidden>
           <div class="writer-state"><span class="writer-lamp" aria-hidden="true"></span><span id="writer-phase">DESK OPEN</span></div>
           <div class="writer-controls">
             <button type="button" class="writer-switch" id="writer-sound" aria-pressed="false" hidden>Key sounds</button>
             <button type="submit" class="writer-switch pov-proof-action" form="candidate-edition-form">Print proof</button>
-            <button type="button" class="writer-switch" id="writer-focus" aria-haspopup="dialog" hidden>Enter POV</button>
           </div>
         </div>
         <div class="writer-layout">
@@ -156,7 +156,7 @@ Writing sample link:</textarea>
               <label for="guest-link">Public article link <input id="guest-link" type="url" inputmode="url" maxlength="300" placeholder="https://" aria-describedby="guest-link-help"></label>
               <p class="studio-note" id="guest-link-help">Add the HTTPS link you want in your X post. Otherwise, the post links to Desk 04.</p>
             </details>
-            <div class="writer-print"><button type="submit" class="cta">Print my front page</button><p class="studio-note">Nothing is uploaded. Download a copy before closing this tab.</p></div>
+            <div class="writer-print"><p class="studio-note">Nothing is uploaded. Download a copy before closing this tab.</p></div>
           </form>
           <aside class="writer-rail" aria-label="Newsroom notes" hidden>
             <div class="boss-brief">
@@ -195,22 +195,8 @@ Writing sample link:</textarea>
         </div>
       </section>
       </div>
+
       </div>
-    </div>
-  </section>
-</main>
-<dialog id="writer-dialog" aria-labelledby="writer-dialog-title">
-  <header class="writer-dialog-bar">
-    <h2 id="writer-dialog-title"><span>H.</span> HISSWIRE <small>/ DESK 04 · POV</small></h2>
-    <div class="pov-commands">
-      <button type="button" class="writer-switch" id="pov-notes" aria-pressed="false">Receipts</button>
-      <button type="button" class="writer-switch" id="writer-close">Back to the newsroom</button>
-    </div>
-  </header>
-  <div class="pov-stage">
-    <div class="pov-monitor">
-      <div class="pov-monitor-trim" aria-hidden="true"><span>HISSWIRE <b>·</b> AFTER HOURS</span><span class="pov-power"></span></div>
-      <div class="pov-monitor-screen" id="writer-dialog-body"></div>
       <div class="pov-monitor-sill" aria-hidden="true"><span>H. / NEWSROOM CRT</span><span>LOCAL SIGNAL</span></div>
     </div>
     <div class="pov-desk" aria-hidden="true">
