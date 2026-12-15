@@ -24,6 +24,9 @@ export async function testPocketControls(browser, origin) {
     const forge=page.frameLocator('#character-forge');
     await forge.locator('#cat-quota').filter({hasText:'needs WebGL'}).waitFor();
     assert.ok(await forge.locator('#create-cat').isDisabled());
+    await forge.locator('#collection-tab').click();
+    await forge.locator('#cat-library-status').filter({hasText:'No cats are saved in this browser'}).waitFor();
+    assert.ok(!(await forge.locator('#play-cat').isVisible()));
     await page.locator('#gotchi-tab-play').click();
 
     // Seed saved designs exactly as a successful Forge creation does.
@@ -83,6 +86,15 @@ export async function testPocketControls(browser, origin) {
     await page.locator('#backup-confirm').click();
     await page.locator('#backup-result').filter({hasText:'Backup restored.'}).waitFor();
     await text('cat-name','Wick');
+    await page.locator('#gotchi-tab-forge').click();
+    await forge.locator('#collection-tab').click();
+    await forge.locator('#saved-cat-name').filter({hasText:'Wick'}).waitFor();
+    assert.ok(await forge.locator('#saved-cat-portrait').isVisible());
+    await forge.locator('#saved-edition').selectOption('3'.repeat(64));
+    await forge.locator('#saved-cat-name').filter({hasText:'Receipt Inspector'}).waitFor();
+    assert.ok(!(await forge.locator('#cat-export-panel').isVisible()));
+    await forge.locator('#play-cat').click();
+    await text('cat-name','Receipt Inspector');
 
     assert.deepEqual(outbound,[],'GOTCHI and Forge must not make off-site network requests');
     assert.deepEqual(errors,[]);

@@ -1,9 +1,10 @@
-import {saveCat,readCats,CAT_LIMIT,collectionKey} from './cat-save.mjs?v=backup-1';
+import {saveCat,readCats,selectedCat,selectCat,CAT_LIMIT,collectionKey} from './cat-save.mjs?v=backup-1';
 import {archive,fileStem} from './forge-downloads.mjs';
 import {getRank,cardArt,backArt} from './forge-card-art.mjs';
 
 const $ = id => document.getElementById(id);
-let edition = null, busy = false;
+let edition = null, busy = false, picked = null, draft = null;
+const canReopen=cat=>cat?.design&&typeof cat.design==='object'&&!Array.isArray(cat.design);
 
 function asBlob(c) {return new Promise((ok,fail)=>c.toBlob(blob=>blob?ok(blob):fail(Error('Could not render the PNG.')),'image/png'));}
 async function getId(config) {
@@ -17,58 +18,125 @@ function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),30_000);
 }
 function disposeEdition(root){const mats=new Set();root?.traverse(ob=>{if(ob.isMesh&&!mats.has(ob.material)){mats.add(ob.material);ob.material.dispose();}});}
-function quota(){
-  const cats=readCats(),availability=Math.max(0,CAT_LIMIT-cats.length),ready=Boolean(window.forgeEdition);
-  $('create-cat').disabled=!ready||busy||!availability;
-  $('cat-quota').textContent=!ready?'This 3D studio needs WebGL. Try a browser with hardware acceleration, or return to GOTCHI.':availability
-    ?availability+' of '+CAT_LIMIT+' cat slots available in this browser.'
-    :'Cat limit reached. Your '+cats.length+' saved cats are still playable and downloadable.';
-  const stored=cats.filter(c=>c.design&&typeof c.design==='object');
-  const menu=$('saved-edition'),chosen=menu.value;
-  menu.replaceChildren(...stored.map(c=>new Option(c.name,c.id)));
-  if(stored.some(c=>c.id===chosen))menu.value=chosen;
-  $('saved-edition-tools').hidden=!stored.length;
-  $('export-saved-cat').disabled=!ready||busy||!stored.length;
+function collection(){
+ const cats=readCats();
+ const want=picked??selectedCat();
+ const cat=cats.find(x=>x.id===want)??cats.find(x=>x.id===selectedCat())??cats[0]??null;
+ return {cats,cat};
 }
-async function create(existing=null) {
-  if(busy)return;
-  if(!existing&&readCats().length>=CAT_LIMIT){quota();status('This browser already has its 3 cats.');return;}
-  if(!window.forgeEdition){status('3D is not available in this browser.');return;}
-  busy=true;quota();status(existing?'Opening your saved files…':'Finishing your cat and personal card…');
-  let root;
-  try {
-    if(existing)window.forgeEdition.restore(existing.design);
-    const shot=await window.forgeEdition.capture();root=shot.root;
-    const {score,traits}=window.forgeEdition.rarity(), rank=getRank(score);
-    const id=await getId(shot.design), code=id.slice(0,8).toUpperCase();
-    if(existing&&existing.id!==id)throw Error('This saved design could not be reopened without changes.');
-    const card=cardArt(shot.canvas,rank,shot.design.name,code,traits);
-    const thumbnail=document.createElement('canvas');thumbnail.width=240;thumbnail.height=240;
-    thumbnail.getContext('2d').drawImage(shot.canvas,0,0,240,240);
-    const save={id,name:shot.design.name,rarity:rank.name,portrait:thumbnail.toDataURL(),design:shot.design};
-    const stored=await saveCat(save);
-    if(stored.status==='limit')throw Error('The last cat slot was filled in another tab. Your saved cats are unchanged.');
-    if(stored.status!=='saved'&&stored.status!=='existing')throw Error('The cat could not be saved in this browser.');
-    disposeEdition(edition?.root);
-    edition={...save,code,rank,card,root,portraitCanvas:shot.canvas,files:new Map()};
-    $('export-status').textContent='';
-    root=null;
-    $('free-card-preview').src=card.toDataURL();$('free-card-preview').alt=rank.name+' HISSWIRE card for '+save.name;
-    $('free-rank').textContent=rank.name+' · '+code;$('free-rank').style.color=rank.ink;
-    $('collection-tab').disabled=false;$('play-cat').disabled=false;
-    window.openForgePanel('cover',true);
-    if(window.parent!==window)window.parent.postMessage({type:'hisswire-cat-saved'},location.origin);
-    status(stored.status==='saved'?'Saved to this browser. Your files are ready.':'Saved cat reopened. Your files are ready.');
-  } catch(e){disposeEdition(root);status(e.message||'Could not create your cat. Try again.');}
-  finally{busy=false;quota();}
+function syncLibrary(){
+ const {cats,cat}=collection();
+ const picker=$('saved-edition');
+ if(cats.map(x=>x.id+':'+x.name).join('|')!==picker.dataset.options){
+  picker.replaceChildren(...cats.map(x=>new Option(x.name,x.id)));
+  picker.dataset.options=cats.map(x=>x.id+':'+x.name).join('|');
+ }
+ if(cat){
+  picker.value=cat.id;
+  $('saved-cat-name').textContent=cat.name;
+  if($('saved-cat-portrait').getAttribute('src')!==cat.portrait)$('saved-cat-portrait').src=cat.portrait;
+ }else $('saved-cat-portrait').removeAttribute('src');
+ $('saved-cat-picker').hidden=cats.length<2;
+ $('saved-cat-line').hidden=!cat;
+ $('saved-cat-line').querySelector('span').textContent=cat?.rarity?cat.rarity+' · Saved in this browser':'Saved in this browser';
+ $('play-cat').hidden=!cat;$('play-cat').disabled=busy;
+ picker.disabled=busy;
+ $('cat-export-panel').hidden=!cat||edition?.id!==cat.id;
+ $('saved-edition-tools').hidden=!cats.length;
+ $('export-saved-cat').disabled=busy;
+ $('collection-tab').disabled=busy;
+ return cat;
+}
+function quota(){
+ const {cats}=collection(),availability=Math.max(0,CAT_LIMIT-cats.length),ready=Boolean(window.forgeEdition);
+ $('create-cat').disabled=!ready||busy||!availability;
+ $('cat-quota').textContent=!ready?'This 3D studio needs WebGL. You can still open saved cats to play GOTCHI.':availability
+  ?availability+' of '+CAT_LIMIT+' cat slots available in this browser.'
+  :'All '+CAT_LIMIT+' slots are in use. Open Your cat for saved cats and downloads.';
+ syncLibrary();
+}
+function libraryStatus(text){$('cat-library-status').textContent=text;}
+function restoreDraft(){
+ if(draft&&!busy){window.forgeEdition?.restore(draft);draft=null;}
+}
+async function create(existing=null){
+ if(busy)return;
+ if(!existing&&readCats().length>=CAT_LIMIT){quota();status('This browser already has its 3 cats.');return;}
+ if(!window.forgeEdition){libraryStatus('This cat is saved and playable. WebGL is needed to rebuild its card and downloads.');return;}
+ busy=true;quota();
+ if(existing)libraryStatus('Rebuilding '+existing.name+'’s card and files…');
+ else status('Finishing your cat and personal card…');
+ let root;
+ try{
+  if(existing)window.forgeEdition.restore(existing.design);
+  const shot=await window.forgeEdition.capture();root=shot.root;
+  const {score,traits}=window.forgeEdition.rarity(), rank=getRank(score);
+  const id=await getId(shot.design), code=id.slice(0,8).toUpperCase();
+  if(existing&&existing.id!==id)throw Error('This saved design could not be rebuilt without changes. Your cat is unchanged and can still play GOTCHI.');
+  const card=cardArt(shot.canvas,rank,shot.design.name,code,traits);
+  let profile=existing;
+  if(!profile){
+   const thumbnail=document.createElement('canvas');thumbnail.width=240;thumbnail.height=240;
+   thumbnail.getContext('2d').drawImage(shot.canvas,0,0,240,240);
+   const save={id,name:shot.design.name,rarity:rank.name,portrait:thumbnail.toDataURL(),design:shot.design};
+   const stored=await saveCat(save);
+   if(stored.status==='limit')throw Error('The last cat slot was filled in another tab. Your saved cats are unchanged.');
+   if(stored.status!=='saved'&&stored.status!=='existing')throw Error('The cat could not be saved in this browser.');
+   profile=stored.cat;
+  }
+  disposeEdition(edition?.root);
+  edition={...profile,code,rank,card,root,portraitCanvas:shot.canvas,files:new Map()};
+  root=null;picked=id;
+  $('export-status').textContent='';
+  $('free-card-preview').src=card.toDataURL();$('free-card-preview').alt=rank.name+' HISSWIRE card for '+profile.name;
+  $('free-rank').textContent=rank.name+' · '+code;$('free-rank').style.color=rank.ink;
+  status('');libraryStatus('Your card and files are ready.');
+  if(!existing){
+   window.openForgePanel('cover',true);
+   if(window.parent!==window)window.parent.postMessage({type:'hisswire-cat-saved'},location.origin);
+  }
+ }catch(e){
+  disposeEdition(root);
+  const message=e.message||'Could not open your cat. Try again.';
+  if(existing)libraryStatus(message);else status(message);
+ }finally{
+  busy=false;quota();
+  if(!$('panel-edit').hidden)restoreDraft();
+ }
+}
+function openCat(){
+ if(busy)return;
+ const cat=syncLibrary();
+ if(!cat){libraryStatus('No cats are saved in this browser. Create one, or use Backup / Restore in GOTCHI to bring cats from another browser or preview.');return;}
+ if(edition?.id===cat.id){
+  if(window.forgeEdition&&canReopen(cat)){
+   if(!draft)draft=window.forgeEdition.currentDesign();
+   window.forgeEdition.restore(cat.design);
+  }
+  libraryStatus('Your card and files are ready.');return;
+ }
+ if(!canReopen(cat)){libraryStatus('This cat is available to play. Its saved record has no Forge design to rebuild the downloads.');return;}
+ if(!window.forgeEdition){libraryStatus('This cat is available to play. WebGL is needed to rebuild its card and downloads.');return;}
+ if(!draft)draft=window.forgeEdition.currentDesign();
+ void create(cat);
+}
+function openLibrary(){
+ window.openForgePanel('cover',true);
+ openCat();
 }
 $('create-cat').onclick=()=>create();
-$('export-saved-cat').onclick=()=>{
- const id=$('saved-edition').value;
- const cat=readCats().find(c=>c.id===id);if(cat?.design)void create(cat);
-};
-addEventListener('focus',quota);
-addEventListener('storage',e=>{if(e.key===collectionKey)quota();});
+$('collection-tab').onclick=openLibrary;
+$('export-saved-cat').onclick=openLibrary;
+$('saved-edition').onchange=event=>{picked=event.target.value;openCat();};
+addEventListener('forge:panel',event=>{if(event.detail==='edit'){status('');restoreDraft();}});
+function refreshLibrary(){
+ const prior=$('saved-edition').value;
+ quota();
+ if(!$('panel-cover').hidden&&prior!==$('saved-edition').value)openCat();
+}
+addEventListener('focus',refreshLibrary);
+addEventListener('pageshow',refreshLibrary);
+addEventListener('storage',e=>{if(e.key===collectionKey||e.key===collectionKey+':selected')refreshLibrary();});
 quota();
 const outputs=[
  ['card-png','card.png','2D card'],
@@ -144,6 +212,6 @@ async function runExport(key){
 }
 $('cat-pack').onclick=()=>runExport('cat-pack');
 for(const [id] of outputs)$(id).onclick=()=>runExport(id);
-$('play-cat').onclick=()=>{if(!edition)return;
+$('play-cat').onclick=()=>{const cat=collection().cat;if(!cat)return;selectCat(cat.id);
  if(window.parent!==window)window.parent.postMessage({type:'hisswire-open-gotchi'},location.origin);
  else location.href='./';};

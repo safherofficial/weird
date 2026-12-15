@@ -38,3 +38,7 @@
 #open-create:hover,#restart-life:hover{background:#e5efcd}
 
 .local-save-note{margin:0 auto 6px;padding:0 6px;text-align:center;color:#e6d9bb;font:650 11px/1.35 var(--mono);}
+
+/* HISSWIRE reading type: keep monospace on device readouts, not navigation. */
+#gotchi-tabs [role="tab"]{font-family:var(--sans);font-size:15px;letter-spacing:0}
+#open-backup,#open-create{font-family:var(--sans);font-size:14px;letter-spacing:0}
