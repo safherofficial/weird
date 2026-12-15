@@ -1,8 +1,8 @@
 import {saveCat,readCats,selectedCat,selectCat,CAT_LIMIT,collectionKey} from './cat-save.mjs?v=backup-1';
 import {archive,fileStem} from './forge-downloads.mjs';
 import {getRank,cardArt,backArt} from './forge-card-art.mjs';
-import {installShowcase} from './forge-showcase.mjs';
-import {disposeCardFrame} from './forge-showcase-view.mjs';
+import {installShowcase} from './forge-showcase.mjs?v=cards-1';
+import {disposeCardFrame} from './forge-showcase-view.mjs?v=cards-1';
 
 const $ = id => document.getElementById(id);
 let edition = null, busy = false, picked = null, draft = null;

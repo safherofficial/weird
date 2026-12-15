@@ -22,3 +22,8 @@
 .showcase-view:fullscreen .showcase-canvas{width:min(100%,520px,53vh);max-width:unset;}
 .showcase-view:fullscreen .showcase-canvas canvas{max-height:68vh;object-fit:contain}
 .showcase-view:fullscreen button,.showcase-view:fullscreen a{font:650 15px/1.2 system-ui}
+.forge-showcase [hidden],#free-card-preview[hidden]{display:none!important}
+.showcase-paper{width:min(100%,520px,48svh);aspect-ratio:4/5;overflow:auto;overscroll-behavior:contain;margin:auto;border:1px solid #53634f;border-radius:9px;background:#0b100d}
+.showcase-paper img{display:block;width:100%;max-width:none;height:auto}
+.showcase-paper:focus-visible{outline:2px solid #d5f8af;outline-offset:3px}
+.showcase-view:fullscreen .showcase-paper{width:min(100%,52svh);max-height:65svh}

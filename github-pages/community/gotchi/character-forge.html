@@ -53,7 +53,7 @@ body,.inspector{font:400 16px/1.6 var(--ui)}
 .forge-panel [hidden]{display:none!important}
 @media(max-width:420px){.inspector .fineprint{font-size:14px}.forge-nav .step{padding:7px}.free-downloads>*{padding-inline:7px}}
 #free-rank{min-height:unset;font-weight:800} .forge-nav .step:disabled{opacity:.55}
-</style><link rel="stylesheet" href="./forge-showcase.css"></head>
+</style><link rel="stylesheet" href="./forge-showcase.css?v=cards-1"></head>
 <body><script>window.forgePreviewCat={"name": "MIC CHECK", "base": "12", "eyeStyle": "4", "mouthStyle": "8", "fur": "#9f443b", "eye": "#b6e5d6", "accent": "#f2c56f", "body": 1.25, "ears": 1.13, "pattern": "tux", "accessory": "round", "neck": "tie", "hat": "4"}</script>
 <header class="mast"><div class="brand"><span class="monogram">H.</span><div><b>HISSWIRE</b><small>THE TRENCHES GAZETTE</small></div></div><div class="release"><b>CHARACTER FORGE</b><span> / STUDIO 01</span></div><div class="preview-label">FREE STUDIO</div></header>
 <main class="layout">
@@ -104,15 +104,16 @@ body,.inspector{font:400 16px/1.6 var(--ui)}
   <div id="cat-library-actions" class="panel-next"><button type="button" class="primary" id="play-cat" hidden>Play GOTCHI <span aria-hidden="true">→</span></button><button type="button" class="ghost" data-goto="edit">Back to Design</button></div>
   <div id="cat-export-panel" hidden>
   <img id="free-card-preview" alt="" width="360" height="450" class="free-card"><p id="free-rank" class="edition"></p>
-  <section class="forge-showcase" aria-label="3D preview and video">
-    <button class="ghost" type="button" id="showcase-open" aria-expanded="false" aria-controls="showcase-view">Open 3D viewer &amp; video</button>
+  <section class="forge-showcase" aria-label="Card viewer and video">
+    <button class="ghost" type="button" id="showcase-open" aria-expanded="false" aria-controls="showcase-view">Open card viewer</button>
     <div id="showcase-view" class="showcase-view" hidden>
-      <div class="showcase-bar"><h3 class="showcase-title">3D viewer</h3><button class="ghost" type="button" id="showcase-close">Close viewer</button></div>
-      <div class="showcase-choices" aria-label="Choose model">
-        <button class="ghost" type="button" id="showcase-card" aria-pressed="true">3D card</button>
-        <button class="ghost" type="button" id="showcase-cat" aria-pressed="false">3D cat</button>
+      <div class="showcase-bar"><h3 class="showcase-title">Card viewer</h3><button class="ghost" type="button" id="showcase-close">Close viewer</button></div>
+      <div class="showcase-choices" aria-label="Choose card view">
+        <button class="ghost" type="button" id="showcase-card" aria-pressed="false">3D card</button>
+        <button class="ghost" type="button" id="showcase-flat" aria-pressed="true">2D card</button>
       </div>
-      <div id="showcase-canvas" class="showcase-canvas"></div>
+      <div id="showcase-canvas" class="showcase-canvas" hidden></div>
+      <div id="showcase-paper" class="showcase-paper" tabindex="0" role="region" aria-label="2D card, scroll to explore when zoomed"><img id="showcase-paper-image" alt="" width="1200" height="1500" draggable="false"></div>
       <div class="showcase-actions">
         <button class="ghost" type="button" id="showcase-front">Show front</button>
         <button class="ghost" type="button" id="showcase-turn">Show reverse</button>
@@ -4103,4 +4104,4 @@ for(const button of steps.filter(node=>node.dataset.panel==='edit'))button.addEv
 for(const button of document.querySelectorAll('[data-goto]'))button.addEventListener('click',()=>show(button.dataset.goto,true));
 document.getElementById('remix-proxy').addEventListener('click',()=>document.getElementById('random').click());
 })();
-</script><script type="module" src="./forge-free.mjs?v=showcase-5"></script></body></html>
+</script><script type="module" src="./forge-free.mjs?v=cards-1"></script></body></html>

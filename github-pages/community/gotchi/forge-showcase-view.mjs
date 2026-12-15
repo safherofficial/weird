@@ -37,7 +37,7 @@ export function createStudio(types,host,onLost){
  }
  const background=document.createElement('canvas');background.width=w;background.height=h;
  const bg=background.getContext('2d',{alpha:false});
- let root=null,kind='card',edition=null,frame=0,dead=false,yaw=.2,pitch=.06,zoom=1,grab=null;
+ let root=null,edition=null,frame=0,dead=false,yaw=.2,pitch=.06,zoom=1,grab=null;
  const pointers=new Map();
  function backgroundArt(){
   const accent=edition.rank.ink;
@@ -49,10 +49,10 @@ export function createStudio(types,host,onLost){
   for(let i=0;i<5;i++){bg.beginPath();bg.arc(360,440,133+i*28,0,Math.PI*2);bg.stroke();}
   bg.fillStyle=accent;bg.font='900 57px Georgia';bg.fillText('H.',42,87);
   bg.fillStyle='#fff3db';bg.font='850 25px system-ui';bg.fillText('HISSWIRE',104,65);
-  bg.fillStyle=accent;bg.font='700 14px monospace';bg.fillText(kind==='card'?'COLLECTOR EDITION':'CHARACTER FORGE',105,88);
+  bg.fillStyle=accent;bg.font='700 14px monospace';bg.fillText('COLLECTOR EDITION',105,88);
   bg.textAlign='right';bg.fillText('ID / '+edition.code,673,74);bg.textAlign='left';
   bg.strokeStyle=accent+'92';bg.beginPath();bg.moveTo(41,733);bg.lineTo(678,733);bg.stroke();
-  bg.fillStyle=accent;bg.font='750 17px monospace';bg.fillText(edition.rarity.toUpperCase()+' / '+(kind==='card'?'3D CARD':'3D CAT'),45,775);
+  bg.fillStyle=accent;bg.font='750 17px monospace';bg.fillText(edition.rarity.toUpperCase()+' / 3D CARD',45,775);
   bg.fillStyle='#fff3db';bg.font='850 47px system-ui';bg.fillText(edition.name,43,827,632);
   bg.fillStyle=accent;bg.font='700 13px monospace';bg.fillText('THE TRENCHES GAZETTE',45,854);
   bg.textAlign='right';bg.fillText('HISSWIRE.XYZ',674,854);bg.textAlign='left';
@@ -71,23 +71,23 @@ export function createStudio(types,host,onLost){
  function queue(){
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});
  }
- function load(model,type,e){
-  if(root){pivot.remove(root);if(kind==='card')disposeCardFrame(root);}
-  root=model;kind=type;edition=e;
+ function load(model,e){
+  if(root){pivot.remove(root);disposeCardFrame(root);}
+  root=model;edition=e;
   const max=new Box3().setFromObject(root,true);
   const size=max.getSize(new Vector3()),center=max.getCenter(new Vector3());
   root.position.sub(center);
-  const factor=kind==='card'?1.56:1.48;
+  const factor=1.56;
   const span=Math.max(size.y,Math.hypot(size.x,size.z)/(w/h)*.93);
   const z=(span*factor)/(2*Math.tan(35*Math.PI/360));
   camera.position.set(0,0,z);camera.lookAt(0,0,0);
   // Place the model in the artwork window, above the specimen title.
   camera.setViewOffset(w,h,0,11,w,h);camera.updateProjectionMatrix();
-  pivot.add(root);setZoom(1);yaw=kind==='card'?.22:.32;pitch=kind==='card'?.07:.105;
+  pivot.add(root);setZoom(1);yaw=.22;pitch=.07;
   backgroundArt();flush();
  }
  function angle(which){
-  yaw=which==='reverse'?Math.PI+.30:which==='side'?Math.PI*.53:.20;pitch=.075;queue();
+  yaw=which==='reverse'?Math.PI+.30:.20;pitch=.075;queue();
  }
  function setZoom(value){
   zoom=clamp(value,.75,1.42);camera.zoom=zoom;camera.updateProjectionMatrix();queue();
@@ -131,10 +131,10 @@ export function createStudio(types,host,onLost){
    else{camera.zoom=zoom;renderer.setSize(576,720,false);}
    camera.updateProjectionMatrix();
   },
-  pose(t){yaw=kind==='card'?cardTurn(t):.22+2*Math.PI*t;pitch=.075+.065*Math.sin(t*2*Math.PI);flush();},
+  pose(t){yaw=cardTurn(t);pitch=.075+.065*Math.sin(t*2*Math.PI);flush();},
   dispose(){
    dead=true;if(frame)cancelAnimationFrame(frame);
-   if(root&&kind==='card')disposeCardFrame(root);pivot.clear();scene.clear();renderer.dispose();canvas.remove();
+   if(root)disposeCardFrame(root);pivot.clear();scene.clear();renderer.dispose();canvas.remove();
   }
  };
 }

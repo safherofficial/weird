@@ -1,4 +1,4 @@
-import {createStudio} from './forge-showcase-view.mjs';
+import {createStudio} from './forge-showcase-view.mjs?v=cards-1';
 import {backArt} from './forge-card-art.mjs';
 import {fileStem} from './forge-downloads.mjs';
 
@@ -6,16 +6,29 @@ const $=id=>document.getElementById(id);
 const DURATION=5000,FPS=24;
 const avc=['video/mp4;codecs=avc1.42001f','video/mp4;codecs=avc1','video/mp4;codecs=avc3'];
 const formats=[...avc,'video/webm;codecs=vp8','video/webm'];
-function sharePayload(file,e,kind){return {files:[file],title:e.name+' · HISSWIRE',text:e.name+' / '+(kind==='card'?'Collector Edition':'Character Forge')+' · @hisswire'};}
+function sharePayload(file,e){return {files:[file],title:e.name+' · HISSWIRE',text:e.name+' / Collector Edition · @hisswire'};}
 function canShare(payload){
  try{return typeof navigator.share==='function'&&Boolean(navigator.canShare?.(payload));}catch{return false;}
 }
 export function installShowcase(rootFactory,readEdition){
  const panel=$('showcase-view'),host=$('showcase-canvas'),clip=$('showcase-clip'),video=$('showcase-video');
  const notice=$('showcase-status'),progress=$('showcase-progress'),record=$('showcase-record'),share=$('showcase-share'),download=$('showcase-download');
- const toggles=[$('showcase-card'),$('showcase-cat')],toggle=$('showcase-open'),turn=$('showcase-turn'),front=$('showcase-front'),cancel=$('showcase-cancel');
+ const toggles=[$('showcase-card'),$('showcase-flat')],toggle=$('showcase-open'),turn=$('showcase-turn'),front=$('showcase-front'),cancel=$('showcase-cancel');
  const x=$('showcase-x'),zoomIn=$('showcase-zoom-in'),zoomOut=$('showcase-zoom-out'),reset=$('showcase-reset'),full=$('showcase-full');
- let rig=null,e=null,kind='card',take=null,url=null,payload=null;
+ const paper=$('showcase-paper'),image=$('showcase-paper-image'),thumbnail=$('free-card-preview');
+ let rig=null,e=null,kind='flat',take=null,url=null,payload=null,paperZoom=1;
+ function zoomPaper(value){
+  const center=(scroll,view,content)=>content>view?(scroll+view/2)/content:.5;
+  const x=center(paper.scrollLeft,paper.clientWidth,paper.scrollWidth),y=center(paper.scrollTop,paper.clientHeight,paper.scrollHeight);
+  paperZoom=Math.max(1,Math.min(3,value));
+  image.style.width=(100*paperZoom)+'%';
+  paper.scrollLeft=x*paper.scrollWidth-paper.clientWidth/2;
+  paper.scrollTop=y*paper.scrollHeight-paper.clientHeight/2;
+ }
+ paper.addEventListener('keydown',event=>{
+  if(!['+','=','-','Home'].includes(event.key))return;
+  event.preventDefault();zoomPaper(event.key==='Home'?1:paperZoom*(event.key==='-'?1/1.35:1.35));
+ });
  const unsupported=new Set();
  const nativeCapture=()=>typeof MediaRecorder!=='undefined'&&typeof HTMLCanvasElement.prototype.captureStream==='function';
  const canCapture=()=>nativeCapture()||(typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined');
@@ -28,6 +41,7 @@ export function installShowcase(rootFactory,readEdition){
  }
  function controls(recording=false){
   for(const node of [...toggles,front,turn,reset,zoomIn,zoomOut])node.disabled=recording;
+  record.hidden=front.hidden=turn.hidden=kind!=='card';
   record.disabled=recording||!canCapture();
   cancel.hidden=!recording;progress.hidden=!recording;
   if(rig)rig.canvas.dataset.recording=String(recording);
@@ -37,34 +51,50 @@ export function installShowcase(rootFactory,readEdition){
   if(!edition)return;
   if(e?.id!==edition.id||kind!==next)releaseClip();
   e=edition;kind=next;
+  const is3D=kind==='card';
+  host.hidden=!is3D;paper.hidden=is3D;
+  toggles[0].setAttribute('aria-pressed',String(is3D));
+  toggles[1].setAttribute('aria-pressed',String(!is3D));
+  if(!is3D){
+   rig?.dispose();rig=null;
+   image.src=thumbnail.src;image.alt=thumbnail.alt;zoomPaper(1);
+   controls();tell('Use + and − to zoom. Scroll to explore details.');
+   return;
+  }
   if(!rig){
    const api=rootFactory();
    if(!api?.showcaseTypes)throw Error('Interactive 3D is unavailable in this browser.');
-   rig=createStudio(api.showcaseTypes,host,()=>close('The 3D view was interrupted. Open it again to retry.'));
+   rig=createStudio(api.showcaseTypes,host,()=>{
+    if(take)stop(false);
+    load('flat');tell('The 3D view was interrupted. You can try it again.');
+   });
+   rig.load(api.makeCard(e.root,e.card,backArt(e.rank,e.name,e.code),e.rank),e);
   }
-  const api=rootFactory(),model=kind==='card'?api.makeCard(e.root,e.card,backArt(e.rank,e.name,e.code),e.rank):e.root.clone(true);
-  rig.load(model,kind,e);
-  toggles[0].setAttribute('aria-pressed',String(kind==='card'));
-  toggles[1].setAttribute('aria-pressed',String(kind==='cat'));
-  turn.textContent=kind==='card'?'Show reverse':'Show side';
   controls();
   tell(canCapture()?'Drag to turn. Pinch or use + and − to zoom.':'Drag to turn and zoom. This browser cannot make a video clip.');
  }
- function change(next){if(!take)try{load(next);}catch(error){close(error.message);}}
+ function change(next){
+  if(take||(!panel.hidden&&kind===next&&(next==='card'?rig:image.hasAttribute('src'))))return;
+  try{load(next);}catch{
+   load('flat');tell('Interactive 3D is unavailable here. You can still view your 2D card.');
+  }
+ }
  function close(message=''){
   if(take)stop(false);
   if(document.fullscreenElement===panel)void document.exitFullscreen().catch(()=>{});
   releaseClip();rig?.dispose();rig=null;e=null;
-  panel.hidden=true;toggle.setAttribute('aria-expanded','false');
+  image.removeAttribute('src');thumbnail.hidden=false;panel.hidden=true;toggle.setAttribute('aria-expanded','false');
   if(message){notice.hidden=false;tell(message);}else{tell('');notice.hidden=true;}
  }
  toggle.onclick=()=>{
   if(!panel.hidden){close();return;}
-  panel.hidden=false;notice.hidden=false;toggle.setAttribute('aria-expanded','true');change('card');
+  panel.hidden=false;thumbnail.hidden=true;notice.hidden=false;toggle.setAttribute('aria-expanded','true');change('flat');
  };
- toggles[0].onclick=()=>change('card');toggles[1].onclick=()=>change('cat');
- front.onclick=()=>rig?.angle('front');turn.onclick=()=>rig?.angle(kind==='card'?'reverse':'side');
- zoomIn.onclick=()=>rig?.zoom(1.18);zoomOut.onclick=()=>rig?.zoom(1/1.18);reset.onclick=()=>rig?.reset();
+ toggles[0].onclick=()=>change('card');toggles[1].onclick=()=>change('flat');
+ front.onclick=()=>rig?.angle('front');turn.onclick=()=>rig?.angle('reverse');
+ zoomIn.onclick=()=>rig?rig.zoom(1.18):zoomPaper(paperZoom*1.35);
+ zoomOut.onclick=()=>rig?rig.zoom(1/1.18):zoomPaper(paperZoom/1.35);
+ reset.onclick=()=>rig?rig.reset():zoomPaper(1);
  full.hidden=!(document.fullscreenEnabled&&panel.requestFullscreen);
  full.onclick=async()=>{
   try{if(document.fullscreenElement===panel)await document.exitFullscreen();else await panel.requestFullscreen();}
@@ -92,8 +122,8 @@ export function installShowcase(rootFactory,readEdition){
   if(file.size<1100){tell('This clip could not be saved. Try again with the page visible.');controls();return;}
   releaseClip();
   url=URL.createObjectURL(file);video.src=url;download.href=url;download.download=file.name;
-  payload=sharePayload(file,e,kind);share.hidden=!canShare(payload);
-  const post=e.name+' · '+(kind==='card'?'HISSWIRE Collector Edition':'My HISSWIRE cat')+' @hisswire';
+  payload=sharePayload(file,e);share.hidden=!canShare(payload);
+  const post=e.name+' · HISSWIRE Collector Edition @hisswire';
   x.href='https://x.com/intent/post?'+new URLSearchParams({text:post,url:'https://hisswire.xyz/community/gotchi/'}).toString();
   x.hidden=mime!=='video/mp4';
   clip.hidden=false;
