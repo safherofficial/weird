@@ -1,9 +1,12 @@
 import {saveCat,readCats,selectedCat,selectCat,CAT_LIMIT,collectionKey} from './cat-save.mjs?v=backup-1';
 import {archive,fileStem} from './forge-downloads.mjs';
 import {getRank,cardArt,backArt} from './forge-card-art.mjs';
+import {installShowcase} from './forge-showcase.mjs';
+import {disposeCardFrame} from './forge-showcase-view.mjs';
 
 const $ = id => document.getElementById(id);
 let edition = null, busy = false, picked = null, draft = null;
+const showcase=installShowcase(()=>window.forgeEdition,()=>edition);
 const canReopen=cat=>cat?.design&&typeof cat.design==='object'&&!Array.isArray(cat.design);
 
 function asBlob(c) {return new Promise((ok,fail)=>c.toBlob(blob=>blob?ok(blob):fail(Error('Could not render the PNG.')),'image/png'));}
@@ -84,6 +87,7 @@ async function create(existing=null){
    if(stored.status!=='saved'&&stored.status!=='existing')throw Error('The cat could not be saved in this browser.');
    profile=stored.cat;
   }
+  showcase.close();
   disposeEdition(edition?.root);
   edition={...profile,code,rank,card,root,portraitCanvas:shot.canvas,files:new Map()};
   root=null;picked=id;
@@ -107,6 +111,7 @@ async function create(existing=null){
 function openCat(){
  if(busy)return;
  const cat=syncLibrary();
+ if(cat?.id!==edition?.id)showcase.close();
  if(!cat){libraryStatus('No cats are saved in this browser. Create one, or use Backup / Restore in GOTCHI to bring cats from another browser or preview.');return;}
  if(edition?.id===cat.id){
   if(window.forgeEdition&&canReopen(cat)){
@@ -128,7 +133,7 @@ $('create-cat').onclick=()=>create();
 $('collection-tab').onclick=openLibrary;
 $('export-saved-cat').onclick=openLibrary;
 $('saved-edition').onchange=event=>{picked=event.target.value;openCat();};
-addEventListener('forge:panel',event=>{if(event.detail==='edit'){status('');restoreDraft();}});
+addEventListener('forge:panel',event=>{if(event.detail==='edit'){showcase.close();status('');restoreDraft();}});
 function refreshLibrary(){
  const prior=$('saved-edition').value;
  quota();
@@ -141,10 +146,11 @@ quota();
 const outputs=[
  ['card-png','card.png','2D card'],
  ['cat-portrait','cutout.png','Transparent cutout'],
- ['cat-glb','cat.glb','3D cat'],
- ['card-glb','3d-card.glb','3D card'],
+ ['cat-glb','cat.glb','3D cat',true],
+ ['card-glb','3d-card.glb','3D card',true],
  ['cat-json','design.json','Design JSON']
 ];
+const downloads=outputs.filter(([, , , packOnly])=>!packOnly);
 const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 async function packGLB(e,isCard){
  let card=null;
@@ -156,10 +162,7 @@ async function packGLB(e,isCard){
   if(!(data instanceof ArrayBuffer)||data.byteLength<20||new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('The model could not be packed.');
   return new Blob([data],{type:'model/gltf-binary'});
  }finally{
-  if(card)for(const obj of card.children.filter(child=>child.isMesh)){
-   for(const material of new Set([obj.material].flat())){material.map?.dispose();material.dispose();}
-   obj.geometry.dispose();
-  }
+  if(card)disposeCardFrame(card);
  }
 }
 async function exportFile(key,e){
@@ -189,7 +192,7 @@ function packNotes(e){
 async function runExport(key){
  if(busy||!edition)return;
  busy=true;quota();
- const e=edition,stem=fileStem(e.name,e.id), controls=[$('cat-pack'),...outputs.map(([id])=>$(id))], message=$('export-status');
+ const e=edition,stem=fileStem(e.name,e.id), controls=[$('cat-pack'),...downloads.map(([id])=>$(id))], message=$('export-status');
  for(const control of controls)control.disabled=true;
  try{
   if(key==='cat-pack'){
@@ -211,7 +214,7 @@ async function runExport(key){
  finally{for(const control of controls)control.disabled=false;busy=false;quota();}
 }
 $('cat-pack').onclick=()=>runExport('cat-pack');
-for(const [id] of outputs)$(id).onclick=()=>runExport(id);
+for(const [id] of downloads)$(id).onclick=()=>runExport(id);
 $('play-cat').onclick=()=>{const cat=collection().cat;if(!cat)return;selectCat(cat.id);
  if(window.parent!==window)window.parent.postMessage({type:'hisswire-open-gotchi'},location.origin);
  else location.href='./';};
