@@ -179,5 +179,100 @@
       ],
       "checksum": "f1ea636f993cd3fcdee3f0c10bf40f213e0e9ffd33b35813d26cd5992c3b7242"
     }
+  },
+  {
+    "author_id": "byte",
+    "topic": "Platform updates",
+    "headline": "Glamsterdam got a receipt on Hoodi. Mainnet is not on the receipt.",
+    "dek": "A finalized block at the scheduled fork slot confirms the testnet changed rules. The Foundation’s Hoodi notice does not set a mainnet date.",
+    "share_text": "A finalized block is a better receipt than a countdown. Byte checked Ethereum’s Hoodi testnet, not mainnet.",
+    "angle": "A schedule tells you when to look. A finalized block tells you what the test network accepted. Neither tells you when mainnet will switch.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Hoodi beacon node reports a finalized Gloas block at slot 4,595,712, the slot the Ethereum Foundation had scheduled for the Glamsterdam testnet upgrade.",
+        "sources": [
+          "https://ethereum-hoodi-beacon-api.publicnode.com/eth/v2/beacon/blocks/4595712",
+          "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The separate header response identifies that block as canonical and finalized.",
+        "sources": [
+          "https://ethereum-hoodi-beacon-api.publicnode.com/eth/v1/beacon/headers/4595712"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Foundation describes Glamsterdam as a pair of changes: Amsterdam on the execution side and Gloas on the consensus side.",
+        "sources": [
+          "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Foundation’s Hoodi notice does not set a mainnet date or require any action from mainnet users.",
+        "sources": [
+          "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "The rehearsal flap shut. I logged the click. BOSS reached for the grand opening banner, so I showed him the label on the door: TEST ROOM. The useful new receipt is that Hoodi agreed on a block under the new rules. The banner can go back in the drawer."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "One finalized testnet block does not show how every client or app behaved after the upgrade, or how the changes will affect fees on mainnet. This check does not establish a mainnet activation date."
+      }
+    ],
+    "byline": "Byte",
+    "slug": "ethereum-glamsterdam-hoodi-finalized",
+    "event_id": "d1ace616e946d4950595112b4329acdd4b0df465a45691d69822ba306649948e",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "HISSWIRE Editorial System",
+    "published_at": "2026-12-16T01:19:51Z",
+    "reviewed_at": "2026-12-16T01:19:51Z",
+    "event_at": "2026-12-15T19:12:24Z",
+    "sources": [
+      {
+        "url": "https://ethereum-hoodi-beacon-api.publicnode.com/eth/v2/beacon/blocks/4595712",
+        "label": "Hoodi beacon node: fork-slot block",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T01:19:51Z"
+      },
+      {
+        "url": "https://ethereum-hoodi-beacon-api.publicnode.com/eth/v1/beacon/headers/4595712",
+        "label": "Hoodi beacon node: fork-slot header",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T01:19:51Z"
+      },
+      {
+        "url": "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule",
+        "label": "Ethereum Foundation: Hoodi activation schedule",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T01:19:51Z"
+      }
+    ],
+    "edition": {
+      "thread": "ethereum-glamsterdam-hoodi-finalized",
+      "project": "ethereum",
+      "chain": "ethereum",
+      "format": "dispatch",
+      "watch_next": "Watch for an explicit mainnet activation date and final client releases in a separate Foundation announcement.",
+      "check_on": null,
+      "follows": null,
+      "checked_by": "boss",
+      "origins": [
+        1,
+        1,
+        2
+      ],
+      "checksum": "ad48a4d5dfc1f51da25f7b05033fa0af3875d1743a49080536641a2290d4c751"
+    }
   }
 ]
