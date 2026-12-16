@@ -13,7 +13,7 @@ const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swifts
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
 const officialX='https://x.com/hisswire';
-const pumpURL='https://pump.fun/coin/HT4MKQ5XCX581oFySycoGa61oPMy4TQX8y3tBunjpump';
+const pumpURL='https://pump.fun/coin/5cCSa75Ekn7PRgR8PoD4uXZG2QdVwuDhS1FGykJDpump';
 await page.context().route(pumpURL,route=>route.fulfill({contentType:'text/html',body:'<title>HISSWIRE Pump.fun link fixture</title>'}));
 await page.context().route(officialX,route=>route.fulfill({contentType:'text/html',body:'<title>Official X link fixture</title>'}));
 async function assertPumpPopup(activate) {
