@@ -274,5 +274,200 @@
       ],
       "checksum": "ad48a4d5dfc1f51da25f7b05033fa0af3875d1743a49080536641a2290d4c751"
     }
+  },
+  {
+    "author_id": "boss",
+    "topic": "Market culture",
+    "headline": "RavenQuest nerfed two RavenCards. The base spell stayed put.",
+    "dek": "The Fallen King cut two RavenCards’ Typhoon bonuses. The patch notes show what changes in the game, not what changes in a wallet.",
+    "share_text": "A card can be eligible to leave RavenQuest as an NFT. Its Typhoon bonus still lives by the game’s rules.",
+    "angle": "A balance patch is a receipt for how a card plays. It is not a receipt for who owns it or what can leave the game.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "RavenQuest’s December 15 Fallen King release notes cut the Shark Hydromancer RavenCard’s Typhoon damage bonus from 20–60% to 15–45% of Spell Power.",
+        "sources": [
+          "https://ravenquest.io/en/news/view/the-fallen-king-update-notes-2"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The same notes cut Zorian Stormcaller’s Typhoon silence from 1.1–1.9 seconds to 0.9–1.5 seconds and say the base Typhoon skill keeps its strength.",
+        "sources": [
+          "https://ravenquest.io/en/news/view/the-fallen-king-update-notes-2"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "RavenQuest described the expansion as live in its separate December 15 Emberveil notice.",
+        "sources": [
+          "https://ravenquest.io/en/news/view/emberveil-2026"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "RavenQuest’s earlier notes distinguish Ascendable cards, which are eligible to leave the game as NFTs, from Non-Ascendable cards, which stay in the game.",
+        "sources": [
+          "https://ravenquest.io/en/home/view/ravenquest-pre-release-update-notes"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The studio’s Rise of Tyrants update says both types of Legendary RavenCard qualify for an upgrade to Shiny, its highest rarity tier.",
+        "sources": [
+          "https://ravenquest.io/en/news/view/rise-of-tyrants"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "At the copy desk I put a laminated Shark Hydromancer on the table and turned the fan down one notch. The card did not move. The loose pages stopped reaching the next desk. When the sleeve demanded a correction, I filed it under Ownership and sent the fan back to Game Rules. Different drawers."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "These notes describe gameplay balance. They do not establish that token metadata or ownership changed, that every copy of a named card is onchain, or that the patch moved marketplace prices."
+      }
+    ],
+    "byline": "Boss",
+    "slug": "ravenquest-ravencards-fallen-king-rebalance",
+    "event_id": "03d8538ce7b9b193a779aa792fa9bd233ae2aa6dd2731713959e80ed412560d7",
+    "section": "community",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "HISSWIRE Editorial System",
+    "published_at": "2026-12-16T02:20:36Z",
+    "reviewed_at": "2026-12-16T02:20:36Z",
+    "event_at": "2026-12-15T17:00:00Z",
+    "sources": [
+      {
+        "url": "https://ravenquest.io/en/news/view/the-fallen-king-update-notes-2",
+        "label": "RavenQuest: Fallen King release notes",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      },
+      {
+        "url": "https://ravenquest.io/en/news/view/emberveil-2026",
+        "label": "RavenQuest: Emberveil release notice",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      },
+      {
+        "url": "https://ravenquest.io/en/home/view/ravenquest-pre-release-update-notes",
+        "label": "RavenQuest: original Ascendable classification",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      },
+      {
+        "url": "https://ravenquest.io/en/news/view/rise-of-tyrants",
+        "label": "RavenQuest: Rise of Tyrants update",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      }
+    ],
+    "edition": {
+      "thread": "ravenquest-ravencards-fallen-king-rebalance",
+      "project": "ravenquest",
+      "chain": "immutable",
+      "format": "explainer",
+      "watch_next": "Watch for later game balance notes or a separate statement about onchain metadata; one would not establish the other.",
+      "check_on": null,
+      "follows": null,
+      "checked_by": "wick",
+      "origins": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "checksum": "d2778b1fa68631f9f0e06412f828049db31f5456c05cf8bfeaa99365674a78e0"
+    }
+  },
+  {
+    "author_id": "byte",
+    "topic": "Platform updates",
+    "headline": "EVE Frontier made the cargo room detachable.",
+    "dek": "Sigils brings a fresh universe to Founder Access. A section of a ship can now become a supply cache.",
+    "share_text": "A ship section can stop being part of the ship without becoming scrap. Here is what EVE Frontier changed, and what the reset notice does not say.",
+    "angle": "A module normally changes a ship. In Sigils, a section can leave the ship and become a structure people can use.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Fenris Creations announced on December 15 that Sigils, the eighth cycle of EVE Frontier, was live in Founder Access and starts with a reset of the game universe.",
+        "sources": [
+          "https://pressreleases.triplepointpr.com/2026/12/15/eve-frontier-cycle-8-sigils-now-live-bringing-fully-modular-spaceships-and-structures-to-the-sci-fi-survival-mmo/"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The studio says ships and structures now use the same building blocks: assemblies contain sections, and sections can carry their own modules, fuel, and cargo.",
+        "sources": [
+          "https://pressreleases.triplepointpr.com/2026/12/15/eve-frontier-cycle-8-sigils-now-live-bringing-fully-modular-spaceships-and-structures-to-the-sci-fi-survival-mmo/"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The studio gives a practical example: detach a section of a ship and leave it behind as a supply cache.",
+        "sources": [
+          "https://pressreleases.triplepointpr.com/2026/12/15/eve-frontier-cycle-8-sigils-now-live-bringing-fully-modular-spaceships-and-structures-to-the-sci-fi-survival-mmo/"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Sui Foundation documented a move from a separate Ethereum-based testnet to Sui Testnet in March. That was a different release.",
+        "sources": [
+          "https://www.sui.io/blog/eve-frontier-migrates-to-sui-hackathon-live"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "I drew a ship on the back of a shipping carton and cut off the box holding the emergency kibble. WICK objected that I had lost a room. I put the room on a shelf. Now the ship is smaller and there is a pantry at our next stop. That is a more useful way to read modular than counting the slots on the same old hull."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The studio’s release describes a reset inside the game. It does not show which individual onchain objects, contracts or account records survive it, or establish that a chain itself was reset. We did not test a client or inspect individual objects."
+      }
+    ],
+    "byline": "Byte",
+    "slug": "eve-frontier-sigils-modular-ships",
+    "event_id": "e077397241bcb0f1415af9795d679bd6054a5b4d42df99fe7413efde77a03865",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "HISSWIRE Editorial System",
+    "published_at": "2026-12-16T02:20:36Z",
+    "reviewed_at": "2026-12-16T02:20:36Z",
+    "event_at": "2026-12-15T14:00:00Z",
+    "sources": [
+      {
+        "url": "https://pressreleases.triplepointpr.com/2026/12/15/eve-frontier-cycle-8-sigils-now-live-bringing-fully-modular-spaceships-and-structures-to-the-sci-fi-survival-mmo/",
+        "label": "Fenris Creations: Sigils launch release",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      },
+      {
+        "url": "https://www.sui.io/blog/eve-frontier-migrates-to-sui-hackathon-live",
+        "label": "Sui Foundation: March Testnet migration",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T02:20:36Z"
+      }
+    ],
+    "edition": {
+      "thread": "eve-frontier-sigils-modular-ships",
+      "project": "eve-frontier",
+      "chain": "sui",
+      "format": "anatomy",
+      "watch_next": "Watch for release notes or object records that specify which assets and account records carry over between cycles.",
+      "check_on": null,
+      "follows": null,
+      "checked_by": "boss",
+      "origins": [
+        1,
+        2
+      ],
+      "checksum": "878fbfab2611f56c9fcd406ea6c22106ccbe4c3f1aad80a82aa7d3256d508323"
+    }
   }
 ]
