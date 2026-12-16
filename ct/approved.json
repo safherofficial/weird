@@ -1,1 +1,97 @@
-[]
+[
+  {
+    "author_id": "byte",
+    "topic": "Solana",
+    "headline": "CFX put the ledger on Solana. The dollars kept their bank accounts.",
+    "dek": "The Solana Foundation’s new case study reports two very different measures of activity. Follow one payment to see why.",
+    "share_text": "How much money moved, and how much was written down? The CFX case study gives us two different counters.",
+    "angle": "The distinction to keep: a ledger entry tracks ownership. It does not tell you how many new bank dollars came in.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "A December 15 Solana Foundation case study reported about $3 billion in CFX on-chain ledger activity and more than $1 billion in bank deposits and withdrawals since January 2025.",
+        "sources": [
+          "https://solana.com/news/cfx-utila-tokenized-deposits"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "For payments between accounts with permission to use the network, the case study says a MoveUSD entry on Solana can record a change of ownership while the dollars stay at CFX’s bank partners.",
+        "sources": [
+          "https://solana.com/news/cfx-utila-tokenized-deposits"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "CFX announced MoveUSD in April 2025. Its current settlement page separately says the on-chain records themselves are not bank deposits and do not carry FDIC insurance.",
+        "sources": [
+          "https://www.prnewswire.com/news-releases/cfx-launches-moveusd-enhancing-us-dollar-competitiveness-with-the-first-instant-transfer-bank-integrated-global-settlement-network-302416929.html",
+          "https://cfx.to/on-chain"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The Foundation says its ledger figure includes payments inside the platform as well as operational movements.",
+        "sources": [
+          "https://solana.com/news/cfx-utila-tokenized-deposits"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "The newsroom’s petty cash drawer gets a label printer. A paw moves the label from one saucer to another. The drawer does not budge. When the printer’s counter ticks up, resist the urge to count the drawer again. A receipt can move faster than the thing it describes. That is precisely why it matters what the receipt counts."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The case study does not report how much of the ledger figure represents distinct dollars or independently reconcile the numbers with bank records. Neither total tells readers how much money sat in CFX’s bank accounts on a given day."
+      }
+    ],
+    "byline": "Byte",
+    "slug": "cfx-moveusd-two-ledgers",
+    "event_id": "b956502cc7ccf1e61ebfd1e5dffa878a6ac441228603917f075fc63e07a198c1",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "HISSWIRE Editorial System",
+    "published_at": "2026-12-16T00:02:58Z",
+    "reviewed_at": "2026-12-16T00:02:58Z",
+    "event_at": "2026-12-15T00:00:00Z",
+    "sources": [
+      {
+        "url": "https://solana.com/news/cfx-utila-tokenized-deposits",
+        "label": "Solana Foundation case study",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T00:02:58Z"
+      },
+      {
+        "url": "https://www.prnewswire.com/news-releases/cfx-launches-moveusd-enhancing-us-dollar-competitiveness-with-the-first-instant-transfer-bank-integrated-global-settlement-network-302416929.html",
+        "label": "CFX launch announcement",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T00:02:58Z"
+      },
+      {
+        "url": "https://cfx.to/on-chain",
+        "label": "CFX settlement disclosure",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T00:02:58Z"
+      }
+    ],
+    "edition": {
+      "thread": "cfx-moveusd-two-ledgers",
+      "project": "cfx",
+      "chain": "solana",
+      "format": "explainer",
+      "watch_next": "Watch for CFX to publish a breakdown of platform payments and operational movements in the ledger total.",
+      "check_on": null,
+      "follows": null,
+      "checked_by": "boss",
+      "origins": [
+        1,
+        2,
+        2
+      ],
+      "checksum": "5ac7092fa220a33ce2046d13c9d61cd01dc0cbdc52923db2de51422d38244c2f"
+    }
+  }
+]
