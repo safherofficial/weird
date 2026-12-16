@@ -35,6 +35,7 @@ for (const [id,label] of Object.entries(departments)) {
   if(link) { link.href=routeURL(id as Route); link.textContent=label; }
 }
 const xUrl=socialURL();
+const pumpLink=document.querySelector<HTMLAnchorElement>('#pump-fun');
 function activateSocial(){
   if(xUrl){window.open(xUrl,'_blank','noopener,noreferrer');return}
   el('social-status').textContent='Official X profile coming soon.';
@@ -142,7 +143,7 @@ export function makeSocialSign(){
   group.traverse(o=>{o.userData.socialX=true});
   return group;
 }
-// Decorative wayfinding plaques. Neither is an outbound link or a raycast target.
+// Dexscreener is decorative; Pump.fun uses the accessible directory link.
 const platformPlacards = [
   { id:'DEXSCREENER', texture:'dexscreener.svg', color:0x111b19, z:-2.52 },
   { id:'PUMPFUN', texture:'pump-fun.png', color:0x10221c, z:-.24 },
@@ -161,7 +162,9 @@ function makePlatformPlacards(redraw:()=>void){
       new THREE.BoxGeometry(1.59,1.18,.14),
       new THREE.MeshStandardMaterial({color:0xb49360,roughness:.40,metalness:.55}),
     );
-    plate.raycast=()=>{};mount.add(plate);
+    if(id==='PUMPFUN' && pumpLink)plate.userData.pumpFun=true;
+    else plate.raycast=()=>{};
+    mount.add(plate);
 
     const inset=new THREE.Mesh(
       new THREE.PlaneGeometry(1.49,1.08),
@@ -310,7 +313,10 @@ function HotspotFrame({id}:{id:Hotspot}){
     cornerInk(width+.14,height+.14,.023)
   ],[width,height]);
   useEffect(()=>()=>{shadow.dispose();accent.dispose()},[shadow,accent]);
-  return <group name="WEIRD_HOTSPOT_FRAME" position={[cfg.center[0],cfg.center[1],cfg.center[2]+depth/2+.065]}>
+  const wall=id==='pump-fun';
+  return <group name="WEIRD_HOTSPOT_FRAME"
+    position={wall?[cfg.center[0]-depth/2-.065,cfg.center[1],cfg.center[2]]:[cfg.center[0],cfg.center[1],cfg.center[2]+depth/2+.065]}
+    rotation-y={wall?-Math.PI/2:0}>
     <mesh geometry={shadow} raycast={()=>{}} renderOrder={4}>
       <meshBasicMaterial color="#060d0a" opacity={.88} transparent depthWrite={false} toneMapped={false}/>
     </mesh>
@@ -526,7 +532,7 @@ function Room(){
     };
   },[model,actions,camera,setFrameloop,invalidate,firstView]);
   useEffect(()=>{
-    if (!hover || hover === 'social-x' || hover === 'recruitment' || hover in portals) return;
+    if (!hover || hover === 'social-x' || hover === 'pump-fun' || hover === 'recruitment' || hover in portals) return;
     const { materials } = model.characters[hover as CatId];
     const tint = new THREE.Color(0x5d7141);
     materials.forEach(m => m.emissive.lerp(tint, .36));
@@ -578,7 +584,7 @@ function Room(){
   }
   function hotspotAt(e:ThreeEvent<PointerEvent>):Hotspot|null {
     const cat=e.object.userData.catId as CatId|undefined;
-    return cat ?? portalAt(e.object,e.point) ?? (isRecruitmentHit(e.object,e.point) ? 'recruitment' : e.object.userData.socialX && xUrl ? 'social-x' : null);
+    return cat ?? portalAt(e.object,e.point) ?? (isRecruitmentHit(e.object,e.point) ? 'recruitment' : e.object.userData.socialX && xUrl ? 'social-x' : e.object.userData.pumpFun && pumpLink ? 'pump-fun' : null);
   }
   const click=(e:ThreeEvent<MouseEvent>)=>{
     e.stopPropagation();
@@ -590,7 +596,8 @@ function Room(){
     if(encounter.current?.active)return;
     const portal=portalAt(e.object,e.point);if(portal){navigate(portal);return}
     if(isRecruitmentHit(e.object,e.point)){location.assign(new URL('./recruitment/',location.href));return}
-    if(e.object.userData.socialX)activateSocial();
+    if(e.object.userData.socialX){activateSocial();return}
+    if(e.object.userData.pumpFun) pumpLink?.click();
   };
   return <><NightLighting/>
     <primitive object={model.scene} dispose={null} onClick={click}

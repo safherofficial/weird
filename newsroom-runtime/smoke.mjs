@@ -13,7 +13,17 @@ const browser=await chromium.launch({channel:'chrome', args:['--use-angle=swifts
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(20000);
 const officialX='https://x.com/hisswire';
+const pumpURL='https://pump.fun/coin/HT4MKQ5XCX581oFySycoGa61oPMy4TQX8y3tBunjpump';
+await page.context().route(pumpURL,route=>route.fulfill({contentType:'text/html',body:'<title>HISSWIRE Pump.fun link fixture</title>'}));
 await page.context().route(officialX,route=>route.fulfill({contentType:'text/html',body:'<title>Official X link fixture</title>'}));
+async function assertPumpPopup(activate) {
+  const parentURL=page.url();
+  const [popup]=await Promise.all([page.waitForEvent('popup'),activate()]);
+  await popup.waitForURL(pumpURL);
+  assert.equal(await popup.evaluate(()=>window.opener),null);
+  assert.equal(page.url(),parentURL);
+  await popup.close();
+}
 async function assertOfficialXPopup(activate) {
   const parentURL=page.url();
   const [popup]=await Promise.all([page.waitForEvent('popup'),activate()]);
@@ -41,6 +51,11 @@ try {
   camera.position.fromArray(framing.position);camera.lookAt(...framing.target);camera.updateMatrixWorld(true);
   const sign=new THREE.Vector3(4.90,5.63,-4.24).project(camera);
   await assertOfficialXPopup(()=>page.mouse.click((sign.x+1)*640,(1-sign.y)*360));
+  const pumpSign=new THREE.Vector3(9.14,5.11,-.24).project(camera);
+  const px=(pumpSign.x+1)*640,py=(1-pumpSign.y)*360;
+  await page.mouse.move(px,py);
+  await page.waitForFunction(()=>document.querySelector('#tooltip-label')?.textContent==='HISSWIRE on Pump.fun'&&!document.querySelector('#tooltip').hidden);
+  await assertPumpPopup(()=>page.mouse.click(px,py));
   assert.equal(page.url(),'http://127.0.0.1:4173/');
   const dialog=page.locator('#profile-card');
   for(const [id,x,y] of [['boss',638,340],['wick',314,372],['byte',872,355]]){
@@ -107,6 +122,10 @@ try {
   assert.equal(links.length,4);
   await page.locator('#social-x').focus();
   await assertOfficialXPopup(()=>page.keyboard.press('Enter'));
+  const pumpLink=page.locator('#pump-fun');
+  assert.equal(await pumpLink.getAttribute('href'),pumpURL);
+  await pumpLink.focus();
+  await assertPumpPopup(()=>page.keyboard.press('Enter'));
   assert.match(await page.locator('#social-status').textContent(),/opens in a new tab/i);
   assert.deepEqual(links.map(url=>new URL(url).pathname),['/breaking-trenches/','/rug-report/','/community/','/manifest/']);
   for(const url of links)assert.equal((await page.request.get(url)).status(),200);
