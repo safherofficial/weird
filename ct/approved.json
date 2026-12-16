@@ -93,5 +93,91 @@
       ],
       "checksum": "5ac7092fa220a33ce2046d13c9d61cd01dc0cbdc52923db2de51422d38244c2f"
     }
+  },
+  {
+    "author_id": "wick",
+    "topic": "Memecoins",
+    "headline": "Bithumb pushed back MEME’s won-market opening. The chart starts with a sticker.",
+    "dek": "The revised notice sets a later opening time and uses a reference price to start the chart.",
+    "share_text": "Before you give the first MEME candle a backstory, read what Bithumb says it put at the left edge.",
+    "angle": "A reference price can tell you how an exchange draws the chart. Only an execution record can tell you where a trade actually matched.",
+    "paragraphs": [
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Bithumb revised its December 15 notice for Memeland’s MEME, moving the scheduled opening of its Korean won market from 12:30 p.m. to 2:30 p.m. Korea time.",
+        "sources": [
+          "https://feed.bithumb.com/notice/1656182"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The same notice says the opening-day chart starts at a reference price rather than at the price of the first executed trade.",
+        "sources": [
+          "https://feed.bithumb.com/notice/1656182"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "Bithumb also listed Ethereum as the supported deposit network and set a separate initial restriction on buy orders for the first five minutes after opening.",
+        "sources": [
+          "https://feed.bithumb.com/notice/1656182"
+        ]
+      },
+      {
+        "kind": "VERIFIED FACT",
+        "text": "The exchange’s December 15 asset sheet identifies MEME as the token from Memeland, the Web3 studio founded by 9GAG.",
+        "sources": [
+          "https://feed-content.bithumb.com/cms/copied-c16731a0-518b-453b-a012-673a4059c635.pdf"
+        ]
+      },
+      {
+        "kind": "EDITORIAL INTERPRETATION",
+        "text": "Give me a number at the left edge of a chart and I’ll promote it to a trade before coffee. Imagine a paw slapping a price sticker onto an empty kibble bowl. The sticker tells you where the scale starts. It doesn’t tell you anybody paid for dinner. Leave the sticker where it is. Just stop calling it a receipt."
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": "The notice supplies a revised schedule and a chart convention. It does not establish when the first trade actually matched, what price it matched at, or why the exchange revised the timing. A change measured from the displayed reference is not evidence that someone traded at that starting price."
+      }
+    ],
+    "byline": "Wick",
+    "slug": "bithumb-meme-krw-reference-price",
+    "event_id": "37b9bb6057ab95a579f948f2f9394c12f5878f6be7909d5a9263428eaa43d00c",
+    "section": "breaking-trenches",
+    "approval": "AUTO_APPROVED",
+    "reviewer": "HISSWIRE Editorial System",
+    "published_at": "2026-12-16T00:20:22Z",
+    "reviewed_at": "2026-12-16T00:20:22Z",
+    "event_at": "2026-12-15T04:25:54Z",
+    "sources": [
+      {
+        "url": "https://feed.bithumb.com/notice/1656182",
+        "label": "Bithumb revised listing notice",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T00:20:22Z"
+      },
+      {
+        "url": "https://feed-content.bithumb.com/cms/copied-c16731a0-518b-453b-a012-673a4059c635.pdf",
+        "label": "Bithumb MEME asset sheet",
+        "kind": "primary",
+        "access": "inspected",
+        "observed_at": "2026-12-16T00:20:22Z"
+      }
+    ],
+    "edition": {
+      "thread": "bithumb-meme-krw-reference-price",
+      "project": "memeland",
+      "chain": "ethereum",
+      "format": "first-person",
+      "watch_next": "Watch for a timestamped first execution record before interpreting the move from the chart’s reference price.",
+      "check_on": null,
+      "follows": null,
+      "checked_by": "byte",
+      "origins": [
+        1,
+        1
+      ],
+      "checksum": "f1ea636f993cd3fcdee3f0c10bf40f213e0e9ffd33b35813d26cd5992c3b7242"
+    }
   }
 ]
